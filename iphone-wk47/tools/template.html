@@ -418,7 +418,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
 
   // ---------- Tab: โฟกัสไอโฟน North ----------
   var NT = D.north;
-  var nDays = NT ? (function(){ var a=[], d=NT.from, e=NT.to<D.last?NT.to:D.last; while(d<=e){ a.push(d); d=addDays(d,1); } return a; })() : [];
+  var nDays = NT ? (function(){ var nw=new Date(), TD0=nw.getFullYear()+'-'+('0'+(nw.getMonth()+1)).slice(-2)+'-'+('0'+nw.getDate()).slice(-2), lim=TD0>D.last?TD0:D.last; var a=[], d=NT.from, e=NT.to<lim?NT.to:lim; while(d<=e){ a.push(d); d=addDays(d,1); } return a; })() : [];
   S.ng = 'A';
   [].forEach.call(document.querySelectorAll('#ngrp button'), function(b){ b.onclick=function(){ S.ng=b.dataset.g; drawNorth(); }; });
   S.nd = nDays.length ? nDays[nDays.length-1] : null;
