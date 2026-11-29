@@ -26,68 +26,259 @@
   "2026-11-29": {
    "BMA I - North West": {
     "T": 127,
-    "g": 90
+    "m": {
+     "18 Pro Max": 41,
+     "18 Pro": 40,
+     "Duo": 9,
+     "17 Pro Max": 15,
+     "17 Pro": 10,
+     "17": 9,
+     "Air": 1,
+     "Others": 2
+    }
    },
    "BMA II - South West": {
     "T": 86,
-    "g": 61
+    "m": {
+     "18 Pro Max": 28,
+     "18 Pro": 27,
+     "Duo": 6,
+     "17 Pro Max": 10,
+     "17 Pro": 7,
+     "17": 6,
+     "Air": 1,
+     "Others": 1
+    }
    },
    "BMA III - North East": {
     "T": 109,
-    "g": 77
+    "m": {
+     "18 Pro Max": 35,
+     "18 Pro": 34,
+     "Duo": 8,
+     "17 Pro Max": 13,
+     "17 Pro": 9,
+     "17": 8,
+     "Air": 1,
+     "Others": 2
+    }
    },
    "BMA IV - South East": {
     "T": 109,
-    "g": 77
+    "m": {
+     "18 Pro Max": 35,
+     "18 Pro": 34,
+     "Duo": 8,
+     "17 Pro Max": 13,
+     "17 Pro": 9,
+     "17": 8,
+     "Air": 1,
+     "Others": 2
+    }
    },
    "BMA V - Central": {
     "T": 98,
-    "g": 69
+    "m": {
+     "18 Pro Max": 31,
+     "18 Pro": 31,
+     "Duo": 7,
+     "17 Pro Max": 12,
+     "17 Pro": 8,
+     "17": 7,
+     "Air": 1,
+     "Others": 2
+    }
    },
    "UPC - Central": {
     "T": 37,
-    "g": 27
+    "m": {
+     "18 Pro Max": 12,
+     "18 Pro": 12,
+     "Duo": 3,
+     "17 Pro Max": 4,
+     "17 Pro": 3,
+     "17": 3,
+     "Air": 0,
+     "Others": 1
+    }
    },
    "UPC - Central Northeast": {
     "T": 26,
-    "g": 18
+    "m": {
+     "18 Pro Max": 8,
+     "18 Pro": 8,
+     "Duo": 2,
+     "17 Pro Max": 3,
+     "17 Pro": 2,
+     "17": 2,
+     "Air": 0,
+     "Others": 0
+    }
    },
    "UPC - East": {
     "T": 74,
-    "g": 52
+    "m": {
+     "18 Pro Max": 24,
+     "18 Pro": 23,
+     "Duo": 5,
+     "17 Pro Max": 9,
+     "17 Pro": 6,
+     "17": 5,
+     "Air": 1,
+     "Others": 1
+    }
    },
    "UPC - Lower North": {
     "T": 16,
-    "g": 11
+    "m": {
+     "18 Pro Max": 5,
+     "18 Pro": 5,
+     "Duo": 1,
+     "17 Pro Max": 2,
+     "17 Pro": 1,
+     "17": 1,
+     "Air": 0,
+     "Others": 0
+    }
    },
    "UPC - Lower Northeast": {
     "T": 41,
-    "g": 29
+    "m": {
+     "18 Pro Max": 13,
+     "18 Pro": 13,
+     "Duo": 3,
+     "17 Pro Max": 5,
+     "17 Pro": 3,
+     "17": 3,
+     "Air": 0,
+     "Others": 1
+    }
    },
    "UPC - Lower South": {
     "T": 23,
-    "g": 16
+    "m": {
+     "18 Pro Max": 7,
+     "18 Pro": 7,
+     "Duo": 2,
+     "17 Pro Max": 3,
+     "17 Pro": 2,
+     "17": 2,
+     "Air": 0,
+     "Others": 0
+    }
    },
    "UPC - Upper North": {
     "T": 46,
-    "g": 32
+    "m": {
+     "18 Pro Max": 15,
+     "18 Pro": 14,
+     "Duo": 3,
+     "17 Pro Max": 5,
+     "17 Pro": 4,
+     "17": 3,
+     "Air": 0,
+     "Others": 1
+    }
    },
    "UPC - Upper Northeast": {
     "T": 43,
-    "g": 31
+    "m": {
+     "18 Pro Max": 14,
+     "18 Pro": 14,
+     "Duo": 3,
+     "17 Pro Max": 5,
+     "17 Pro": 3,
+     "17": 3,
+     "Air": 0,
+     "Others": 1
+    }
    },
    "UPC - Upper South": {
     "T": 54,
-    "g": 38
+    "m": {
+     "18 Pro Max": 17,
+     "18 Pro": 17,
+     "Duo": 4,
+     "17 Pro Max": 6,
+     "17 Pro": 4,
+     "17": 4,
+     "Air": 0,
+     "Others": 1
+    }
    },
    "UPC - West": {
     "T": 46,
-    "g": 32
+    "m": {
+     "18 Pro Max": 15,
+     "18 Pro": 14,
+     "Duo": 3,
+     "17 Pro Max": 5,
+     "17 Pro": 4,
+     "17": 3,
+     "Air": 0,
+     "Others": 1
+    }
    }
   }
  },
  "labels": {
   "2026-11-28": "Target รายวัน (ทุกรุ่น iPhone, Qty) ตามรูป \"IPHONE Daily Sales\" ที่ส่งมา",
-  "2026-11-29": "เป้าหมายวันที่ 29 Nov แยกตาม Area (Agenda 3) · รวม = ช่อง Total · 18 Series = 18 Pro Max + 18 Pro + Duo · N- = Total − 18 Series"
+  "2026-11-29": "Target วันที่ 29 Nov ตามตาราง Target Day แยกรุ่นราย Area · Total = ช่อง Target Day"
+ },
+ "regionTargets": {
+  "2026-11-29": {
+   "BMA": {
+    "T": 529,
+    "m": {
+     "18 Pro Max": 170,
+     "18 Pro": 166,
+     "Duo": 37,
+     "17 Pro Max": 63,
+     "17 Pro": 43,
+     "17": 38,
+     "Air": 4,
+     "Others": 9
+    }
+   },
+   "UPC I": {
+    "T": 172,
+    "m": {
+     "18 Pro Max": 55,
+     "18 Pro": 54,
+     "Duo": 12,
+     "17 Pro Max": 20,
+     "17 Pro": 14,
+     "17": 12,
+     "Air": 1,
+     "Others": 3
+    }
+   },
+   "UPC II": {
+    "T": 234,
+    "m": {
+     "18 Pro Max": 75,
+     "18 Pro": 73,
+     "Duo": 16,
+     "17 Pro Max": 28,
+     "17 Pro": 19,
+     "17": 17,
+     "Air": 2,
+     "Others": 4
+    }
+   },
+   "Grand Total": {
+    "T": 935,
+    "m": {
+     "18 Pro Max": 300,
+     "18 Pro": 294,
+     "Duo": 65,
+     "17 Pro Max": 111,
+     "17 Pro": 75,
+     "17": 68,
+     "Air": 7,
+     "Others": 16
+    }
+   }
+  }
  }
 }
