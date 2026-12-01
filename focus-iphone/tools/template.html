@@ -184,7 +184,8 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   var dObj = function(s){ var p=s.split('-'); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])); };
   var dStr = function(d){ return d.toISOString().slice(0,10); };
   var addDays = function(s,n){ var d=dObj(s); d.setUTCDate(d.getUTCDate()+n); return dStr(d); };
-  var thDate = function(s){ return (+s.slice(8,10))+' พ.ย.'; };
+  var TH_MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  var thDate = function(s){ return (+s.slice(8,10))+' '+TH_MON[+s.slice(5,7)-1]; };
   var dow = function(s){ return dObj(s).getUTCDay(); };
   var el = function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
 
@@ -430,7 +431,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   function drawNorth(){
     if(!NT) return;
     var seg=$('nday'); seg.replaceChildren();
-    nDays.forEach(function(d){ var b=el('button',d===S.nd?'on':null,TH_DOW[dow(d)]+' '+(+d.slice(8,10))+' พ.ย.'); b.onclick=function(){ S.nd=d; drawNorth(); }; seg.appendChild(b); });
+    nDays.forEach(function(d){ var b=el('button',d===S.nd?'on':null,TH_DOW[dow(d)]+' '+thDate(d)); b.onclick=function(){ S.nd=d; drawNorth(); }; seg.appendChild(b); });
     [].forEach.call(document.querySelectorAll('#ngrp button'), function(b){ b.className = b.dataset.g===S.ng ? 'on' : ''; });
     var k = nDays.indexOf(S.nd)+1, GS=nGroups();
     $('n-note').textContent = 'TG วัน = Target ของวันที่เลือก · ขาย = ยอดขายของวันที่เลือก · หน่วย: เครื่อง'+(S.nd>D.last?' · วันนี้ยังไม่มีข้อมูลขาย':'');
