@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b1a18">
+<title>Focus iPhone</title>
+<style>
+:root{--fg:#1b1a18;--muted:#6f6b64;--bg:#f6f5f2;--panel:#fff;--line:#e6e3dc;--soft:#efede8;--blue:#3a78d4;--blue-soft:#e3ecfa;--wk:#d9770b;--chip:#1b1a18}
+@media (prefers-color-scheme:dark){:root{--fg:#ecebe8;--muted:#a19d95;--bg:#1b1a18;--panel:#24231f;--line:#3a3833;--soft:#2e2c28;--blue:#6aa0f0;--blue-soft:#24324a;--wk:#f59e0b;--chip:#ecebe8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans Thai","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,system-ui,sans-serif;font-size:14px;line-height:1.45}
+.wrap{max-width:1220px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:24px;font-weight:700;margin:0;display:inline}
+.sub{color:var(--muted);font-size:13px;margin-left:10px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.lbl{color:var(--muted);font-size:12px}
+input[type=date],select,input[type=search]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
+select{min-width:170px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{font:inherit;border:0;background:none;color:var(--fg);padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--blue-soft);color:var(--blue);font-weight:600}
+.chip{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip.on{background:var(--chip);color:var(--bg);border-color:var(--chip)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.kpis .k-v{font-size:21px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.k-l{color:var(--muted);font-size:12px}
+.k-v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.k-s{color:var(--muted);font-size:12px;margin-top:2px}
+.models{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:10px;margin-top:12px}
+.mcard{cursor:pointer}
+.mcard.on{border:2px solid var(--blue);padding:11px 13px}
+.m-h{font-weight:700;font-size:15px}.m-h span{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.m-n{display:flex;flex-wrap:wrap;gap:6px 20px;margin:6px 0 8px}.m-n b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.m-n small{color:var(--muted);font-size:11px}
+.track{height:6px;background:var(--soft);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--blue)}
+.cap{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}.cap b{color:var(--fg)}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.sec-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sec-h h2{font-size:16px;margin:0}.sec-h p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.btn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+.tw{overflow:auto}.tw.tall{max-height:520px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;cursor:pointer;position:sticky;top:0;background:var(--panel);user-select:none}
+th:first-child,td:first-child,.l{text-align:left}
+td small{color:var(--muted);margin-left:4px}
+tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+@media (max-width:820px){.two{grid-template-columns:1fr}.sub{display:block;margin:4px 0 0}}
+.hb{display:grid;grid-template-columns:minmax(90px,auto) 1fr 48px;gap:8px;align-items:center;margin:5px 0;font-variant-numeric:tabular-nums}
+.hb .t{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}.hb .t i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.hb span:last-child{text-align:right}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;border:1px solid var(--line)}
+.vbars{display:flex;align-items:flex-end;gap:8px;height:220px;padding-top:18px}
+.vb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.vb i{display:block;width:100%;max-width:56px;background:var(--blue);border-radius:4px 4px 0 0}
+.vb.we i{background:var(--wk)}
+.vb b{font-size:12px;font-weight:600;margin-bottom:3px}.vb span{font-size:12px;color:var(--muted);margin-top:4px;text-align:center}
+.legend{font-size:12px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin:0 4px 0 10px}
+.empty{color:var(--muted);padding:10px 0}
+.good{color:#1a7f37}
+@media (prefers-color-scheme:dark){.good{color:#4ade80}}
+.tnote{color:var(--muted);font-size:12px;margin:8px 0 0}
+.tabs{display:flex;gap:6px;margin:12px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-weight:600;border:0;background:none;color:var(--muted);padding:8px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--fg);border-bottom-color:var(--blue)}
+.bad{color:#c62828}
+@media (prefers-color-scheme:dark){.bad{color:#f87171}}
+.nb{margin-top:12px}
+.nsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0 10px}
+.nsum .card{padding:10px 12px}.nsum b{font-size:20px}
+.nt th.grp{text-align:center;color:var(--fg);border-bottom:2px solid var(--line)}
+.nt th.g18,.nt td.g18{background:rgba(58,120,212,.06)}
+.nt th.gT,.nt td.gT{background:rgba(217,119,11,.07)}
+#t-area th.g18,#t-area td.g18{background:rgba(58,120,212,.06)}
+#t-area th.gT,#t-area td.gT{background:rgba(217,119,11,.07)}
+#t-area td.gT{font-weight:600}
+#t-area th.grp{text-align:center;color:var(--fg);border-bottom:2px solid var(--line)}
+#t-area tbody td.bad{color:#c62828}
+.nt td.gT{font-weight:600}
+.nt th,.nt td{padding:6px 7px}
+.ntot{border-color:var(--wk)}
+.nline{display:flex;gap:10px;align-items:baseline;margin-top:4px;font-variant-numeric:tabular-nums}.nline .nl{color:var(--muted);font-size:12px;min-width:90px}.nline b{font-size:18px;min-width:48px}
+.nt td.l small{display:block;margin:0;color:var(--muted)}
+.nt tr.extra td{color:var(--muted)}
+.ngrp{margin-top:14px}.ngrp+.ngrp{border-top:1px dashed var(--line);padding-top:12px}
+.ngrp h3{font-size:15px;margin:0}
+.nsum{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.foot{color:var(--muted);font-size:12px;margin-top:16px;line-height:1.6}
+#t-area thead tr:nth-child(2) th{text-align:right}
+#t-day tr.sub td{background:#e3edf9;font-weight:700;color:var(--fg)}
+#d-kpis{margin:10px 0}
+@media (prefers-color-scheme:dark){#t-day tr.sub td{background:rgba(58,120,212,.18)}}
+#t-day tfoot td{font-weight:700}
+#t-day th.g18,#t-day td.g18{background:rgba(58,120,212,.11)}
+#t-day th.grp{text-align:center;color:var(--fg);border-bottom:2px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div><h1>Focus iPhone</h1><span class="sub" id="sub"></span></div>
+  <div class="tabs" id="tabs"><button data-t="main">ภาพรวม</button><button data-t="day">Target รายวัน</button><button data-t="north">โฟกัสไอโฟน North</button></div>
+
+  <div id="tab-main">
+
+  <div class="bar">
+    <div class="row">
+      <span class="lbl">วันที่</span><input type="date" id="from"><span class="lbl">ถึง</span><input type="date" id="to">
+      <div class="seg" id="presets"></div>
+      <span class="lbl">พื้นที่</span><select id="area"></select>
+      <span class="lbl">ประเภทสาขา</span><select id="type"></select>
+    </div>
+    <div class="row"><span class="lbl">Target</span><div class="seg" id="tmode"><button data-m="q">Qty</button><button data-m="n">Rev</button></div><div class="seg" id="tsrc" style="margin-left:8px"></div></div>
+    <div class="row"><span class="lbl">รุ่น</span><div id="chips" class="row" style="margin:0"></div></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+  <p class="tnote" id="tnote"></p>
+  <div class="models" id="models"></div>
+
+  <div class="sec" id="sec-area">
+    <div class="sec-h"><div><h2 id="area-h">ติดตามยอด iPhone Area</h2><p id="area-p">Target · ยอดขาย · %ACH แยก iPhone 18 Series และ iPhone N-</p></div><div class="row" style="margin:0"><div class="seg tmode2"><button data-m="q">Qty</button><button data-m="n">Rev</button></div><button class="btn" id="png-area">Download PNG</button><button class="btn" id="csv-area">Export CSV</button></div></div>
+    <div class="tw"><table id="t-area"></table></div>
+  </div>
+
+  <div class="sec" id="sec-shop">
+    <div class="sec-h"><div><h2>รายสาขา</h2><p>สาขาที่มียอดขายในช่วงวันที่ที่เลือก</p></div><div class="row" style="margin:0"><input type="search" id="q" placeholder="ค้นหาสาขา / รหัส"><button class="btn" id="png-shop">Download PNG</button><button class="btn" id="csv-shop">Export CSV</button></div></div>
+    <div class="tw tall"><table id="t-shop"></table></div>
+  </div>
+
+  <div class="two">
+    <div class="sec"><div class="sec-h"><div><h2 id="det-h">รายละเอียดรุ่น</h2><p>แยกรุ่น · ความจุ · สี</p></div></div><div class="tw tall"><table id="t-det"></table></div></div>
+    <div class="sec"><div class="sec-h"><div><h2>สีที่ขาย</h2><p id="col-p"></p></div></div><div id="colors"></div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div><h2>ยอดขายรายวัน</h2><p id="day-p"></p></div><div class="legend"><i style="background:var(--blue)"></i>จ.–พฤ.<i style="background:var(--wk)"></i>ศ.–อา.</div></div>
+    <div class="vbars" id="days"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div><h2>ช่วงเวลาที่ขาย</h2><p>เครื่องที่ขาย แยกตามชั่วโมงของบิล</p></div></div>
+    <div id="hours"></div>
+  </div>
+
+  <details class="foot"><summary>ที่มาของตัวเลข</summary>
+    <p>ข้อมูลจาก TSM Daily Sale Report เฉพาะบริษัท Wire and Wireless (สาขา WW) · นับเฉพาะเครื่อง iPhone (H/S,IPH) บิลสถานะ Payment ไม่รวม Credit Note · วันที่และชั่วโมงตามเวลาออกบิล · ยอดขายสะสม = NET_AMOUNT (หลังส่วนลด) · ราคาเต็ม = PRICE × จำนวน · จับคู่สาขากับ Area และประเภทสาขาตามรายชื่อสาขา FRM ก.ย. 69 · "สาขาทั้งหมด" = สาขา WW ใน 15 Area ที่มีรายการขายใด ๆ ใน TSM ช่วงข้อมูลนี้ · ชื่อสีแปลจากรหัสสีในชื่อสินค้า · Target มาจากตาราง "ประมาณการ WK47 ราย Area" (ยอดจริง จ.–พฤ. + ศ.–อา. เพิ่ม 10% จากสัปดาห์ก่อน, TSM ถึง 19 พ.ย. 69) โดย iPhone N- ใช้ช่อง "iPhone อื่น" · ผลรวม 15 Area = 3,634 เครื่อง (ต้นฉบับแสดง 3,633 จากการปัดเศษ)</p>
+  </details>
+  </div>
+
+  <div id="tab-day" hidden>
+    <div class="bar"><div class="row"><span class="lbl">วันที่</span><div class="seg" id="dday"></div></div></div>
+    <div class="kpis" id="d-kpis"></div>
+    <div class="card"><div class="hd"><div><h2 id="d-h">Target รายวัน · ยอดขายวันนี้</h2><p class="muted" id="d-p"></p></div><button class="btn" id="png-day">Download PNG</button></div>
+      <div class="tw"><table class="nt" id="t-day"></table></div></div>
+    <p class="foot" id="d-foot"></p>
+  </div>
+  <div id="tab-north" hidden>
+    <div class="bar"><div class="row"><span class="lbl">กลุ่มรุ่น</span><div class="seg" id="ngrp"><button data-g="A">ทั้งหมด</button><button data-g="18">iPhone 18 Series</button><button data-g="N">iPhone N-</button></div><span class="lbl">ดูถึงวันที่</span><div class="seg" id="nday"></div><span class="lbl" id="n-note"></span></div></div>
+    <div id="north"></div>
+    <p class="foot" id="n-foot"></p>
+  </div>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var SCOPE = (D.targets && D.targets.scope) || null;
+  var AREAS = SCOPE ? D.areas.filter(function(a){ return SCOPE.indexOf(a.area)>=0; }) : D.areas;
+  var SH = {}; Object.keys(D.shops).forEach(function(c){ if(!SCOPE || SCOPE.indexOf(D.shops[c].a)>=0) SH[c]=D.shops[c]; });
+  var R = D.rows.filter(function(r){ return SH[r[2]]; }).map(function(r){ return {d:r[0],h:r[1],s:r[2],m:r[3],c:r[4],k:r[5],q:r[6],g:r[7],n:r[8]}; });
+  var COLOR = {BL:['Blue','#3b6fb6'],RD:['Red','#c0392b'],BK:['Black','#222'],SV:['Silver','#c9c9c9'],WH:['White','#f7f7f7'],OR:['Orange','#e67e22'],LV:['Lavender','#b9a7dd'],PK:['Pink','#f2a7c3'],GD:['Gold','#d4b26a'],GN:['Green','#5c8f5a']};
+  var cname = function(k){ return COLOR[k] ? COLOR[k][0] : k; };
+  var TH_DOW = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(v){ return v==null||isNaN(v) ? '—' : Math.round(v).toLocaleString('en-US'); };
+  var pct = function(v){ return v==null||isNaN(v) ? '—' : Math.round(v*100)+'%'; };
+  var dObj = function(s){ var p=s.split('-'); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])); };
+  var dStr = function(d){ return d.toISOString().slice(0,10); };
+  var addDays = function(s,n){ var d=dObj(s); d.setUTCDate(d.getUTCDate()+n); return dStr(d); };
+  var thDate = function(s){ return (+s.slice(8,10))+' พ.ย.'; };
+  var dow = function(s){ return dObj(s).getUTCDay(); };
+  var el = function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
+
+  $('sub').textContent = 'ยอดขายถึง '+D.updated+' · ข้อมูลจาก TSM (สาขา WW)'+(D.targets&&D.targets.scope?' · แสดงเฉพาะ '+D.targets.scope.length+' Area ที่มี Target WK48':'');
+
+  var WEEK0 = '2026-11-16', FRI = '2026-11-20', SUN = '2026-11-22';
+  var S = {tm:'q', from: (D.targets&&D.targets.from)||D.last, to: (D.targets&&D.targets.to&&D.targets.to<D.last)?D.targets.to:D.last, area:'', type:'', model:'', q:'', sortA:['vt',-1], sortS:['q',-1]};
+  try { var h = decodeURIComponent(location.hash.slice(1)); if(h && AREAS.some(function(a){return a.area===h;})) S.area = h; } catch(e){}
+
+  var TNAME = (D.targets&&D.targets.name)||'ช่วง Target';
+  var presets = [[TNAME, function(){ return [TF, TTo<D.last?TTo:D.last]; }], ['วันนี้', function(){ return [D.last, D.last]; }], ['เมื่อวาน', function(){ var y=addDays(D.last,-1); return [y,y]; }],
+    ['ศ.–อา.', function(){ return [FRI, SUN]; }], ['สัปดาห์นี้', function(){ var w=new Date(D.last+'T00:00:00Z').getUTCDay(); var m=addDays(D.last,-((w+6)%7)); return [m<D.first?D.first:m, D.last]; }], ['ทั้งหมด', function(){ return [D.first, D.last]; }]];
+  presets.forEach(function(p){ var b=el('button',null,p[0]); b.onclick=function(){ var r=p[1](); S.from=r[0]; S.to=r[1]; render(); }; $('presets').appendChild(b); });
+  $('from').min = D.first; $('to').min = D.first; $('from').max = D.last; $('to').max = D.last;
+  $('from').onchange = function(){ if(this.value && this.validity.valid){ S.from=this.value; render(); } };
+  $('to').onchange = function(){ if(this.value && this.validity.valid){ S.to=this.value; render(); } };
+
+  [].forEach.call(document.querySelectorAll('#tmode button, .tmode2 button'), function(b){ b.onclick=function(){ S.tm=b.dataset.m; render(); }; });
+  var asel=$('area'); asel.appendChild(new Option('ทุกพื้นที่',''));
+  AREAS.forEach(function(a){ asel.appendChild(new Option(a.area, a.area)); });
+  asel.onchange = function(){ S.area=this.value; try{ history.replaceState(null,'',S.area?'#'+encodeURIComponent(S.area):location.pathname); }catch(e){} render(); };
+  var types = {}; Object.keys(SH).forEach(function(s){ types[SH[s].t]=1; });
+  var tsel=$('type'); tsel.appendChild(new Option('ทุกประเภท',''));
+  Object.keys(types).sort().forEach(function(t){ tsel.appendChild(new Option(t,t)); });
+  tsel.onchange = function(){ S.type=this.value; render(); };
+  $('q').oninput = function(){ S.q=this.value.trim().toLowerCase(); drawShops(); };
+
+  var modelOrder = (function(){ var t={}; R.forEach(function(r){ t[r.m]=(t[r.m]||0)+r.q; }); return Object.keys(t).sort(function(a,b){ return t[b]-t[a]; }); })();
+  var TOP = {'18 Pro Max':1,'18 Pro':1,'Duo':1};
+  var NM = 'N-', G18 = 'G18';
+  var mOk = function(m){ return !S.model || (S.model===NM ? !TOP[m] : S.model===G18 ? !!TOP[m] : m===S.model); };
+  var mLabel = function(m){ return m===NM ? 'iPhone N-' : m===G18 ? 'iPhone 18 Series' : 'iPhone '+m; };
+  var TSRC = (D.targets && D.targets.sources) || null;
+  S.ts = TSRC ? Object.keys(TSRC)[0] : null;
+  var TG = TSRC ? TSRC[S.ts].by_area : ((D.targets && D.targets.by_area) || {});
+  var TGM_ = function(){ return TSRC ? (TSRC[S.ts].by_area_model||null) : ((D.targets&&D.targets.by_area_model)||null); };
+  var setTS = function(k){ S.ts=k; TG=TSRC[k].by_area; render(); };
+  var MET = function(){ return S.tm==='n' ? 'n' : 'q'; };
+  var tLabel = function(){ return S.tm==='n' ? 'Target Rev (฿)' : 'Target Qty (เครื่อง)'; };
+  var TF = (D.targets && D.targets.from) || D.last, TTo = (D.targets && D.targets.to) || D.last;
+  var SR = function(){ return S.from===S.to ? thDate(S.from) : thDate(S.from)+' – '+thDate(S.to); };
+  var TP = function(){ if(!D.targets) return 'ยังไม่มี Target'; return TF===TTo ? thDate(TF) : thDate(TF)+' – '+thDate(TTo); };
+  // target for the current scope and metric; null when not set for that scope
+  window.__tPartial = false;
+  var tgt = function(area, model){
+    if(S.type) return null;
+    var keys = !model ? ['18','N-'] : model===G18 ? ['18'] : model===NM ? ['N-'] : null;
+    var TGM = TGM_();
+    if(!keys && !(TGM && MET()==='q' && Object.keys(TGM).some(function(a){ return model in TGM[a]; }))) return null;
+    var list = area ? [area] : AREAS.filter(function(a){ return !S.area || a.area===S.area; }).map(function(a){ return a.area; });
+    var s=0, any=false, miss=false, k=MET();
+    list.forEach(function(a){ if(!keys){ var v=TGM[a]?TGM[a][model]:null; if(v!=null){ s+=v; any=true; } else miss=true; return; } if(!model && TG[a] && !(TG[a]['18'] && TG[a]['N-']) && TG[a].T){ var w=TG[a].T[k]; if(w!=null){ s+=w; any=true; } else miss=true; return; } keys.forEach(function(g){ var v = TG[a] && TG[a][g] ? TG[a][g][k] : null; if(v!=null){ s+=v; any=true; } else miss=true; }); });
+    if(area && miss) return null;
+    if(!area && miss && any) window.__tPartial = true;
+    return any ? s : null;
+  };
+  var actual = function(a){ return S.tm==='n' ? a.n : a.q; };
+  var fmtT = function(v){ return v==null ? '—' : fmt(v); };
+  var ach = function(v,t){ return t ? v/t : null; };
+  var achCls = function(v){ return v==null ? '' : (v>=1 ? 'good' : ''); };
+  var shopOk = function(s){ var x=SH[s]; return x && (!S.area || x.a===S.area) && (!S.type || x.t===S.type); };
+  var cur = {};
+
+  function agg(rows, key){ var o={}; rows.forEach(function(r){ var k=key(r); var a=o[k]||(o[k]={q:0,g:0,n:0,shops:{},last:''}); a.q+=r.q; a.g+=r.g; a.n+=r.n; a.shops[r.s]=1; if(r.d>a.last) a.last=r.d; }); return o; }
+  function sum(rows){ var a={q:0,g:0,n:0,shops:{},days:{}}; rows.forEach(function(r){ a.q+=r.q; a.g+=r.g; a.n+=r.n; a.shops[r.s]=1; a.days[r.d]=1; }); return a; }
+
+  function groupCard(key, title, desc, groupRows, totalQ){
+    var a=sum(groupRows), c=el('div','card mcard'+(S.model===key?' on':''));
+    c.onclick=function(){ S.model = S.model===key ? '' : key; render(); };
+    var h=el('div','m-h',title); h.appendChild(el('span',null,pct(totalQ?a.q/totalQ:0)+' ของเครื่องที่ขาย · '+desc)); c.appendChild(h);
+    var tt=tgt(null,key), ac=ach(actual(sum(tt==null?groupRows:groupRows.filter(function(r){ return tgt(SH[r.s].a,key)!=null; }))),tt);
+    var nn=el('div','m-n');
+    [[S.tm==='n'?fmt(a.n):fmt(a.q), S.tm==='n'?'ยอด Rev (฿)':'ยอด Qty'],[S.tm==='n'?fmt(a.q):fmt(a.n), S.tm==='n'?'ยอด Qty':'ยอด Rev (฿)']].concat(tt!=null?[[fmtT(tt),'Target'],[pct(ac),'%ACH']]:[])
+      .forEach(function(x){ var d=el('div'); d.appendChild(el('b',x[1]==='%ACH'?achCls(ac):null,x[0])); d.appendChild(el('small',null,x[1])); nn.appendChild(d); });
+    c.appendChild(nn);
+    if(tt!=null){ var tr=el('div','track'), i=el('i'); i.style.width=Math.min(100,(ac||0)*100)+'%'; tr.appendChild(i); c.appendChild(tr); }
+    var bm=agg(groupRows,function(r){ return r.m; });
+    Object.keys(bm).sort(function(x,y){ return bm[y].q-bm[x].q; }).forEach(function(m){ var line=el('div','cap'); line.appendChild(el('span',null,m)); var v=el('span'); v.appendChild(el('b',null,fmt(bm[m].q)+' เครื่อง')); v.appendChild(document.createTextNode('  '+fmt(bm[m].n)+' ฿')); line.appendChild(v); c.appendChild(line); });
+    return c;
+  }
+
+  function render(){
+    if(S.from > S.to){ var t=S.from; S.from=S.to; S.to=t; }
+    $('from').value=S.from; $('to').value=S.to; asel.value=S.area; tsel.value=S.type;
+    [].forEach.call($('presets').children, function(b,i){ var r=presets[i][1](); b.className=(r[0]===S.from&&r[1]===S.to)?'on':''; });
+    [].forEach.call(document.querySelectorAll('#tmode button, .tmode2 button'), function(b){ b.className = b.dataset.m===MET() ? 'on' : ''; });
+    window.__tPartial = false;
+    if(TSRC){ var ts=$('tsrc'); ts.replaceChildren(); Object.keys(TSRC).forEach(function(k){ var b=el('button',k===S.ts?'on':null,TSRC[k].name); b.onclick=function(){ setTS(k); }; ts.appendChild(b); }); }
+    var base = R.filter(function(r){ return r.d>=S.from && r.d<=S.to && shopOk(r.s); });
+    var tBase = R.filter(function(r){ return r.d>=TF && r.d<=TTo && shopOk(r.s); });
+    var tBaseT = Object.keys(TG).length ? tBase.filter(function(r){ return !!TG[SH[r.s].a]; }) : tBase;
+    var tRows = S.model ? tBaseT.filter(function(r){ return mOk(r.m); }) : tBaseT;
+    var rows = S.model ? base.filter(function(r){ return mOk(r.m); }) : base;
+    cur = {base:base, rows:rows, tBase:tBase};
+
+    var ch=$('chips'); ch.replaceChildren();
+    [G18,'18 Pro Max','18 Pro','Duo',NM,''].forEach(function(m){ var b=el('button','chip'+(S.model===m?' on':''), m===NM?'iPhone N-':m===G18?'iPhone 18 Series':(m?m:'ทุกรุ่น')); if(m===NM) b.title='ทุกรุ่นยกเว้น 18 Pro Max, 18 Pro และ Duo'; if(m===G18) b.title='18 Pro Max + 18 Pro + Duo'; b.onclick=function(){ S.model=m; render(); }; ch.appendChild(b); });
+
+    var T=sum(rows), nd=Object.keys(T.days).length;
+    var allShops = Object.keys(SH).filter(shopOk).length;
+    var rangeTxt = S.from===S.to ? thDate(S.from) : thDate(S.from)+' – '+thDate(S.to);
+    var TT = tgt(null, S.model), TA = sum(TT==null ? tRows : tRows.filter(function(r){ return tgt(SH[r.s].a, S.model)!=null; })), A = ach(actual(TA), TT);
+    var tsub = TT==null ? (S.type ? 'ไม่มี Target แยกตามประเภทสาขา' : 'Target มีเฉพาะยอดรวมทุกรุ่น') : (window.__tPartial ? 'บาง Area ยังไม่มี Target' : 'Target '+TP());
+    var k=[[tLabel(),fmtT(TT),tsub],[S.tm==='n'?'ยอด Rev ช่วง Target (฿)':'ยอด Qty ช่วง Target',S.tm==='n'?fmt(TA.n):fmt(TA.q),TP()+(S.model?' · '+mLabel(S.model):'')],['%ACH',pct(A),TT?(TP()+' เทียบ Target '+(S.tm==='n'?'Rev':'Qty')):'—'],['ยอด QTY',fmt(T.q),rangeTxt+(S.model?' · '+mLabel(S.model):'')],['ยอดขายสะสม (฿)',fmt(T.n),'ยอดขายสุทธิ หลังส่วนลด'],
+      ['ราคาเต็ม (Gross)',fmt(T.g)+' ฿',T.q?'ส่วนลดเฉลี่ย '+fmt((T.g-T.n)/T.q)+' ฿/เครื่อง':''],['Net/เครื่อง (฿)',T.q?fmt(T.n/T.q):'—','ราคาสุทธิเฉลี่ย'],
+      ['เฉลี่ยต่อวัน',nd?(T.q/nd).toFixed(1):'—','เครื่อง · '+nd+' วันที่มียอด'],['สาขาที่ขายได้',fmt(Object.keys(T.shops).length),'จาก '+allShops+' สาขา WW']];
+    $('kpis').replaceChildren.apply($('kpis'), k.map(function(x){ var c=el('div','card'); c.appendChild(el('div','k-l',x[0])); c.appendChild(el('div','k-v'+(x[0]==='%ACH'?' '+achCls(A):''),x[1])); c.appendChild(el('div','k-s',x[2])); return c; }));
+
+    var BT=sum(base);
+    var cards=[];
+    var g18=tBaseT.filter(function(r){ return TOP[r.m]; }), gn=tBaseT.filter(function(r){ return !TOP[r.m]; }), TB=sum(tBaseT);
+    cards.push(groupCard(G18,'iPhone 18 Series',TP()+' · 18 Pro Max · 18 Pro · Duo',g18,TB.q));
+    cards.push(groupCard(NM,'iPhone N-',TP()+' · รุ่นอื่นทั้งหมด',gn,TB.q));
+    $('models').replaceChildren.apply($('models'), cards);
+    $('tnote').textContent = 'Target = '+((TSRC?TSRC[S.ts].label:(D.targets&&D.targets.label))||'—')+' · Target เป็นยอดรวมทุกรุ่นราย Area (ไม่แยก 18 Series / N-) · Target, %ACH และการ์ดรุ่นเทียบเฉพาะยอดวันที่ '+TP()+' ส่วนอื่นของหน้าเป็นไปตามช่วงวันที่ที่เลือก'+(window.__tPartial?' · บาง Area ยังไม่มี Target ในบางกลุ่ม จึงไม่นับรวม':'');
+    drawAreas(); drawShops(); drawDetail(); drawDays(); drawHours();
+  }
+
+  function sortRows(list, st){ var k=st[0], dir=st[1]; return list.sort(function(a,b){ var x=a[k], y=b[k]; if(typeof x==='string') return dir*x.localeCompare(y); return dir*((x||0)-(y||0)); }); }
+  function header(tbl, cols, st, redraw){
+    var thead=el('thead'), tr=el('tr');
+    cols.forEach(function(c){ var th=el('th',c[2]||null,c[1]+(st&&st[0]===c[0]?(st[1]<0?' ▼':' ▲'):'')); if(st){ th.onclick=function(){ if(st[0]===c[0]) st[1]=-st[1]; else { st[0]=c[0]; st[1]=c[3]==='s'?1:-1; } redraw(); }; } tr.appendChild(th); });
+    thead.appendChild(tr); return thead;
+  }
+  function cells(tr, vals){ vals.forEach(function(v){ var td=el('td',v[1]||null); if(v[0] instanceof Node) td.appendChild(v[0]); else td.textContent=v[0]; tr.appendChild(td); }); }
+
+  var AREA_COLS=function(){
+    var u=S.tm==='n'?'Rev (฿)':'Qty';
+    if(!S.model) return [['area','Area','l','s'],['tt','Target'],['vt','ยอด '+u],['at','%ACH'],['sold','สาขาที่ขาย'],['all','สาขาทั้งหมด']];
+    var lab=mLabel(S.model);
+    if((S.model===G18 || S.model===NM) && tgt(null,S.model)!=null) return [['area','Area','l','s'],['tt',lab+' · Target'],['vt',lab+' · ยอด '+u],['at','%ACH'],['sold','สาขาที่ขาย'],['all','สาขาทั้งหมด']];
+    return [['area','Area','l','s'],['vt',lab+' · ยอด '+u],['oth',S.tm==='n'?'ยอด Qty':'ยอด Rev (฿)'],['sold','สาขาที่ขาย'],['all','สาขาทั้งหมด']];
+  };
+  function areaData(){
+    var M=MET(), O=M==='n'?'q':'n', rows=cur.base;
+    var tot={}; Object.keys(SH).forEach(function(s){ if(!S.type||SH[s].t===S.type) tot[SH[s].a]=(tot[SH[s].a]||0)+1; });
+    return AREAS.filter(function(a){ return !S.area || a.area===S.area; }).map(function(a){
+      var ar=rows.filter(function(r){ return SH[r.s].a===a.area; });
+      var s18=sum(ar.filter(function(r){ return TOP[r.m]; })), sn=sum(ar.filter(function(r){ return !TOP[r.m]; }));
+      var st=sum(S.model ? ar.filter(function(r){ return mOk(r.m); }) : ar);
+      var t18=tgt(a.area,G18), tn=tgt(a.area,NM);
+      var tt = tgt(a.area,S.model);
+      return {area:a.area, t18:t18, v18:s18[M], a18:ach(s18[M],t18), tn:tn, vn:sn[M], an:ach(sn[M],tn), tt:tt, vt:st[M], at:ach(st[M],tt), oth:st[O], sold:Object.keys(st.shops).length, all:tot[a.area]||0};
+    });
+  }
+  function areaCells(r){
+    var z=function(v,t){ return (t && !v) ? 'bad' : ''; };
+    var C={area:[r.area],t18:[fmtT(r.t18)],v18:[fmt(r.v18),z(r.v18,r.t18)],a18:[pct(r.a18),achCls(r.a18)],tn:[fmtT(r.tn)],vn:[fmt(r.vn),z(r.vn,r.tn)],an:[pct(r.an),achCls(r.an)],tt:[fmtT(r.tt)],vt:[fmt(r.vt),z(r.vt,r.tt)],at:[pct(r.at),achCls(r.at)],oth:[fmt(r.oth)],sold:[fmt(r.sold)],all:[fmt(r.all)]};
+    var grp=function(k){ return !S.model ? (/18$/.test(k)?'g18':(/^(tt|vt|at)$/.test(k)?'gT':'')) : (/^(tt|vt|at)$/.test(k)?'gT':''); };
+    return AREA_COLS().map(function(c){ var v=C[c[0]]; return [v[0], ((v[1]||'')+' '+grp(c[0])).trim()]; });
+  }
+  function drawAreas(){
+    var lab = S.model ? mLabel(S.model) : 'ยอดรวมทุกรุ่น';
+    var hasT = !S.model || S.model===G18 || S.model===NM || tgt(null,S.model)!=null;
+    $('area-h').textContent='ติดตามยอด iPhone Area';
+    $('area-p').textContent = (S.tm==='n'?'Rev (฿) · ':'Qty (เครื่อง) · ')+'ยอดขายวันที่ '+SR()+' · '+(hasT?'เทียบ Target ':'ไม่มี Target รายรุ่นนี้ · ')+lab+(S.type?' · ไม่มี Target แยกตามประเภทสาขา':'');
+    if(!AREA_COLS().some(function(c){ return c[0]===S.sortA[0]; })) S.sortA=['vt',-1];
+    var t=$('t-area'), list=sortRows(areaData(), S.sortA);
+    if(false){
+      var u=S.tm==='n'?'Rev (฿)':'Qty', th=el('thead'), r1=el('tr'), r2=el('tr');
+      var sh=function(row,key,txt,cls,rs){ var c=el('th',cls||null,txt+(S.sortA[0]===key?(S.sortA[1]<0?' ▼':' ▲'):'')); if(rs) c.rowSpan=rs; c.onclick=function(){ if(S.sortA[0]===key) S.sortA[1]=-S.sortA[1]; else S.sortA=[key, key==='area'?1:-1]; drawAreas(); }; row.appendChild(c); };
+      sh(r1,'area','Area','l',2);
+      [['iPhone 18 Series','g18',1],['iPhone N-','',1],['รวมทั้งหมด','gT',3]].forEach(function(g){ var c=el('th',('grp '+g[1]).trim(),g[0]); c.colSpan=g[2]; r1.appendChild(c); });
+      sh(r1,'sold','สาขาที่ขาย',null,2); sh(r1,'all','สาขาทั้งหมด',null,2);
+      sh(r2,'v18','ยอด '+u,'g18'); sh(r2,'vn','ยอด '+u,''); sh(r2,'tt','Target','gT'); sh(r2,'vt','ยอด '+u,'gT'); sh(r2,'at','%ACH','gT');
+      th.appendChild(r1); th.appendChild(r2); t.replaceChildren(th);
+    } else {
+      t.replaceChildren(header(t,AREA_COLS(),S.sortA,drawAreas));
+      var gi=AREA_COLS().map(function(c){ return c[0]; }); [].forEach.call(t.querySelectorAll('thead th'), function(h,i){ if(/^(tt|vt|at)$/.test(gi[i])) h.classList.add('gT'); });
+    }
+    var tb=el('tbody'); list.forEach(function(r){ var tr=el('tr'); cells(tr,areaCells(r)); tb.appendChild(tr); }); t.appendChild(tb);
+    var f={area:'รวม',v18:0,vn:0,vt:0,oth:0,sold:0,all:0}; list.forEach(function(r){ f.v18+=r.v18; f.vn+=r.vn; f.vt+=r.vt; f.oth+=r.oth; f.sold+=r.sold; f.all+=r.all; });
+    f.t18=tgt(null,G18); f.tn=tgt(null,NM); f.tt=tgt(null,S.model);
+    var mv=function(v,t){ return list.reduce(function(a,r){ return a+(r[t]!=null?r[v]:0); },0); };
+    f.a18=ach(mv('v18','t18'),f.t18); f.an=ach(mv('vn','tn'),f.tn); f.at=ach(mv('vt','tt'),f.tt);
+    var tf=el('tfoot'), tr=el('tr'); cells(tr,areaCells(f)); tf.appendChild(tr); t.appendChild(tf);
+  }
+
+  var SHOP_COLS=[['name','สาขา','l','s'],['area','Area','l','s'],['type','ประเภท','l','s'],['q','ยอด QTY'],['n','ยอดขายสะสม (฿)'],['npu','Net/เครื่อง'],['last','ขายล่าสุด','','s']];
+  function shopData(){
+    var by=agg(cur.rows,function(r){ return r.s; });
+    return Object.keys(by).map(function(s){ var x=by[s]; return {code:s, name:SH[s].n, area:SH[s].a, type:SH[s].t, q:x.q, n:x.n, npu:x.q?x.n/x.q:null, last:x.last}; })
+      .filter(function(r){ return !S.q || (r.name+' '+r.code).toLowerCase().indexOf(S.q)>=0; });
+  }
+  function drawShops(){
+    var t=$('t-shop'), list=sortRows(shopData(), S.sortS); t.replaceChildren(header(t,SHOP_COLS,S.sortS,drawShops));
+    var tb=el('tbody');
+    if(!list.length){ var tr0=el('tr'), td=el('td','l','ไม่มีสาขาที่มียอดขายตามเงื่อนไขนี้'); td.colSpan=7; tr0.appendChild(td); tb.appendChild(tr0); }
+    list.forEach(function(r){ var tr=el('tr'), w=el('span'); w.appendChild(el('span',null,r.name)); w.appendChild(el('small',null,r.code)); cells(tr,[[w],[r.area,'l'],[r.type,'l'],[fmt(r.q)],[fmt(r.n)],[fmt(r.npu)],[thDate(r.last)]]); tb.appendChild(tr); });
+    t.appendChild(tb);
+    var s={q:0,n:0}; list.forEach(function(r){ s.q+=r.q; s.n+=r.n; });
+    var tf=el('tfoot'), tr=el('tr'); cells(tr,[['รวม '+list.length+' สาขา'],[''],[''],[fmt(s.q)],[fmt(s.n)],[fmt(s.q?s.n/s.q:null)],['']]); tf.appendChild(tr); t.appendChild(tf);
+  }
+
+  function drawDetail(){
+    $('det-h').textContent = S.model ? 'รายละเอียด '+mLabel(S.model) : 'รายละเอียดรุ่น';
+    var showM = !S.model || S.model===NM;
+    var by=agg(cur.rows,function(r){ return r.m+'|'+r.c+'|'+r.k; });
+    var list=Object.keys(by).map(function(k){ var p=k.split('|'), x=by[k]; return {lab:(showM?p[0]+' · ':'')+p[1]+' · '+cname(p[2]), k:p[2], q:x.q, n:x.n, npu:x.q?x.n/x.q:null, sold:Object.keys(x.shops).length}; }).sort(function(a,b){ return b.q-a.q; });
+    var t=$('t-det'); t.replaceChildren(header(t,[['lab',(showM?'รุ่น · ':'')+'ความจุ · สี','l'],['q','ยอด QTY'],['n','ยอดขายสะสม (฿)'],['npu','Net/เครื่อง'],['sold','สาขาที่ขาย']],null));
+    var tb=el('tbody'); list.forEach(function(r){ var tr=el('tr'), w=el('span'), sw=el('span','sw'); sw.style.background=COLOR[r.k]?COLOR[r.k][1]:'#999'; w.appendChild(sw); w.appendChild(document.createTextNode(r.lab)); cells(tr,[[w],[fmt(r.q)],[fmt(r.n)],[fmt(r.npu)],[fmt(r.sold)]]); tb.appendChild(tr); }); t.appendChild(tb);
+    var s=sum(cur.rows), tf=el('tfoot'), tr=el('tr'); cells(tr,[['รวม'],[fmt(s.q)],[fmt(s.n)],[''],['']]); tf.appendChild(tr); t.appendChild(tf);
+    $('col-p').textContent = S.model ? mLabel(S.model) : 'ทุกรุ่น';
+    var bc=agg(cur.rows,function(r){ return r.k; }), keys=Object.keys(bc).sort(function(a,b){ return bc[b].q-bc[a].q; }), mx=keys.length?bc[keys[0]].q:1;
+    var box=$('colors'); box.replaceChildren();
+    if(!keys.length) box.appendChild(el('div','empty','—'));
+    keys.forEach(function(k){ var row=el('div','hb'), l=el('span'), sw=el('span','sw'); sw.style.background=COLOR[k]?COLOR[k][1]:'#999'; l.appendChild(sw); l.appendChild(document.createTextNode(cname(k))); var tr2=el('div','t'), i=el('i'); i.style.width=(bc[k].q/mx*100)+'%'; if(COLOR[k]) i.style.background=COLOR[k][1]; tr2.appendChild(i); row.appendChild(l); row.appendChild(tr2); row.appendChild(el('span',null,fmt(bc[k].q))); box.appendChild(row); });
+  }
+
+  function drawDays(){
+    var days=[], d=S.from; while(d<=S.to){ days.push(d); d=addDays(d,1); }
+    var by=agg(cur.rows,function(r){ return r.d; }), mx=Math.max.apply(null,[1].concat(days.map(function(x){ return by[x]?by[x].q:0; })));
+    $('day-p').textContent = 'เครื่อง / วัน · '+(S.from===S.to?thDate(S.from):thDate(S.from)+' – '+thDate(S.to))+(S.model?' · '+mLabel(S.model):'');
+    var box=$('days'); box.replaceChildren();
+    days.forEach(function(x){ var w=dow(x), v=by[x]?by[x].q:null, b=el('div','vb'+((w===5||w===6||w===0)?' we':'')); b.appendChild(el('b',null,v==null?(x>D.last?'—':'0'):fmt(v))); var i=el('i'); i.style.height=((v||0)/mx*170)+'px'; b.appendChild(i); b.appendChild(el('span',null,TH_DOW[w]+' '+(+x.slice(8,10)))); box.appendChild(b); });
+  }
+
+  function drawHours(){
+    var by=agg(cur.rows,function(r){ return r.h; }), hs=Object.keys(by).map(Number).sort(function(a,b){ return a-b; }), box=$('hours'); box.replaceChildren();
+    if(!hs.length){ box.appendChild(el('div','empty','—')); return; }
+    var mx=Math.max.apply(null,hs.map(function(h){ return by[h].q; })), p=function(n){ return (n<10?'0':'')+n+':00'; };
+    for(var h=hs[0]; h<=hs[hs.length-1]; h++){ var v=by[h]?by[h].q:0, row=el('div','hb'); row.appendChild(el('span',null,p(h)+'–'+p(h+1))); var t=el('div','t'), i=el('i'); i.style.width=(v/mx*100)+'%'; t.appendChild(i); row.appendChild(t); row.appendChild(el('span',null,fmt(v))); box.appendChild(row); }
+  }
+
+  function csv(name, head, lines){
+    var esc=function(v){ v=v==null?'':String(v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+    var txt='﻿'+[head].concat(lines).map(function(r){ return r.map(esc).join(','); }).join('\n');
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+  }
+  $('csv-area').onclick=function(){ var cols=AREA_COLS(), u=S.tm==='n'?'Rev':'Qty'; csv('iphone_area_'+(S.model?mLabel(S.model).replace(/ /g,'_')+'_':'')+u+'_20-22.csv', cols.map(function(c){ return c[1]; }), sortRows(areaData(),S.sortA).map(function(r){ return cols.map(function(c){ var v=r[c[0]]; if(v==null) return ''; if(c[1]==='%ACH') return Math.round(v*100)+'%'; return v; }); })); };
+  $('csv-shop').onclick=function(){ csv('iphone_shop_'+S.from+'_'+S.to+'.csv',['Shop','Code','Area','Type','QTY','Net (THB)','Last sale'], sortRows(shopData(),S.sortS).map(function(r){ return [r.name,r.code,r.area,r.type,r.q,r.n,r.last]; })); };
+
+  // ---------- Tab: โฟกัสไอโฟน North ----------
+  var NT = D.north;
+  if(!NT){ var nb=document.querySelector('#tabs [data-t="north"]'); if(nb) nb.remove(); }
+  var nDays = NT ? (function(){ var nw=new Date(), TD0=nw.getFullYear()+'-'+('0'+(nw.getMonth()+1)).slice(-2)+'-'+('0'+nw.getDate()).slice(-2), lim=TD0>D.last?TD0:D.last; var a=[], d=NT.from, e=NT.to<lim?NT.to:lim; while(d<=e){ a.push(d); d=addDays(d,1); } return a; })() : [];
+  S.ng = 'A';
+  [].forEach.call(document.querySelectorAll('#ngrp button'), function(b){ b.onclick=function(){ S.ng=b.dataset.g; drawNorth(); }; });
+  S.nd = nDays.length ? nDays[nDays.length-1] : null;
+  var nPer = function(d){ return (NT.periods||[]).filter(function(p){ return d>=p.from && d<=p.to; })[0] || null; };
+  var NG = {'18':['18','iPhone 18 Series','t18','d18','c18'], 'N':['N','iPhone N-','tn','dn','cn'], 'T':['T','รวมทั้งหมด','tt','dt','ct']};
+  var nGroups = function(){ return S.ng==='A' ? [NG['18'],NG.N,NG.T] : [NG[S.ng]]; };
+  function drawNorth(){
+    if(!NT) return;
+    var seg=$('nday'); seg.replaceChildren();
+    nDays.forEach(function(d){ var b=el('button',d===S.nd?'on':null,TH_DOW[dow(d)]+' '+(+d.slice(8,10))+' พ.ย.'); b.onclick=function(){ S.nd=d; drawNorth(); }; seg.appendChild(b); });
+    [].forEach.call(document.querySelectorAll('#ngrp button'), function(b){ b.className = b.dataset.g===S.ng ? 'on' : ''; });
+    var k = nDays.indexOf(S.nd)+1, GS=nGroups();
+    $('n-note').textContent = 'TG วัน = Target ของวันที่เลือก · ขาย = ยอดขายของวันที่เลือก · หน่วย: เครื่อง'+(S.nd>D.last?' · วันนี้ยังไม่มีข้อมูลขาย':'');
+    var box=$('north'); box.replaceChildren();
+    NT.boards.forEach(function(bd){
+      var codes={}; bd.shops.forEach(function(x){ codes[x.c]=1; });
+      var rowsDay=R.filter(function(r){ return r.d===S.nd && SH[r.s] && SH[r.s].a===bd.area; });
+      var rowsCum=R.filter(function(r){ return r.d>=NT.from && r.d<=S.nd && SH[r.s] && SH[r.s].a===bd.area; });
+      var q=function(rows,shop,g){ return rows.reduce(function(s,r){ return s + ((r.s===shop && (g==='18'?TOP[r.m]:!TOP[r.m])) ? r.q : 0); },0); };
+      var mk=function(c,n,t18,tn,extra){ var o={c:c,n:n,t18:t18,tn:tn,extra:extra, d18:q(rowsDay,c,'18'), dn:q(rowsDay,c,'N'), c18:q(rowsCum,c,'18'), cn:q(rowsCum,c,'N')}; o.tt=(t18==null&&tn==null)?null:(t18||0)+(tn||0); o.dt=o.d18+o.dn; o.ct=o.c18+o.cn; return o; };
+      var PER=nPer(S.nd);
+      var list=bd.shops.map(function(x){ var o=PER&&PER.t[x.c]; return o ? mk(x.c,x.n,o[0],o[1],false) : mk(x.c,x.n,x.t18,x.tn,false); });
+      var extra={}; rowsCum.forEach(function(r){ if(!codes[r.s]) extra[r.s]=1; });
+      var ex=Object.keys(extra).map(function(s){ return mk(s,SH[s].n,null,null,true); }).sort(function(a,b){ return b.ct-a.ct; });
+      var rows=list.concat(ex), tot={t18:0,tn:0,tt:0,d18:0,dn:0,dt:0,c18:0,cn:0,ct:0};
+      rows.forEach(function(r){ ['d18','dn','dt','c18','cn','ct'].forEach(function(f){ tot[f]+=r[f]; }); });
+      list.forEach(function(r){ tot.t18+=r.t18||0; tot.tn+=r.tn||0; tot.tt+=r.tt||0; });
+      var sec=el('div','sec nb'), hd=el('div','sec-h'), hx=el('div');
+      hx.appendChild(el('h2',null,'ติดตามยอด iPhone '+bd.area.replace('UPC - ',''))); hx.appendChild(el('p',null,bd.shops.length+' สาขาที่มี Target'+(ex.length?' · อีก '+ex.length+' สาขาใน Area ที่มียอดแต่ไม่มี Target':'')));
+      hd.appendChild(hx); var pngBtn=el('button','btn','Download PNG'); pngBtn.onclick=function(){ northPNG(bd, GS, k, rows, tot); }; hd.appendChild(pngBtn); sec.appendChild(hd);
+      // summary cards: one per group, today + cumulative
+      var sm=el('div','nsum');
+      GS.forEach(function(G){
+        var c=el('div','card'+(G[0]==='T'?' ntot':'')); c.appendChild(el('div','k-l',G[1]));
+        [[thDate(S.nd),tot[G[3]],tot[G[2]]]].forEach(function(x){ var a=ach(x[1],x[2]), v=el('div','nline'); v.appendChild(el('span','nl',x[0])); v.appendChild(el('b',achCls(a),pct(a))); v.appendChild(el('span',null,fmt(x[1])+' / '+fmt(x[2]))); c.appendChild(v); });
+        sm.appendChild(c);
+      });
+      sec.appendChild(sm);
+      var tw=el('div','tw'), tb=el('table','nt'), th=el('thead'), r1=el('tr'), r2=el('tr');
+      var hcell=function(row,txt,cls,span,rs){ var c=el('th',cls||null,txt); if(span) c.colSpan=span; if(rs) c.rowSpan=rs; row.appendChild(c); };
+      hcell(r1,'สาขา','l',null,GS.length>1?2:1);
+      if(GS.length>1){ GS.forEach(function(G){ hcell(r1,G[1],'grp g'+G[0],3); }); }
+      var sub=['TG วัน','ขาย','%'];
+      GS.forEach(function(G){ sub.forEach(function(x){ hcell(GS.length>1?r2:r1,x,'g'+G[0]); }); });
+      th.appendChild(r1); if(GS.length>1) th.appendChild(r2); tb.appendChild(th);
+      var body=el('tbody');
+      rows.forEach(function(r){
+        var tr=el('tr',r.extra?'extra':null), nm=el('td','l'); nm.appendChild(document.createTextNode(r.n)); if(r.extra) nm.appendChild(el('small',null,'ไม่มี Target')); tr.appendChild(nm);
+        GS.forEach(function(G){ var td=r[G[2]], tc=td==null?null:td*k, ad=ach(r[G[3]],td), ac=ach(r[G[4]],tc), g='g'+G[0];
+          [[fmtT(td)],[fmt(r[G[3]]),(td&&!r[G[3]]&&S.nd<=D.last)?'bad':''],[pct(ad),achCls(ad)]].forEach(function(v){ tr.appendChild(el('td',(g+' '+(v[1]||'')).trim(),v[0])); }); });
+        body.appendChild(tr);
+      });
+      tb.appendChild(body);
+      var tf=el('tfoot'), fr=el('tr'); fr.appendChild(el('td','l','รวม'+bd.name));
+      GS.forEach(function(G){ var T1=tot[G[2]], TC=T1*k, A1=ach(tot[G[3]],T1), AC=ach(tot[G[4]],TC), g='g'+G[0];
+        [[fmt(T1)],[fmt(tot[G[3]])],[pct(A1),achCls(A1)]].forEach(function(v){ fr.appendChild(el('td',(g+' '+(v[1]||'')).trim(),v[0])); }); });
+      tf.appendChild(fr); tb.appendChild(tf); tw.appendChild(tb); sec.appendChild(tw); box.appendChild(sec);
+    });
+    $('n-foot').textContent = 'ที่มา: '+((nPer(S.nd)||{}).label||NT.label)+' · ยอดขายจาก TSM (สาขา WW, iPhone บิล Payment) ถึง '+D.updated+' · iPhone 18 Series = 18 Pro Max + 18 Pro + Duo · iPhone N- = รุ่นอื่นทั้งหมด · รวมทั้งหมด = 18 Series + N- · ตัวเลขสีแดง = มี Target แต่ยังไม่มียอด · ช่อง "—" = ไม่มี Target ในรูป · สาขาที่ไม่มี Target แต่มียอดขายใน Area นับรวมในยอดรวมของกระดานด้วย';
+  }
+  function northPNG(bd, GS, k, rows, tot){
+    var sc=2, pad=30, nameW=300, colW=80, W=Math.max(820,pad*2+nameW+GS.length*3*colW+(GS.length-1)*0), rowH=32, cardH=52, top=96+cardH+30, H=top+rowH*(rows.length+3)+50;
+    var cv=document.createElement('canvas'); cv.width=W*sc; cv.height=H*sc; var x=cv.getContext('2d'); x.scale(sc,sc);
+    var F='"IBM Plex Sans Thai","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
+    x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+    x.fillStyle='#1b1a18'; x.font='700 24px '+F; x.fillText('ติดตามยอด iPhone '+bd.area.replace('UPC - ','')+(GS.length===1?' · '+GS[0][1]:''), pad, 42);
+    x.fillStyle='#6f6b64'; x.font='14px '+F; x.fillText('ยอดขายถึง '+D.updated+' · วันที่ '+thDate(S.nd)+' · TG วัน เทียบยอดขายของวันนั้น · หน่วย: เครื่อง', pad, 68);
+    var cw=(W-pad*2-(GS.length-1)*12)/GS.length;
+    GS.forEach(function(G,i){ var bx=pad+i*(cw+12), by=84; x.strokeStyle='#e6e3dc'; x.lineWidth=1; x.strokeRect(bx,by,cw,cardH);
+      x.textAlign='left'; x.fillStyle='#1b1a18'; x.font='700 14px '+F; x.fillText(G[1],bx+12,by+20);
+      [[thDate(S.nd),tot[G[3]],tot[G[2]]]].forEach(function(c,j){ var a=ach(c[1],c[2]), yy=by+42+j*20; x.fillStyle='#6f6b64'; x.font='13px '+F; x.fillText(c[0],bx+12,yy); x.fillStyle=a!=null&&a>=1?'#1a7f37':'#1b1a18'; x.font='700 14px '+F; x.fillText(pct(a),bx+70,yy); x.fillStyle='#1b1a18'; x.font='13px '+F; x.fillText(fmt(c[1])+' / '+fmt(c[2])+' เครื่อง',bx+125,yy); }); });
+    var y=top; x.font='700 13px '+F;
+    if(GS.length>1){ GS.forEach(function(G,i){ var gx=pad+nameW+i*3*colW; if(G[0]==='18'){ x.fillStyle='#eef3fb'; x.fillRect(gx,y-16,3*colW,rowH*(rows.length+3)); } if(G[0]==='T'){ x.fillStyle='#faf6ec'; x.fillRect(gx,y-16,3*colW,rowH*(rows.length+3)); } x.fillStyle='#1b1a18'; x.textAlign='center'; x.fillText(G[1],gx+1.5*colW,y); }); y+=rowH-6; }
+    x.fillStyle='#6f6b64'; x.font='600 12px '+F; x.textAlign='left'; x.fillText('สาขา',pad,y);
+    GS.forEach(function(G,i){ ['TG วัน','ขาย','%'].forEach(function(h,j){ x.textAlign='right'; x.fillText(h,pad+nameW+(i*3+j+1)*colW-8,y); }); });
+    x.strokeStyle='#e6e3dc'; x.beginPath(); x.moveTo(pad,y+10); x.lineTo(W-pad,y+10); x.stroke();
+    var put=function(name, r, yy, bold, muted, isTot){
+      x.textAlign='left'; x.font=(bold?'700 ':'')+'14px '+F; x.fillStyle=muted?'#8a857d':'#1b1a18'; x.fillText(name,pad,yy);
+      GS.forEach(function(G,i){ var td=r[G[2]], tc=td==null?null:td*k, ad=ach(r[G[3]],td), ac=ach(r[G[4]],tc);
+        [[fmtT(td)],[fmt(r[G[3]]),(!isTot&&td&&!r[G[3]]&&S.nd<=D.last)?'bad':''],[pct(ad),achCls(ad)]].forEach(function(v,j){ x.textAlign='right'; x.font=(bold?'700 ':'')+'14px '+F; x.fillStyle=v[1]==='good'?'#1a7f37':v[1]==='bad'?'#c62828':(muted?'#8a857d':'#1b1a18'); x.fillText(v[0],pad+nameW+(i*3+j+1)*colW-8,yy); }); });
+    };
+    rows.forEach(function(r,i){ var yy=y+rowH*(i+1); put(r.n+(r.extra?' (ไม่มี Target)':''), r, yy, false, r.extra, false); x.strokeStyle='#f0ede7'; x.beginPath(); x.moveTo(pad,yy+11); x.lineTo(W-pad,yy+11); x.stroke(); });
+    var yy=y+rowH*(rows.length+1); x.strokeStyle='#cfcac0'; x.beginPath(); x.moveTo(pad,yy-22); x.lineTo(W-pad,yy-22); x.stroke();
+    put('รวม'+bd.name, tot, yy, true, false, true);
+    x.textAlign='left'; x.fillStyle='#8a857d'; x.font='12px '+F; x.fillText('แดง = มี Target แต่ยังไม่มียอด · เขียว = ถึง Target · รวมทั้งหมด = iPhone 18 Series + iPhone N- · ข้อมูลจาก TSM (สาขา WW)', pad, H-20);
+    var a=document.createElement('a'); a.download='north_'+(bd.name==='เหนือบน'?'upper':'lower')+'_'+(GS.length>1?'all':(GS[0][0]==='18'?'iphone18series':'iphoneN-'))+'_'+S.nd+'.png'; a.href=cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+  }
+  // generic: draw an on-screen table to a PNG (keeps green/red colours)
+  function tablePNG(title, subtitle, tbl, fname){
+    var F='"IBM Plex Sans Thai","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
+    var trs=[].slice.call(tbl.querySelectorAll('thead tr, tbody tr, tfoot tr')), occ=[], grid=[];
+    trs.forEach(function(tr,ri){
+      var kind=tr.parentNode.tagName==='THEAD'?'h':tr.parentNode.tagName==='TFOOT'?'f':'b', col=0; occ[ri]=occ[ri]||[];
+      [].forEach.call(tr.children, function(c){
+        while(occ[ri][col]) col++;
+        var cs=c.colSpan||1, rs=c.rowSpan||1, cls=c.className||'';
+        grid.push({r:ri,c:col,cs:cs,rs:rs,kind:kind,t:c.innerText.replace(/\s*\n\s*/g,'  ').replace(/[▼▲]/g,'').trim(),good:/good/.test(cls),bad:/bad/.test(cls),sub:/(^|\s)sub(\s|$)/.test(tr.className),grp:/grp/.test(cls),l:/(^|\s)l(\s|$)/.test(cls)||col===0,g18:/g18/.test(cls),gT:/gT/.test(cls)});
+        for(var a=0;a<rs;a++){ occ[ri+a]=occ[ri+a]||[]; for(var b=0;b<cs;b++) occ[ri+a][col+b]=1; }
+        col+=cs;
+      });
+    });
+    var nc=0; grid.forEach(function(g){ nc=Math.max(nc,g.c+g.cs); });
+    var meas=document.createElement('canvas').getContext('2d'), wid=[]; for(var i=0;i<nc;i++) wid[i]=44;
+    grid.forEach(function(g){ if(g.cs===1){ meas.font=(g.kind==='b'?'':'700 ')+(g.kind==='h'?'13px ':'15px ')+F; wid[g.c]=Math.max(wid[g.c], meas.measureText(g.t).width+22); } });
+    var pad=30, xs=[pad]; for(i=0;i<nc;i++) xs.push(xs[i]+wid[i]);
+    var W=Math.max(700, xs[nc]+pad), rowH=32, top=96, nr=trs.length, H=top+rowH*nr+50, sc=2;
+    var cv=document.createElement('canvas'); cv.width=W*sc; cv.height=H*sc; var x=cv.getContext('2d'); x.scale(sc,sc);
+    x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+    x.fillStyle='#1b1a18'; x.font='700 22px '+F; x.fillText(title,pad,42);
+    x.fillStyle='#6f6b64'; x.font='14px '+F; x.fillText(subtitle,pad,68);
+    var nh=trs.filter(function(tr){ return tr.parentNode.tagName==='THEAD'; }).length;
+    // column group backgrounds, from the last header row's classes
+    grid.filter(function(g){ return g.kind!=='h' || !g.grp; }).forEach(function(g){ if(g.g18||g.gT){ x.fillStyle=g.g18?'#eef3fb':'#fbf3e8'; x.fillRect(xs[g.c],top+rowH*g.r,xs[g.c+g.cs]-xs[g.c],rowH*g.rs); } });
+    grid.filter(function(g){ return g.grp; }).forEach(function(g){ if(g.g18||g.gT){ x.fillStyle=g.g18?'#eef3fb':'#fbf3e8'; x.fillRect(xs[g.c],top,xs[g.c+g.cs]-xs[g.c],rowH); } });
+    grid.forEach(function(g){ if(g.sub){ x.fillStyle='#e3edf9'; x.fillRect(xs[g.c],top+rowH*g.r,xs[g.c+g.cs]-xs[g.c],rowH); } });
+    for(var r=nh;r<nr;r++){ x.strokeStyle='#efece6'; x.beginPath(); x.moveTo(pad,top+rowH*(r+1)); x.lineTo(W-pad,top+rowH*(r+1)); x.stroke(); }
+    x.strokeStyle='#d8d4cc'; x.beginPath(); x.moveTo(pad,top+rowH*nh); x.lineTo(W-pad,top+rowH*nh); x.stroke();
+    grid.forEach(function(g){
+      var y=top+rowH*g.r+rowH*g.rs/2+5, x0=xs[g.c], x1=xs[g.c+g.cs];
+      if(g.kind==='f'){ x.strokeStyle='#bdb7ad'; x.beginPath(); x.moveTo(pad,top+rowH*g.r); x.lineTo(W-pad,top+rowH*g.r); x.stroke(); }
+      x.font=(g.kind==='b'&&!g.gT&&!g.sub?'':'700 ')+(g.kind==='h'?(g.grp?'14px ':'12px '):'15px ')+F;
+      x.fillStyle = g.kind==='h' ? (g.grp?'#1b1a18':'#6f6b64') : g.good ? '#1a7f37' : g.bad ? '#c62828' : '#1b1a18';
+      if(g.grp){ x.textAlign='center'; x.fillText(g.t,(x0+x1)/2,y); }
+      else if(g.l){ x.textAlign='left'; x.fillText(g.t,x0+6,y); } else { x.textAlign='right'; x.fillText(g.t,x1-6,y); }
+    });
+    x.textAlign='left'; x.fillStyle='#8a857d'; x.font='12px '+F; x.fillText('ข้อมูลจาก TSM (สาขา WW) · ยอดขายถึง '+D.updated+' · แดง = มี Target แต่ยังไม่มียอด · เขียว = ถึง Target',pad,H-20);
+    var a=document.createElement('a'); a.download=fname; a.href=cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+  }
+  var scopeTxt=function(){ return [S.area||'ทุกพื้นที่', S.type||'ทุกประเภทสาขา', S.model?mLabel(S.model):'ทุกรุ่น'].join(' · '); };
+  $('png-area').onclick=function(){ tablePNG('ติดตามยอด iPhone Area ('+(S.tm==='n'?'Rev':'Qty')+')', scopeTxt()+' · ยอดขาย '+SR()+' · Target '+TP(), $('t-area'), 'iphone_area_'+(S.tm==='n'?'rev':'qty')+'_'+(D.last||'')+'.png'); };
+  $('png-shop').onclick=function(){ tablePNG('รายสาขา', scopeTxt()+' · '+(S.from===S.to?thDate(S.from):thDate(S.from)+' – '+thDate(S.to))+(S.q?' · ค้นหา "'+S.q+'"':''), $('t-shop'), 'iphone_shop_'+S.from+'_'+S.to+'.png'); };
+
+  var DT = D.daily || null, dDays = DT ? Object.keys(DT.days).sort() : [];
+  var TODAY=(function(){ var n=new Date(); return n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2); })();
+  if(DT){ var lim=TODAY>D.last?TODAY:D.last, pick=dDays.filter(function(d){ return d<=lim; }); S.dd = pick.length ? pick[pick.length-1] : dDays[0]; }
+  else { var tb0=document.querySelector('#tabs [data-t="day"]'); if(tb0) tb0.remove(); }
+  var REG = {}; (D.areas||[]).forEach(function(a){ REG[a.area]=a.region; });
+  var MK=[['18 Pro Max','18 Pro Max'],['18 Pro','18 Pro'],['Duo','Duo'],['17 Pro Max','17 Pro Max'],['17 Pro','17 Pro'],['17','iPhone 17'],['Air','Air'],['Others','Others N-']];
+  function drawDayModel(day,TGd){
+    var mk=function(m){ return MK.some(function(x){ return x[0]===m && m!=='Others'; }) ? m : 'Others'; };
+    var V={}; AREAS.forEach(function(a){ V[a.area]={}; MK.forEach(function(x){ V[a.area][x[0]]=0; }); });
+    R.forEach(function(r){ if(r.d!==day) return; var a=SH[r.s].a; if(!V[a]) return; V[a][mk(r.m)]+=r.q; });
+    var tb=$('t-day'); tb.replaceChildren(); var th=el('thead'), h1=el('tr'), h2=el('tr');
+    var c0=el('th','l','Area'); c0.rowSpan=2; h1.appendChild(c0);
+    MK.forEach(function(x,i){ var g=i%2===0?'g18':''; var c=el('th',('grp '+g).trim(),x[1]); c.colSpan=2; h1.appendChild(c); h2.appendChild(el('th',g||null,'TG')); h2.appendChild(el('th',g||null,'ขาย')); });
+    var cT=el('th','grp gT','Total iPhone'); cT.colSpan=3; h1.appendChild(cT); ['Target','ขาย','%ACH'].forEach(function(t){ h2.appendChild(el('th','gT',t)); });
+    th.appendChild(h1); th.appendChild(h2); tb.appendChild(th);
+    var pc=function(v,t){ return t ? Math.round(v/t*100) : null; };
+    var zero=function(){ var o={T:0,m:{},v:{}}; MK.forEach(function(x){ o.m[x[0]]=0; o.v[x[0]]=0; }); return o; };
+    var add=function(o,t,v){ o.T+=t.T; MK.forEach(function(x){ o.m[x[0]]+=t.m[x[0]]||0; o.v[x[0]]+=v[x[0]]||0; }); };
+    var row=function(name,o,cls){ var tr=el('tr',cls||null), tot=0;
+      tr.appendChild(el('td','l',name));
+      MK.forEach(function(x,i){ var g=i%2===0?'g18':null, t=o.m[x[0]], v=o.v[x[0]]; tot+=v;
+        tr.appendChild(el('td',g,fmt(t))); tr.appendChild(el('td',((g||'')+' '+(t&&v>=t?'good':'')).trim()||null,fmt(v))); });
+      var a=pc(tot,o.T); tr.appendChild(el('td','gT',fmt(o.T))); tr.appendChild(el('td','gT',fmt(tot)));
+      tr.appendChild(el('td',('gT '+(a==null?'':a>=100?'good':a<50?'bad':'')).trim(),a==null?'—':a+'%')); o.tot=tot; return tr; };
+    var body=el('tbody'), all=zero();
+    (DT.regions||['BMA','UPC II','UPC I']).forEach(function(rg){ var sub=zero();
+      AREAS.filter(function(a){ return REG[a.area]===rg; }).forEach(function(a){ var t=TGd[a.area]||{T:0,m:{}}, o=zero(); add(o,t,V[a.area]); add(sub,t,V[a.area]); body.appendChild(row(a.area,o)); });
+      add(all,sub,sub.v); var OV=DT.regionTargets&&DT.regionTargets[day]; if(OV&&OV[rg]){ sub.m=Object.assign({},OV[rg].m); sub.T=OV[rg].T; } body.appendChild(row(rg,sub,'sub')); });
+    var OG=DT.regionTargets&&DT.regionTargets[day]&&DT.regionTargets[day]['Grand Total']; if(OG){ all.m=Object.assign({},OG.m); all.T=OG.T; }
+    tb.appendChild(body); var tf=el('tfoot'); tf.appendChild(row('Grand Total',all)); tb.appendChild(tf);
+    return {t:all.T, g:all.v['18 Pro Max']+all.v['18 Pro']+all.v['Duo'], n:all.tot-(all.v['18 Pro Max']+all.v['18 Pro']+all.v['Duo']), tg:all.m['18 Pro Max']+all.m['18 Pro']+all.m['Duo'], tn:null};
+  }
+  function dayKpis(day,all,pc){
+    var A=pc(all.g+all.n,all.t), kz=$('d-kpis'); kz.replaceChildren();
+    [['Target '+thDate(day),fmt(all.t),'เครื่อง (Qty)'],['iPhone 18 Series',fmt(all.g)+(all.tg?' / '+fmt(all.tg):''),all.tg?'%ACH '+pc(all.g,all.tg)+'%':'เครื่อง'],['iPhone N-',fmt(all.n)+(all.tn?' / '+fmt(all.tn):''),all.tn?'%ACH '+pc(all.n,all.tn)+'%':'เครื่อง'],['รวม · %ACH',fmt(all.g+all.n)+' · '+(A==null?'—':A+'%'),day===TODAY?(day>D.last?'ยังไม่มียอดขาย':'ยอดถึง '+D.updated):(day>TODAY?'ยังไม่มียอดขาย':'ทั้งวัน')]].forEach(function(k){ var c=el('div','card'); c.appendChild(el('div','k-l',k[0])); c.appendChild(el('div','k-v',k[1])); c.appendChild(el('div','k-s',k[2])); kz.appendChild(c); });
+    $('d-h').textContent='Target รายวัน · ยอดขาย '+thDate(day);
+    $('d-p').textContent=(day===TODAY?(day>D.last?'ยังไม่มีบิล iPhone ของวันนี้ (ข้อมูลถึง '+D.updated+')':'ยอดขายถึง '+D.updated):day>TODAY?'ยังไม่ถึงวัน':'ยอดขายทั้งวัน')+' · Target = ทุกรุ่น iPhone (Qty) · ทุกสาขา WW'+(DT.days[day]&&Object.keys(DT.days[day]).some(function(a){ return DT.days[day][a].m; })?' · ช่องขายสีเขียว = ถึง Target รุ่นนั้น':'');
+    $('d-foot').textContent='ที่มา Target: '+((DT.labels&&DT.labels[day])||DT.label||'—');
+  }
+  function drawDay(){
+    var day=S.dd, TGd=DT.days[day]||{};
+    var MODEL=Object.keys(TGd).some(function(a){ return TGd[a] && TGd[a].m; });
+    var dz=$('dday'); dz.replaceChildren(); dDays.forEach(function(d){ var b=el('button',d===day?'on':null,thDate(d)); b.onclick=function(){ S.dd=d; drawDay(); }; dz.appendChild(b); });
+    if(MODEL){ var all=drawDayModel(day,TGd); all.tn=all.t-all.tg; var pc=function(v,t){ return t ? Math.round(v/t*100) : null; }; dayKpis(day,all,pc); return; }
+    var V={}; AREAS.forEach(function(a){ V[a.area]={g:0,n:0}; });
+    R.forEach(function(r){ if(r.d!==day) return; var a=SH[r.s].a; if(!V[a]) return; if(TOP[r.m]) V[a].g+=r.q; else V[a].n+=r.q; });
+    var order=(DT.regions||['BMA','UPC II','UPC I']), tb=$('t-day'); tb.replaceChildren();
+    var TV=function(a){ var v=TGd[a]; if(v==null) return {t:0,tg:null,tn:null}; if(typeof v==='number') return {t:v,tg:null,tn:null}; return {t:v.T,tg:v.g,tn:v.T-v.g}; };
+    var SPLIT=Object.keys(TGd).some(function(a){ return typeof TGd[a]==='object'; });
+    var th=el('thead'), hr=el('tr');
+    if(SPLIT){
+      var h1=el('tr'); var c0=el('th','l','Area'); c0.rowSpan=2; h1.appendChild(c0);
+      [['iPhone 18 Series','g18'],['iPhone N-',''],['รวมทั้งหมด','gT']].forEach(function(g){ var c=el('th',('grp '+g[1]).trim(),g[0]); c.colSpan=3; h1.appendChild(c); }); th.appendChild(h1);
+      [['g18'],[''],['gT']].forEach(function(g){ ['Target','ขาย','%ACH'].forEach(function(t){ hr.appendChild(el('th',g[0]||null,t)); }); });
+    } else [['Area','l'],['Target',''],['iPhone 18 Series','g18'],['iPhone N-',''],['รวม','gT'],['%ACH','gT']].forEach(function(h){ hr.appendChild(el('th',h[1]||null,h[0])); });
+    th.appendChild(hr); tb.appendChild(th);
+    var body=el('tbody'), all={t:0,g:0,n:0,tg:0,tn:0};
+    var pc=function(v,t){ return t ? Math.round(v/t*100) : null; };
+    var ac=function(a,g){ return (g+' '+(a==null?'':a>=100?'good':a<50?'bad':'')).trim()||null; };
+    var row=function(name,o,g,n,cls){ var tr=el('tr',cls||null), tt=g+n, a=pc(tt,o.t), cells;
+      if(SPLIT){ var ag=pc(g,o.tg), an=pc(n,o.tn);
+        cells=[[name,'l'],[o.tg==null?'—':fmt(o.tg),'g18'],[fmt(g),'g18'],[ag==null?'—':ag+'%',ac(ag,'g18')],[o.tn==null?'—':fmt(o.tn),''],[fmt(n),''],[an==null?'—':an+'%',ac(an,'')],[o.t?fmt(o.t):'—','gT'],[fmt(tt),'gT'],[a==null?'—':a+'%',ac(a,'gT')]];
+      } else cells=[[name,'l'],[o.t?fmt(o.t):'—',''],[fmt(g),'g18'],[fmt(n),''],[fmt(tt),'gT'],[a==null?'—':a+'%',ac(a,'gT')]];
+      cells.forEach(function(c){ tr.appendChild(el('td',c[1]||null,c[0])); }); return tr; };
+    order.forEach(function(rg){
+      var sub={t:0,g:0,n:0,tg:0,tn:0};
+      AREAS.filter(function(a){ return REG[a.area]===rg; }).forEach(function(a){ var o=TV(a.area), v=V[a.area]; sub.t+=o.t; sub.tg+=o.tg||0; sub.tn+=o.tn||0; sub.g+=v.g; sub.n+=v.n; body.appendChild(row(a.area,o,v.g,v.n)); });
+      if(!SPLIT){ sub.tg=sub.tn=null; }
+      body.appendChild(row(rg,sub,sub.g,sub.n,'sub')); all.t+=sub.t; all.tg+=sub.tg||0; all.tn+=sub.tn||0; all.g+=sub.g; all.n+=sub.n;
+    });
+    tb.appendChild(body); var tf=el('tfoot'); if(!SPLIT){ all.tg=all.tn=null; } tf.appendChild(row('รวมทั้งหมด',all,all.g,all.n)); tb.appendChild(tf);
+    dayKpis(day,all,pc);
+  }
+  $('png-day').onclick=function(){ tablePNG('iPhone Daily Sales · '+thDate(S.dd), (S.dd===TODAY?'ยอดขายถึง '+D.updated:'ยอดขายทั้งวัน')+' · Target = ทุกรุ่น iPhone', $('t-day'), 'iphone_daily_'+S.dd+'.png'); };
+  function showTab(tb){
+    S.tab = tb==='north' && NT ? 'north' : (tb==='day' && DT ? 'day' : 'main');
+    [].forEach.call($('tabs').children, function(b){ b.className = b.dataset.t===S.tab ? 'on' : ''; b.onclick=function(){ showTab(b.dataset.t); try{ history.replaceState(null,'',b.dataset.t!=='main'?'#'+b.dataset.t:location.pathname); }catch(e){} }; });
+    $('tab-main').hidden = S.tab!=='main'; $('tab-north').hidden = S.tab!=='north'; $('tab-day').hidden = S.tab!=='day';
+    if(S.tab==='north') drawNorth();
+    if(S.tab==='day') drawDay();
+  }
+
+  render();
+  showTab(location.hash==='#north' ? 'north' : location.hash==='#day' ? 'day' : 'main');
+})();
+</script>
+</body>
+</html>
