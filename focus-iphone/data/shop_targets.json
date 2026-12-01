@@ -1,0 +1,95 @@
+{
+ "title": "Focus Shop · Upper North",
+ "label": "Target Day รายสาขา (ทุกรุ่น iPhone, Qty) ตามรูปที่ส่งมา 1 ธ.ค.",
+ "shops": [
+  {
+   "c": "80101067",
+   "n": "Central Airport Plaza Chiangmai"
+  },
+  {
+   "c": "80100621",
+   "n": "Central Chiangrai"
+  },
+  {
+   "c": "80101117",
+   "n": "Central Lampang"
+  },
+  {
+   "c": "80100486",
+   "n": "Central Festival Chiangmai"
+  },
+  {
+   "c": "80101263",
+   "n": "Maya Chiangmai"
+  },
+  {
+   "c": "80101281",
+   "n": "Big C Chiangmai"
+  },
+  {
+   "c": "80100750",
+   "n": "Lotus's Fang Chiangmai"
+  },
+  {
+   "c": "80101655",
+   "n": "Lotus's Fang Chiangmai (D)"
+  },
+  {
+   "c": "80100858",
+   "n": "Mini Mae Sai ChiangRai"
+  },
+  {
+   "c": "80100754",
+   "n": "Lotus's Ruamchok Chiangmai"
+  },
+  {
+   "c": "80101670",
+   "n": "Lotus's Ruam Choke (D)"
+  },
+  {
+   "c": "80100804",
+   "n": "Lotus's Jomthong Chiangmai"
+  },
+  {
+   "c": "80101013",
+   "n": "Mini Mueang Maehongson"
+  },
+  {
+   "c": "80101661",
+   "n": "Lotus's Chom Thong (D)"
+  },
+  {
+   "c": "80100849",
+   "n": "Mini Mueang Phayao"
+  },
+  {
+   "c": "80100792",
+   "n": "Lotus's Phayao"
+  },
+  {
+   "c": "80100798",
+   "n": "Lotus's Chiangkham Phayao"
+  }
+ ],
+ "days": {
+  "2026-12-01": {
+   "80101067": 5,
+   "80100621": 5,
+   "80101117": 3,
+   "80100486": 5,
+   "80101263": 2,
+   "80101281": 2,
+   "80100750": 2,
+   "80101655": 1,
+   "80100858": 1,
+   "80100754": 1,
+   "80101670": 1,
+   "80100804": 1,
+   "80101013": 1,
+   "80101661": 1,
+   "80100849": 1,
+   "80100792": 1,
+   "80100798": 1
+  }
+ }
+}
