@@ -122,10 +122,10 @@ function sortable(table, cols, rows, foot, state, rowFn) {
 
 function render(key) {
   const M = MONTHS[key], MTH = TH[M.mi], YEAR = 2026, DIM = M.dim, START = M.start, PRE = START > 1;
-  const DAYS = Array.from({ length: DIM - START + 1 }, (_, i) => START + i);
   const lastDay = START - 1 + Math.max(...M.areas.map((a) => a.days.length));
+  const DAYS = Array.from({ length: lastDay - START + 1 }, (_, i) => START + i);
   const rem = DIM - lastDay;
-  const range = `${START}–${DIM} ${MTH}`;
+  const range = lastDay > START ? `${START}–${lastDay} ${MTH}` : `${START} ${MTH}`;
 
   const areas = M.areas.map((a) => {
     const camp = a.days.reduce((s, v) => s + v, 0);
