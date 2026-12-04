@@ -39,10 +39,46 @@
    "UPC - Upper North": 29,
    "UPC - Upper Northeast": 28,
    "UPC - Central Northeast": 17
+  },
+  "2026-12-03": {
+   "BMA I - North West": 77,
+   "BMA II - South West": 52,
+   "BMA III - North East": 63,
+   "BMA IV - South East": 65,
+   "BMA V - Central": 58,
+   "UPC - Central": 22,
+   "UPC - East": 46,
+   "UPC - Upper South": 34,
+   "UPC - Lower South": 16,
+   "UPC - West": 29,
+   "UPC - Lower North": 12,
+   "UPC - Lower Northeast": 28,
+   "UPC - Upper North": 29,
+   "UPC - Upper Northeast": 28,
+   "UPC - Central Northeast": 17
+  },
+  "2026-12-04": {
+   "BMA I - North West": 77,
+   "BMA II - South West": 52,
+   "BMA III - North East": 63,
+   "BMA IV - South East": 65,
+   "BMA V - Central": 58,
+   "UPC - Central": 22,
+   "UPC - East": 46,
+   "UPC - Upper South": 34,
+   "UPC - Lower South": 16,
+   "UPC - West": 29,
+   "UPC - Lower North": 12,
+   "UPC - Lower Northeast": 28,
+   "UPC - Upper North": 29,
+   "UPC - Upper Northeast": 28,
+   "UPC - Central Northeast": 17
   }
  },
  "labels": {
   "2026-12-01": "Target Day ราย Area ตามรูป \"iPhone Dec Week 1 · 1–8 Dec\" (ทุกรุ่น iPhone, Qty) · Target ของวันที่ 1 ธ.ค.",
-  "2026-12-02": "Target วันที่ 2 ธ.ค. ใช้ Target ของวันที่ 1 ธ.ค."
+  "2026-12-02": "Target วันที่ 2 ธ.ค. ใช้ Target ของวันที่ 1 ธ.ค.",
+  "2026-12-03": "Target วันที่ 3 ธ.ค. ใช้ Target ของวันที่ 1 ธ.ค.",
+  "2026-12-04": "Target วันที่ 4 ธ.ค. ใช้ Target ของวันที่ 1 ธ.ค."
  }
 }
