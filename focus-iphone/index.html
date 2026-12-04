@@ -332,9 +332,11 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   }
   function cells(tr, vals){ vals.forEach(function(v){ var td=el('td',v[1]||null); if(v[0] instanceof Node) td.appendChild(v[0]); else td.textContent=v[0]; tr.appendChild(td); }); }
 
+  var AM=[['18 Pro Max','18 Pro Max'],['18 Pro','18 Pro'],['Duo','Duo'],['17 Pro Max','17 Pro Max'],['17 Pro','17 Pro'],['17','iPhone 17'],['Air','Air'],['16','iPhone 16'],['15','iPhone 15'],['O','อื่น ๆ']];
+  var amKey=function(m){ for(var i=0;i<AM.length-1;i++) if(AM[i][0]===m) return 'm'+i; return 'm'+(AM.length-1); };
   var AREA_COLS=function(){
     var u=S.tm==='n'?'Rev (฿)':'Qty';
-    if(!S.model) return [['area','Area','l','s'],['tt','Target'],['vt','ยอด '+u],['at','%ACH'],['sold','สาขาที่ขาย'],['all','สาขาทั้งหมด']];
+    if(!S.model){ var mc=AM.map(function(x,i){ return ['m'+i,x[1]]; }); var hasTot=tgt(null,'')!=null; return [['area','Area','l','s']].concat(mc,[['vt','รวม '+u]],hasTot?[['tt','Target'],['at','%ACH']]:[],[['sold','สาขาที่ขาย'],['all','สาขาทั้งหมด']]); }
     var lab=mLabel(S.model);
     if((S.model===G18 || S.model===NM) && tgt(null,S.model)!=null) return [['area','Area','l','s'],['tt',lab+' · Target'],['vt',lab+' · ยอด '+u],['at','%ACH'],['sold','สาขาที่ขาย'],['all','สาขาทั้งหมด']];
     return [['area','Area','l','s'],['vt',lab+' · ยอด '+u],['oth',S.tm==='n'?'ยอด Qty':'ยอด Rev (฿)'],['sold','สาขาที่ขาย'],['all','สาขาทั้งหมด']];
@@ -348,13 +350,15 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
       var st=sum(S.model ? ar.filter(function(r){ return mOk(r.m); }) : ar);
       var t18=tgt(a.area,G18), tn=tgt(a.area,NM);
       var tt = tgt(a.area,S.model);
-      return {area:a.area, t18:t18, v18:s18[M], a18:ach(s18[M],t18), tn:tn, vn:sn[M], an:ach(sn[M],tn), tt:tt, vt:st[M], at:ach(st[M],tt), oth:st[O], sold:Object.keys(st.shops).length, all:tot[a.area]||0};
+      var mm={}; AM.forEach(function(x,i){ mm['m'+i]=0; }); ar.forEach(function(r){ mm[amKey(r.m)]+=(M==='n'?r.n:r.q); });
+      return Object.assign({mm:mm}, mm, {area:a.area, t18:t18, v18:s18[M], a18:ach(s18[M],t18), tn:tn, vn:sn[M], an:ach(sn[M],tn), tt:tt, vt:st[M], at:ach(st[M],tt), oth:st[O], sold:Object.keys(st.shops).length, all:tot[a.area]||0});
     });
   }
   function areaCells(r){
     var z=function(v,t){ return (t && !v) ? 'bad' : ''; };
     var C={area:[r.area],t18:[fmtT(r.t18)],v18:[fmt(r.v18),z(r.v18,r.t18)],a18:[pct(r.a18),achCls(r.a18)],tn:[fmtT(r.tn)],vn:[fmt(r.vn),z(r.vn,r.tn)],an:[pct(r.an),achCls(r.an)],tt:[fmtT(r.tt)],vt:[fmt(r.vt),z(r.vt,r.tt)],at:[pct(r.at),achCls(r.at)],oth:[fmt(r.oth)],sold:[fmt(r.sold)],all:[fmt(r.all)]};
     var grp=function(k){ return !S.model ? (/18$/.test(k)?'g18':(/^(tt|vt|at)$/.test(k)?'gT':'')) : (/^(tt|vt|at)$/.test(k)?'gT':''); };
+    if(r.mm) AM.forEach(function(x,i){ var k='m'+i; C[k]=[fmt(r.mm[k]), (i<3?'g18':'')]; });
     return AREA_COLS().map(function(c){ var v=C[c[0]]; return [v[0], ((v[1]||'')+' '+grp(c[0])).trim()]; });
   }
   function drawAreas(){
@@ -377,7 +381,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
       var gi=AREA_COLS().map(function(c){ return c[0]; }); [].forEach.call(t.querySelectorAll('thead th'), function(h,i){ if(/^(tt|vt|at)$/.test(gi[i])) h.classList.add('gT'); });
     }
     var tb=el('tbody'); list.forEach(function(r){ var tr=el('tr'); cells(tr,areaCells(r)); tb.appendChild(tr); }); t.appendChild(tb);
-    var f={area:'รวม',v18:0,vn:0,vt:0,oth:0,sold:0,all:0}; list.forEach(function(r){ f.v18+=r.v18; f.vn+=r.vn; f.vt+=r.vt; f.oth+=r.oth; f.sold+=r.sold; f.all+=r.all; });
+    var f={area:'รวม',v18:0,vn:0,vt:0,oth:0,sold:0,all:0,mm:{}}; AM.forEach(function(x,i){ f.mm['m'+i]=0; }); list.forEach(function(r){ AM.forEach(function(x,i){ f.mm['m'+i]+=r.mm['m'+i]; }); f.v18+=r.v18; f.vn+=r.vn; f.vt+=r.vt; f.oth+=r.oth; f.sold+=r.sold; f.all+=r.all; });
     f.t18=tgt(null,G18); f.tn=tgt(null,NM); f.tt=tgt(null,S.model);
     var mv=function(v,t){ return list.reduce(function(a,r){ return a+(r[t]!=null?r[v]:0); },0); };
     f.a18=ach(mv('v18','t18'),f.t18); f.an=ach(mv('vn','tn'),f.tn); f.at=ach(mv('vt','tt'),f.tt);
