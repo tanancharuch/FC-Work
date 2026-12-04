@@ -138,7 +138,7 @@ function render(key) {
   T.rr = Math.round(T.mtd * DIM / lastDay); T.gap = T.target - T.mtd; T.achieve = Math.round(T.rr / T.target * 100); T.need = rem > 0 ? Math.ceil(T.gap / rem) : null;
   const byDay = DAYS.map((d, i) => { const vals = areas.map((a) => a.days[i]).filter((v) => v != null); return { day: d, units: vals.length ? vals.reduce((s, v) => s + v, 0) : null }; });
 
-  document.getElementById('h1').textContent = `Suplife Power Bank · ติดตามยอดขาย ${range} ${YEAR}`;
+  document.getElementById('h1').textContent = 'Suplife Power Bank';
   document.title = `Suplife Power Bank – ${M.label}`;
   document.getElementById('h-daily').textContent = `ยอดขายรวมรายวัน ${range}`;
   document.getElementById('n-area').textContent = `ยอดขายรายวัน (ชิ้น) และตัวชี้วัดเดือน ${MTH} ต่อเขต`;
