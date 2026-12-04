@@ -87,11 +87,10 @@ footer{color:var(--muted);font-size:12px}
 </section>
 
 <section class="panel" id="north" hidden>
-<div><h2>Focus North · เหนือบน vs เหนือล่าง</h2><p class="lead" id="n-lead"></p></div>
+<div><h2>Focus North · Upper North (เหนือบน)</h2><p class="lead" id="n-lead"></p></div>
 <div class="board" id="n-board"></div>
 <div class="card" id="shops-un"></div>
-<div class="card" id="shops-ln"></div>
-<div class="card"><h2>ยอดขายรายวัน เหนือบน vs เหนือล่าง</h2><div class="legend"><span><span style="background:var(--blue)"></span>เหนือบน</span><span><span style="background:var(--orange)"></span>เหนือล่าง</span></div><div class="chart" id="c-north"></div></div>
+<div class="card"><h2>ยอดขายรายวัน Upper North</h2><div class="chart" id="c-north"></div></div>
 </section>
 <footer>ภาพนิ่งของแดชบอร์ด ณ วันที่สร้าง · ยอดสาขาจากไฟล์ยอดขายรายบิล (SUPLIFE PWB/PB, สถานะ Payment)</footer>
 </div>
@@ -203,14 +202,14 @@ function render(key) {
   });
   const NU = north.upc_un.a, NL = north.upc_ln.a;
   const avg = (a) => Math.round(a.campaign / a.days.length);
-  document.getElementById('n-lead').innerHTML = `เหนือล่าง % Achieve <b class="${band(NL.achieve)}">${NL.achieve}%</b> เทียบเหนือบน <b class="${band(NU.achieve)}">${NU.achieve}%</b>` + (rem > 0 ? ` เหนือบนต้องขายเฉลี่ยวันละ <b>${n0(NU.need)}</b> ชิ้นจึงจะปิดเป้า ขณะที่ตั้งแต่ ${START} ${MTH} ขายได้เฉลี่ยวันละ <b>${avg(NU)}</b> ชิ้น ส่วนเหนือล่างต้องการวันละ <b>${n0(NL.need)}</b> ชิ้น (ทำได้เฉลี่ย <b>${avg(NL)}</b> ชิ้น)` : ` ตั้งแต่ ${START} ${MTH} เหนือบนขายได้เฉลี่ยวันละ <b>${avg(NU)}</b> ชิ้น เหนือล่าง <b>${avg(NL)}</b> ชิ้น`);
-  document.getElementById('n-board').innerHTML = ['upc_un', 'upc_ln'].map((c) => {
+  document.getElementById('n-lead').innerHTML = `Upper North % Achieve <b class="${band(NU.achieve)}">${NU.achieve}%</b> (MTD <b>${n0(NU.mtd)}</b> จากเป้า <b>${n0(NU.target)}</b> ชิ้น)` + (rem > 0 ? ` ต้องขายเฉลี่ยวันละ <b>${n0(NU.need)}</b> ชิ้นจึงจะปิดเป้า ขณะที่ตั้งแต่ ${START} ${MTH} ขายได้เฉลี่ยวันละ <b>${avg(NU)}</b> ชิ้น` : ` ตั้งแต่ ${START} ${MTH} ขายได้เฉลี่ยวันละ <b>${avg(NU)}</b> ชิ้น`);
+  document.getElementById('n-board').innerHTML = ['upc_un'].map((c) => {
     const a = north[c].a, mp = Math.round(a.mtd / a.target * 100), cover = a.stock == null || !a.mtd ? null : Math.round(a.stock / (a.mtd / lastDay)), shops = M.shops.filter((s) => s.area === c).length;
     const items = [['MTD', n0(a.mtd)], ['คาดการณ์ (RR)', n0(a.rr)], [`เป้า ${MTH}`, n0(a.target)], ['Gap ถึงเป้า', n0(a.gap)], ['ต้องขาย/วัน', n0(a.need)], [`เฉลี่ย/วัน ตั้งแต่ ${START} ${MTH}`, avg(a)], ['สต็อกคงเหลือ', n0(a.stock)], ['สต็อกพอขาย (วัน)', n0(cover)], ['สัดส่วน MTD ทั้งประเทศ', (Math.round(a.mtd / T.mtd * 1000) / 10) + '%'], ['จำนวนสาขา', shops]];
     return `<div class="card"><div><b style="font-size:17px">${north[c].label}</b> <span class="mut">${esc(a.area)}</span></div><div class="big"><span class="${band(a.achieve)}">${a.achieve}%</span> <span class="k-label">% Achieve</span></div><div class="track"><div class="fill" style="width:${Math.min(100, mp)}%"></div><div class="rr" style="left:${Math.min(100, a.achieve)}%"></div></div><div class="cap"><span>ขายแล้ว ${mp}% ของเป้า</span><span>ขีดดำ = คาดการณ์ RR ${a.achieve}%</span></div><dl>${items.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
   }).join('');
 
-  ['upc_un', 'upc_ln'].forEach((c) => {
+  ['upc_un'].forEach((c) => {
     const card = document.getElementById(c === 'upc_un' ? 'shops-un' : 'shops-ln');
     const title = (c === 'upc_un' ? 'Upper North' : 'Lower North') + ' · ยอดขาย Suplife Power Bank รายวันรายสาขา';
     const rows = shopRows(c), a = north[c].a;
@@ -225,7 +224,7 @@ function render(key) {
       rows, foot, { key: 'ach', dir: -1 },
       (r) => '<tr>' + td(r.code, 'l mut') + td(esc(r.name), 'l') + td(n0(r.target_day)) + (PRE ? td(n0(r.before21), 'sep') : '') + DAYS.map((d, i) => { const v = r.days[i]; return td(n0(v), dayCls(d) + (v == null ? ' mut' : v >= r.target_day ? ' ok' : ' bad')); }).join('') + td(r.ach == null ? '–' : r.ach + '%', 'sep ' + (r.ach == null ? 'mut' : band(r.ach))) + td(n0(r.mtd)) + '</tr>');
   });
-  bars(document.getElementById('c-north'), [{ name: 'เหนือบน', color: 'var(--blue)', values: DAYS.map((d, i) => NU.days[i] ?? null) }, { name: 'เหนือล่าง', color: 'var(--orange)', values: DAYS.map((d, i) => NL.days[i] ?? null) }], { label: 'ยอดขายรายวัน เหนือบน vs เหนือล่าง', W: 1300, H: 300 });
+  bars(document.getElementById('c-north'), [{ name: 'Upper North', color: 'var(--blue)', values: DAYS.map((d, i) => NU.days[i] ?? null) }], { label: 'ยอดขายรายวัน Upper North', W: DAYS.length > 15 ? 1300 : 900, H: 300 });
   document.querySelector('.exp[data-t="t-area"]').dataset.f = 'suplife_area_' + key;
 }
 
