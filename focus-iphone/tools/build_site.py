@@ -16,6 +16,9 @@ if dp.exists():
 sp = root / 'data' / 'shop_targets.json'
 if sp.exists():
     data['shopT'] = json.loads(sp.read_text(encoding='utf-8'))
+wp = root / 'data' / 'wow.json'
+if wp.exists():
+    data['wow'] = json.loads(wp.read_text(encoding='utf-8'))
 payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 html = (root / 'tools' / 'template.html').read_text(encoding='utf-8').replace('__DATA__', payload)
 (root / 'index.html').write_text(html, encoding='utf-8')

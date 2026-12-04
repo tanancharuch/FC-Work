@@ -98,6 +98,10 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
 @media (prefers-color-scheme:dark){#t-day tr.sub td{background:rgba(58,120,212,.18)}}
 #t-day tfoot td{font-weight:700}
 #t-fshop tfoot td{font-weight:700}
+#t-wa tfoot td,#t-ws tfoot td{font-weight:700}
+#t-wa tr.sub td{background:#e3edf9;font-weight:700;color:var(--fg)}
+#t-wa th.grp,#t-ws th.grp{text-align:center;color:var(--fg)}
+#t-wa th.g18,#t-wa td.g18,#t-ws th.g18,#t-ws td.g18{background:rgba(58,120,212,.11)}
 #t-day th.g18,#t-day td.g18{background:rgba(58,120,212,.11)}
 #t-day th.grp{text-align:center;color:var(--fg);border-bottom:2px solid var(--line)}
 </style>
@@ -105,7 +109,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
 <body>
 <div class="wrap">
   <div><h1>Focus iPhone</h1><span class="sub" id="sub"></span></div>
-  <div class="tabs" id="tabs"><button data-t="main">ภาพรวม</button><button data-t="day">Target รายวัน</button><button data-t="shop">Focus Shop</button><button data-t="north">โฟกัสไอโฟน North</button></div>
+  <div class="tabs" id="tabs"><button data-t="main">ภาพรวม</button><button data-t="day">Target รายวัน</button><button data-t="shop">Focus Shop</button><button data-t="wow">WoW</button><button data-t="north">โฟกัสไอโฟน North</button></div>
 
   <div id="tab-main">
 
@@ -167,6 +171,14 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
     <div class="card"><div class="hd"><div><h2 id="s-h">Focus Shop</h2><p class="muted" id="s-p"></p></div><button class="btn" id="png-fshop">Download PNG</button></div>
       <div class="tw"><table class="nt" id="t-fshop"></table></div></div>
     <p class="foot" id="s-foot"></p>
+  </div>
+  <div id="tab-wow" hidden>
+    <div class="kpis" id="w-kpis"></div>
+    <div class="card"><div class="hd"><div><h2 id="w-h1">WoW ราย Area</h2><p class="muted" id="w-p1"></p></div><button class="btn" id="png-wa">Download PNG</button></div>
+      <div class="tw"><table class="nt" id="t-wa"></table></div></div>
+    <div class="card"><div class="hd"><div><h2 id="w-h2">WoW รายสาขา</h2><p class="muted" id="w-p2"></p></div><button class="btn" id="png-ws">Download PNG</button></div>
+      <div class="tw"><table class="nt" id="t-ws"></table></div></div>
+    <p class="foot" id="w-foot"></p>
   </div>
   <div id="tab-north" hidden>
     <div class="bar"><div class="row"><span class="lbl">กลุ่มรุ่น</span><div class="seg" id="ngrp"><button data-g="A">ทั้งหมด</button><button data-g="18">iPhone 18 Series</button><button data-g="N">iPhone N-</button></div><span class="lbl">ดูถึงวันที่</span><div class="seg" id="nday"></div><span class="lbl" id="n-note"></span></div></div>
@@ -662,17 +674,57 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
     $('s-foot').textContent='ที่มา Target: '+(FS.label||'—');
   }
   $('png-fshop').onclick=function(){ tablePNG((FS.title||'Focus Shop')+' · '+thDate(S.sd), (S.sd===TODAY?'ยอดขายถึง '+D.updated:'ยอดขายทั้งวัน')+' · Target = ทุกรุ่น iPhone', $('t-fshop'), 'focus_shop_'+S.sd+'.png'); };
+  var WW = D.wow || null;
+  if(!WW){ var wb0=document.querySelector('#tabs [data-t="wow"]'); if(wb0) wb0.remove(); }
+  var rng=function(p){ return thDate(p[0])+' – '+thDate(p[1]); };
+  function wowAgg(keyf){ var o={}; R.forEach(function(r){ var w=r.d>=WW.a[0]&&r.d<=WW.a[1]?'a':(r.d>=WW.b[0]&&r.d<=WW.b[1]?'b':null); if(!w) return; var k=keyf(r); if(k==null) return; var x=o[k]||(o[k]={ag:0,an:0,bg:0,bn:0}); x[w+(TOP[r.m]?'g':'n')]+=r.q; }); return o; }
+  function wowRow(name,x,cls){ var tr=el('tr',cls||null), a=x.ag+x.an, b=x.bg+x.bn, d=b-a, p=a?Math.round(d/a*100):null;
+    var sg=function(v){ return (v>0?'+':'')+fmt(v); }, c=function(v){ return v>0?'good':v<0?'bad':''; };
+    [[name,'l'],[fmt(x.ag),'g18'],[fmt(x.bg),'g18'],[sg(x.bg-x.ag),('g18 '+c(x.bg-x.ag)).trim()],[fmt(x.an),''],[fmt(x.bn),''],[sg(x.bn-x.an),c(x.bn-x.an)],[fmt(a),'gT'],[fmt(b),'gT'],[sg(d),('gT '+c(d)).trim()],[p==null?'—':(p>0?'▲ +':p<0?'▼ ':'')+p+'%',('gT '+c(d)).trim()]].forEach(function(z){ tr.appendChild(el('td',z[1]||null,z[0])); }); return tr; }
+  function wowHead(tb,first){ var th=el('thead'), h1=el('tr'), h2=el('tr'); var c0=el('th','l',first); c0.rowSpan=2; h1.appendChild(c0);
+    [['iPhone 18 Series','g18',3],['iPhone N-','',3],['รวม iPhone','gT',4]].forEach(function(g){ var c=el('th',('grp '+g[1]).trim(),g[0]); c.colSpan=g[2]; h1.appendChild(c); });
+    var A=thDate(WW.a[0])+'–'+thDate(WW.a[1]), B=thDate(WW.b[0])+'–'+thDate(WW.b[1]);
+    [['g18',[A,B,'Diff']],['',[A,B,'Diff']],['gT',[A,B,'Diff','%WoW']]].forEach(function(g){ g[1].forEach(function(t){ h2.appendChild(el('th',g[0]||null,t)); }); });
+    th.appendChild(h1); th.appendChild(h2); tb.appendChild(th); }
+  var addX=function(s,x){ ['ag','an','bg','bn'].forEach(function(k){ s[k]+=x[k]; }); };
+  function drawWow(){
+    var z={ag:0,an:0,bg:0,bn:0};
+    var A=wowAgg(function(r){ return SH[r.s].a; });
+    var tb=$('t-wa'); tb.replaceChildren(); wowHead(tb,'Area'); var body=el('tbody'), all=Object.assign({},z);
+    (D.daily&&D.daily.regions||['BMA','UPC II','UPC I']).forEach(function(rg){ var sub=Object.assign({},z);
+      AREAS.filter(function(a){ return REG[a.area]===rg; }).forEach(function(a){ var x=A[a.area]||Object.assign({},z); addX(sub,x); body.appendChild(wowRow(a.area,x)); });
+      body.appendChild(wowRow(rg,sub,'sub')); addX(all,sub); });
+    tb.appendChild(body); var tf=el('tfoot'); tf.appendChild(wowRow('รวม 15 Area',all)); tb.appendChild(tf);
+    var Sx=wowAgg(function(r){ return SH[r.s].a===WW.area ? r.s : null; });
+    var shops=Object.keys(SH).filter(function(c){ return SH[c].a===WW.area; }).map(function(c){ return {c:c,n:SH[c].n.replace(/^True Shop /,''),x:Sx[c]||Object.assign({},z)}; });
+    shops.sort(function(p,q){ return (q.x.bg+q.x.bn)-(p.x.bg+p.x.bn) || (q.x.ag+q.x.an)-(p.x.ag+p.x.an); });
+    var ts=$('t-ws'); ts.replaceChildren(); wowHead(ts,'สาขา'); var sb=el('tbody'), st=Object.assign({},z);
+    shops.forEach(function(s){ addX(st,s.x); sb.appendChild(wowRow(s.n,s.x)); }); ts.appendChild(sb); var sf=el('tfoot'); sf.appendChild(wowRow('รวม '+shops.length+' สาขา',st)); ts.appendChild(sf);
+    var ta=all.ag+all.an, tbv=all.bg+all.bn, pc=ta?Math.round((tbv-ta)/ta*100):null;
+    var kz=$('w-kpis'); kz.replaceChildren();
+    var days=[]; for(var i=0;i<4;i++){ days.push([addDays(WW.a[0],i),addDays(WW.b[0],i)]); }
+    var dq=function(d){ return R.reduce(function(s,r){ return s+(r.d===d?r.q:0); },0); };
+    [['รวม iPhone 15 Area',fmt(ta)+' → '+fmt(tbv),(pc==null?'':(pc>0?'▲ +':'▼ ')+pc+'% WoW')],['iPhone 18 Series',fmt(all.ag)+' → '+fmt(all.bg),(all.ag?(all.bg>=all.ag?'▲ +':'▼ ')+Math.round((all.bg-all.ag)/all.ag*100)+'%':'')],['iPhone N-',fmt(all.an)+' → '+fmt(all.bn),(all.an?(all.bn>=all.an?'▲ +':'▼ ')+Math.round((all.bn-all.an)/all.an*100)+'%':'')],['รายวัน (จ.–พฤ.)',days.map(function(p){ return fmt(dq(p[0]))+'→'+fmt(dq(p[1])); }).join(' · '),'วันต่อวัน สัปดาห์ก่อน → สัปดาห์นี้']].forEach(function(k){ var c=el('div','card'); c.appendChild(el('div','k-l',k[0])); c.appendChild(el('div','k-v',k[1])); c.appendChild(el('div','k-s',k[2])); kz.appendChild(c); });
+    $('w-h1').textContent='WoW ราย Area · '+rng(WW.a)+' vs '+rng(WW.b);
+    $('w-p1').textContent='Qty (เครื่อง) · ทุกสาขา WW · Diff = สัปดาห์นี้ − สัปดาห์ก่อน';
+    $('w-h2').textContent='WoW รายสาขา · '+WW.area.replace('UPC - ','')+' · '+rng(WW.a)+' vs '+rng(WW.b);
+    $('w-p2').textContent=shops.length+' สาขา · เรียงตามยอดสัปดาห์นี้';
+    $('w-foot').textContent='ช่วงเปรียบเทียบ: '+rng(WW.a)+' (จ.–พฤ.) กับ '+rng(WW.b)+' (จ.–พฤ.) · ยอดขึ้นกับไฟล์ TSM ที่ได้รับ';
+  }
+  $('png-wa').onclick=function(){ tablePNG('WoW ราย Area · '+rng(WW.a)+' vs '+rng(WW.b),'Qty · ทุกสาขา WW · ข้อมูลถึง '+D.updated,$('t-wa'),'wow_area.png'); };
+  $('png-ws').onclick=function(){ tablePNG('WoW รายสาขา · '+WW.area.replace('UPC - ','')+' · '+rng(WW.a)+' vs '+rng(WW.b),'Qty · ข้อมูลถึง '+D.updated,$('t-ws'),'wow_shop.png'); };
   function showTab(tb){
-    S.tab = tb==='north' && NT ? 'north' : (tb==='day' && DT ? 'day' : (tb==='shop' && FS ? 'shop' : 'main'));
+    S.tab = tb==='north' && NT ? 'north' : (tb==='day' && DT ? 'day' : (tb==='shop' && FS ? 'shop' : (tb==='wow' && WW ? 'wow' : 'main')));
     [].forEach.call($('tabs').children, function(b){ b.className = b.dataset.t===S.tab ? 'on' : ''; b.onclick=function(){ showTab(b.dataset.t); try{ history.replaceState(null,'',b.dataset.t!=='main'?'#'+b.dataset.t:location.pathname); }catch(e){} }; });
-    $('tab-main').hidden = S.tab!=='main'; $('tab-north').hidden = S.tab!=='north'; $('tab-day').hidden = S.tab!=='day'; $('tab-shop').hidden = S.tab!=='shop';
+    $('tab-main').hidden = S.tab!=='main'; $('tab-north').hidden = S.tab!=='north'; $('tab-day').hidden = S.tab!=='day'; $('tab-shop').hidden = S.tab!=='shop'; $('tab-wow').hidden = S.tab!=='wow';
     if(S.tab==='north') drawNorth();
     if(S.tab==='day') drawDay();
     if(S.tab==='shop') drawShop();
+    if(S.tab==='wow') drawWow();
   }
 
   render();
-  showTab(location.hash==='#north' ? 'north' : location.hash==='#day' ? 'day' : location.hash==='#shop' ? 'shop' : 'main');
+  showTab(location.hash==='#north' ? 'north' : location.hash==='#day' ? 'day' : location.hash==='#shop' ? 'shop' : location.hash==='#wow' ? 'wow' : 'main');
 })();
 </script>
 </body>
