@@ -65,5 +65,8 @@ html = re.sub(r"\$\{([\w\[\]\.]+)\.series\} Series", lambda m: "${%s.series}${%s
 html = html.replace("${ser} Series", "${ser}${ser==='18'?' Series':''}")
 for a,b in (('7 · แนวโน้มการขาย','5 · แนวโน้มการขาย'),('8 · Productivity รายสาขา','6 · Productivity รายสาขา'),('9 · Focus Model','7 · Focus Model')):
     html = html.replace(a,b)
+
+html = re.sub(r'<link rel="icon"[^>]*>', '<link rel="icon" href="data:,">', html)
+html = re.sub(r'<link rel="apple-touch-icon"[^>]*>', '', html)
 (root/'index.html').write_text(html, encoding='utf-8')
 print('wrote', root/'index.html', len(html), 'models', len(models), 'sales rows', len(sales))
