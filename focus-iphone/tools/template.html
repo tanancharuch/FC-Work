@@ -626,14 +626,14 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
     $('d-foot').textContent='ที่มา Target: '+((DT.labels&&DT.labels[day])||DT.label||'—');
   }
   var THF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-  function monSel(sel,days,cur,go){ var ms=[]; days.forEach(function(d){ var m=d.slice(0,7); if(ms.indexOf(m)<0) ms.push(m); }); ms.sort().reverse();
+  function monSel(sel,days,cur,go){ var ms=[]; days.forEach(function(d){ if(d>(TODAY>D.last?TODAY:D.last) && d.slice(0,7)!==cur.slice(0,7)) return; var m=d.slice(0,7); if(ms.indexOf(m)<0) ms.push(m); }); ms.sort().reverse();
     sel.replaceChildren(); ms.forEach(function(m){ var o=document.createElement('option'); o.value=m; o.textContent=THF[+m.slice(5,7)-1]+' '+(+m.slice(0,4)+543); if(m===cur.slice(0,7)) o.selected=true; sel.appendChild(o); });
     sel.onchange=function(){ var m=sel.value, ds=days.filter(function(d){ return d.slice(0,7)===m && d<=(TODAY>D.last?TODAY:D.last); }); if(!ds.length) ds=days.filter(function(d){ return d.slice(0,7)===m; }); go(ds[ds.length-1]); }; }
   function drawDay(){
     var day=S.dd, TGd=DT.days[day]||{};
     var MODEL=Object.keys(TGd).some(function(a){ return TGd[a] && TGd[a].m; });
     monSel($('dmon'),dDays,day,function(d){ S.dd=d; drawDay(); });
-    var dz=$('dday'); dz.replaceChildren(); dDays.filter(function(d){ return d.slice(0,7)===day.slice(0,7); }).forEach(function(d){ var b=el('button',d===day?'on':null,thDate(d)); b.onclick=function(){ S.dd=d; drawDay(); }; dz.appendChild(b); });
+    var dz=$('dday'); dz.replaceChildren(); dDays.filter(function(d){ return d.slice(0,7)===day.slice(0,7) && (d<=(TODAY>D.last?TODAY:D.last) || d===day); }).forEach(function(d){ var b=el('button',d===day?'on':null,thDate(d)); b.onclick=function(){ S.dd=d; drawDay(); }; dz.appendChild(b); });
     if(MODEL){ var all=drawDayModel(day,TGd); all.tn=all.t-all.tg; var pc=function(v,t){ return t ? Math.round(v/t*100) : null; }; dayKpis(day,all,pc); return; }
     var V={}; AREAS.forEach(function(a){ V[a.area]={g:0,n:0}; });
     R.forEach(function(r){ if(r.d!==day) return; var a=SH[r.s].a; if(!V[a]) return; if(TOP[r.m]) V[a].g+=r.q; else V[a].n+=r.q; });
@@ -671,7 +671,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   function drawShop(){
     var day=S.sd, TT=FS.days[day]||{};
     monSel($('smon'),sDays,day,function(d){ S.sd=d; drawShop(); });
-    var sz=$('sday'); sz.replaceChildren(); sDays.filter(function(d){ return d.slice(0,7)===day.slice(0,7); }).forEach(function(d){ var b=el('button',d===day?'on':null,thDate(d)); b.onclick=function(){ S.sd=d; drawShop(); }; sz.appendChild(b); });
+    var sz=$('sday'); sz.replaceChildren(); sDays.filter(function(d){ return d.slice(0,7)===day.slice(0,7) && (d<=(TODAY>D.last?TODAY:D.last) || d===day); }).forEach(function(d){ var b=el('button',d===day?'on':null,thDate(d)); b.onclick=function(){ S.sd=d; drawShop(); }; sz.appendChild(b); });
     var V={}; FS.shops.forEach(function(x){ V[x.c]={g:0,n:0}; });
     R.forEach(function(r){ if(r.d!==day || !V[r.s]) return; if(TOP[r.m]) V[r.s].g+=r.q; else V[r.s].n+=r.q; });
     var pc=function(v,t){ return t ? Math.round(v/t*100) : null; };
