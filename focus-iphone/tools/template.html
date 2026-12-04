@@ -178,8 +178,6 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   <div id="tab-wow" hidden>
     <div class="bar"><div class="row"><span class="lbl">หน่วย</span><div class="seg" id="wmode"><button data-m="q">Qty</button><button data-m="n">Rev</button></div><span class="lbl" style="margin-left:14px">รายรุ่นแสดง</span><div class="seg" id="wview"><button data-v="b">สัปดาห์นี้</button><button data-v="a">สัปดาห์ก่อน</button><button data-v="d">Diff</button></div></div></div>
     <div class="kpis" id="w-kpis"></div>
-    <div class="card"><div class="hd"><div><h2 id="w-h0">WoW รายรุ่น</h2><p class="muted" id="w-p0"></p></div><button class="btn" id="png-wm">Download PNG</button></div>
-      <div class="tw"><table class="nt" id="t-wm"></table></div></div>
     <div class="card"><div class="hd"><div><h2 id="w-h1">WoW ราย Area</h2><p class="muted" id="w-p1"></p></div><button class="btn" id="png-wa">Download PNG</button></div>
       <div class="tw"><table class="nt" id="t-wa"></table></div></div>
     <div class="card"><div class="hd"><div><h2 id="w-h2">WoW รายสาขา</h2><p class="muted" id="w-p2"></p></div><button class="btn" id="png-ws">Download PNG</button></div>
@@ -727,7 +725,6 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   function drawWow(){
     [].forEach.call(document.querySelectorAll('#wmode button'),function(b){ b.className=b.dataset.m===S.wm?'on':''; });
     [].forEach.call(document.querySelectorAll('#wview button'),function(b){ b.className=b.dataset.v===S.wv?'on':''; });
-    drawWowModel();
     var A=wowAgg(function(r){ return SH[r.s].a; });
     var tb=$('t-wa'); tb.replaceChildren(); wowHead(tb,'Area'); var body=el('tbody'), all=wz();
     (D.daily&&D.daily.regions||['BMA','UPC II','UPC I']).forEach(function(rg){ var sub=wz();
@@ -750,7 +747,6 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
     $('w-p2').textContent=(S.wm==='n'?'Rev (฿) · ':'Qty · ')+shops.length+' สาขา · เรียงตามยอดสัปดาห์นี้';
     $('w-foot').textContent='ช่วงเปรียบเทียบ: '+rng(WW.a)+' (จ.–พฤ.) กับ '+rng(WW.b)+' (จ.–พฤ.) · ยอดขึ้นกับไฟล์ TSM ที่ได้รับ';
   }
-  $('png-wm').onclick=function(){ tablePNG('WoW รายรุ่น · '+rng(WW.a)+' vs '+rng(WW.b),(S.wm==='n'?'Rev (฿)':'Qty')+' · ข้อมูลถึง '+D.updated,$('t-wm'),'wow_model.png'); };
   $('png-wa').onclick=function(){ tablePNG('WoW ราย Area · '+rng(WW.a)+' vs '+rng(WW.b),(S.wm==='n'?'Rev (฿)':'Qty')+' · ทุกสาขา WW · ข้อมูลถึง '+D.updated,$('t-wa'),'wow_area.png'); };
   $('png-ws').onclick=function(){ tablePNG('WoW รายสาขา · '+WW.area.replace('UPC - ','')+' · '+rng(WW.a)+' vs '+rng(WW.b),(S.wm==='n'?'Rev (฿)':'Qty')+' · ข้อมูลถึง '+D.updated,$('t-ws'),'wow_shop.png'); };
   function showTab(tb){
