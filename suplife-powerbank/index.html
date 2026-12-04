@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suplife Power Bank – Sales Tracker 21–30 Nov 2026</title>
+<title>Suplife Power Bank – Sales Tracker</title>
 <style>
 :root{--blue:#3d7cc9;--orange:#f2994a;--fg:#1d2733;--muted:#6b7785;--line:#e3e7ec;--panel:#ffffff;--bg:#f4f7fb;--ok:#1a7f37;--warn:#b26b00;--bad:#c62828}
 @media (prefers-color-scheme: dark){:root{--fg:#e7ecf2;--muted:#9aa6b4;--line:#2c3540;--panel:#161c23;--bg:#0f1419;--ok:#4cc267;--warn:#e0a03a;--bad:#ef6a6a}}
@@ -58,12 +58,15 @@ dt{font-size:12px;color:var(--muted)}dd{margin:0;font-size:18px;font-variant-num
 details summary{cursor:pointer;color:var(--muted)}
 details ul{line-height:1.7}
 footer{color:var(--muted);font-size:12px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.msel{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.msel select{font:inherit;font-size:15px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:200px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-<h1>Suplife Power Bank · ติดตามยอดขาย 21–30 พ.ย. 2026</h1>
+<div class="hdr"><h1 id="h1">Suplife Power Bank</h1><label class="msel">เดือน<select id="month" aria-label="เดือน"></select></label></div>
 <p class="asof" id="asof"></p>
 </header>
 <nav class="tabs"><button class="tab on" data-tab="overview">ภาพรวมทั้งประเทศ</button><button class="tab" data-tab="north">Focus North</button></nav>
@@ -72,19 +75,15 @@ footer{color:var(--muted);font-size:12px}
 <p class="lead" id="lead"></p>
 <div class="kpis" id="kpis"></div>
 <div class="two">
-<div class="card"><h2>ยอดขายรวมรายวัน 21–30 พ.ย.</h2><p class="note">เส้นประ = ยอดเฉลี่ยต่อวันที่ต้องทำเพื่อปิดเป้า · ช่องว่าง = ยังไม่มีข้อมูล</p><div class="chart" id="c-daily"></div></div>
+<div class="card"><h2 id="h-daily">ยอดขายรวมรายวัน</h2><p class="note">เส้นประ = ยอดเฉลี่ยต่อวันที่ต้องทำเพื่อปิดเป้า · ช่องว่าง = ยังไม่มีข้อมูล</p><div class="chart" id="c-daily"></div></div>
 <div class="card"><h2>% Achieve รายเขต</h2><p class="note">RR ÷ เป้า · เขียว ≥ 80% · ส้ม 50–79% · แดง &lt; 50%</p><div class="chart" id="c-ach"></div></div>
 </div>
 <div class="card" id="area-card">
 <div class="exp" data-t="t-area" data-f="suplife_area"><button class="ebtn" data-k="png">Download PNG</button><button class="ebtn" data-k="csv">Export CSV</button></div>
-<h2>Area · ยอดขาย Suplife Power Bank</h2><p class="note">ยอดขายรายวัน (ชิ้น) ช่วงแคมเปญ และตัวชี้วัดเดือน พ.ย. ต่อเขต</p>
+<h2>Area · ยอดขาย Suplife Power Bank</h2><p class="note" id="n-area"></p>
 <div class="tw"><table id="t-area"></table></div>
 </div>
-<details><summary>วิธีคำนวณและหมายเหตุ</summary><ul>
-<li>MTD = ยอดก่อน 21 พ.ย. + ยอดรายวันตั้งแต่ 21 พ.ย.</li>
-<li>RR (Run Rate) = MTD ÷ จำนวนวันที่ผ่านไป × 30 (นับถึงวันล่าสุดที่มีข้อมูล)</li>
-<li>Gap = เป้า − MTD · % Achieve = RR ÷ เป้า · ต้องขายต่อวัน = Gap ÷ วันที่เหลือถึง 30 พ.ย.</li>
-</ul></details>
+<details><summary>วิธีคำนวณและหมายเหตุ</summary><ul id="defs"></ul></details>
 </section>
 
 <section class="panel" id="north" hidden>
@@ -98,66 +97,18 @@ footer{color:var(--muted);font-size:12px}
 </div>
 
 <script>
-const DATA = {"asof": "2026-11-30", "asof_note": "ยอดวันที่ 21–30 พ.ย. จากไฟล์ยอดขายรายบิล · ครบทุกวันถึง 30 พ.ย. (ปิดแคมเปญ)", "areas": [{"code": "bma1", "area": "BMA I - North West", "target": 1054, "before21": 242, "stock": 5069, "days": [83, 124, 45, 44, 43, 35, 47, 38, 91, 30]}, {"code": "bma2", "area": "BMA II - South West", "target": 614, "before21": 112, "stock": 2667, "days": [37, 33, 20, 12, 8, 11, 9, 18, 17, 9]}, {"code": "bma3", "area": "BMA III - North East", "target": 480, "before21": 66, "stock": 3659, "days": [43, 54, 10, 11, 19, 12, 11, 17, 23, 16]}, {"code": "bma4", "area": "BMA IV - South East", "target": 576, "before21": 127, "stock": 3676, "days": [49, 92, 27, 39, 32, 31, 35, 35, 52, 16]}, {"code": "bma5", "area": "BMA V - Central", "target": 976, "before21": 128, "stock": 5658, "days": [17, 24, 22, 13, 17, 10, 13, 18, 18, 12]}, {"code": "upc_c", "area": "UPC - Central", "target": 622, "before21": 195, "stock": 3604, "days": [38, 30, 8, 14, 13, 14, 7, 17, 25, 14]}, {"code": "upc_cne", "area": "UPC - Central Northeast", "target": 604, "before21": 308, "stock": 5557, "days": [24, 53, 25, 34, 34, 30, 36, 32, 42, 19]}, {"code": "upc_e", "area": "UPC - East", "target": 694, "before21": 287, "stock": 3561, "days": [26, 48, 27, 34, 27, 42, 37, 37, 32, 20]}, {"code": "upc_ln", "area": "UPC - Lower North", "target": 288, "before21": 86, "stock": 2876, "days": [23, 31, 12, 21, 12, 6, 16, 14, 11, 3]}, {"code": "upc_lne", "area": "UPC - Lower Northeast", "target": 1110, "before21": 224, "stock": 9105, "days": [79, 77, 53, 49, 34, 55, 33, 42, 33, 37]}, {"code": "upc_ls", "area": "UPC - Lower South", "target": 308, "before21": 87, "stock": 2576, "days": [22, 32, 9, 5, 5, 3, 10, 9, 7, 4]}, {"code": "upc_un", "area": "UPC - Upper North", "target": 690, "before21": 110, "stock": 4450, "days": [38, 31, 20, 28, 21, 19, 20, 20, 20, 22]}, {"code": "upc_une", "area": "UPC - Upper Northeast", "target": 816, "before21": 153, "stock": 8469, "days": [61, 55, 34, 26, 28, 36, 36, 46, 27, 22]}, {"code": "upc_us", "area": "UPC - Upper South", "target": 598, "before21": 94, "stock": 4634, "days": [21, 38, 27, 18, 9, 11, 21, 31, 27, 16]}, {"code": "upc_w", "area": "UPC - West", "target": 570, "before21": 127, "stock": 4633, "days": [24, 29, 12, 10, 15, 18, 11, 12, 21, 6]}], "shops": [{"code": "80101067", "name": "True Shop Central Airport Plaza Chiangmai", "area": "upc_un", "order": 0, "target_day": 6, "before21": 17, "days": [5, 5, 3, 2, 3, 1, 3, 3, 1, 2]}, {"code": "80100621", "name": "True Shop Central Chiangrai", "area": "upc_un", "order": 1, "target_day": 6, "before21": 6, "days": [6, 2, 3, 3, 2, 2, 1, 3, 0, 5]}, {"code": "80101117", "name": "True Shop Central Lampang", "area": "upc_un", "order": 2, "target_day": 6, "before21": 21, "days": [4, 4, 2, 3, 7, 4, 4, 5, 7, 7]}, {"code": "80100486", "name": "True Shop Central Festival Chiangmai", "area": "upc_un", "order": 3, "target_day": 6, "before21": 8, "days": [7, 4, 3, 6, 4, 3, 2, 2, 3, 0]}, {"code": "80101263", "name": "True Shop Maya Chiangmai", "area": "upc_un", "order": 4, "target_day": 4, "before21": 2, "days": [2, 5, 1, 1, 0, 2, 1, 3, 0, 1]}, {"code": "80101281", "name": "True Shop Big C Chiangmai", "area": "upc_un", "order": 5, "target_day": 4, "before21": 9, "days": [3, 3, 1, 0, 1, 1, 3, 0, 2, 0]}, {"code": "80100750", "name": "True Shop Lotus's Fang Chiangmai", "area": "upc_un", "order": 6, "target_day": 4, "before21": 6, "days": [2, 0, 0, 1, 0, 0, 1, 2, 1, 0]}, {"code": "80101655", "name": "True Shop Lotus's Fang Chiangmai (D)", "area": "upc_un", "order": 7, "target_day": 2, "before21": 4, "days": [1, 0, 0, 0, 0, 0, 0, 0, 2, 0]}, {"code": "80100858", "name": "True Shop Mini Mae Sai ChiangRai", "area": "upc_un", "order": 8, "target_day": 4, "before21": 5, "days": [2, 2, 2, 1, 1, 2, 1, 1, 2, 3]}, {"code": "80100754", "name": "True Shop Lotus's Ruamchok Chiangmai", "area": "upc_un", "order": 9, "target_day": 4, "before21": 4, "days": [4, 2, 4, 4, 0, 3, 0, 1, 0, 0]}, {"code": "80101670", "name": "True Shop Lotus's Ruam Choke (D)", "area": "upc_un", "order": 10, "target_day": 2, "before21": 16, "days": [0, 1, 1, 2, 0, 0, 1, 0, 0, 1]}, {"code": "80100804", "name": "True Shop Lotus's Jomthong Chiangmai", "area": "upc_un", "order": 11, "target_day": 2, "before21": 3, "days": [1, 1, 0, 1, 0, 0, 1, 0, 0, 2]}, {"code": "80101013", "name": "True Shop Mini Mueang Maehongson", "area": "upc_un", "order": 12, "target_day": 2, "before21": 3, "days": [0, 2, 0, 1, 0, 1, 0, 0, 0, 0]}, {"code": "80101661", "name": "True Shop Lotus's Chom Thong (D)", "area": "upc_un", "order": 13, "target_day": 2, "before21": 2, "days": [0, 0, 0, 1, 1, 0, 0, 0, 0, 1]}, {"code": "80100849", "name": "True Shop Mini Mueang Phayao", "area": "upc_un", "order": 14, "target_day": 2, "before21": 0, "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"code": "80100792", "name": "True Shop Lotus's Phayao", "area": "upc_un", "order": 15, "target_day": 2, "before21": 2, "days": [1, 0, 0, 2, 0, 0, 1, 0, 1, 0]}, {"code": "80100798", "name": "True Shop Lotus's Chiangkham Phayao", "area": "upc_un", "order": 16, "target_day": 2, "before21": 2, "days": [0, 0, 0, 0, 2, 0, 1, 0, 1, 0]}, {"code": "80101198", "name": "True Shop Central Phitsanulok", "area": "upc_ln", "order": 0, "target_day": 6, "before21": 3, "days": [5, 6, 3, 4, 1, 1, 3, 3, 1, 1]}, {"code": "80101306", "name": "True Shop Robinson Mae Sot", "area": "upc_ln", "order": 1, "target_day": 4, "before21": 4, "days": [2, 6, 2, 2, 1, 0, 0, 0, 0, 1]}, {"code": "80101308", "name": "True Shop Robinson Khamphaengphet", "area": "upc_ln", "order": 2, "target_day": 4, "before21": 8, "days": [1, 3, 0, 1, 0, 0, 0, 2, 2, 0]}, {"code": "80100782", "name": "True Shop Lotus's Thaluang Phichit", "area": "upc_ln", "order": 3, "target_day": 4, "before21": 39, "days": [4, 5, 4, 2, 3, 1, 2, 1, 1, 0]}, {"code": "80100854", "name": "True Shop Mini Lomsak Phetchabun", "area": "upc_ln", "order": 4, "target_day": 4, "before21": 15, "days": [1, 2, 1, 4, 3, 2, 4, 4, 3, 0]}, {"code": "80101659", "name": "True Shop Robinson Mae Sot (D)", "area": "upc_ln", "order": 5, "target_day": 2, "before21": 2, "days": [1, 1, 1, 2, 1, 0, 1, 0, 0, 0]}, {"code": "80101704", "name": "True Shop Central Plaza Phitsanulok (D)", "area": "upc_ln", "order": 6, "target_day": 5, "before21": 6, "days": [5, 7, 1, 5, 1, 1, 3, 3, 4, 0]}, {"code": "80100865", "name": "True Shop Taphan Hin Phichit", "area": "upc_ln", "order": 7, "target_day": 4, "before21": 1, "days": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"code": "80101658", "name": "True Shop Lotus's Lomsak (D)", "area": "upc_ln", "order": 8, "target_day": 2, "before21": 6, "days": [2, 1, 0, 1, 0, 1, 2, 0, 0, 0]}, {"code": "80101665", "name": "True Shop Salokbat Kamphaengphet (D)", "area": "upc_ln", "order": 9, "target_day": 2, "before21": 0, "days": [1, 0, 0, 0, 0, 0, 0, 0, 0, 1]}, {"code": "80101656", "name": "True Shop Lotus's Pitsanulok (D)", "area": "upc_ln", "order": 10, "target_day": 2, "before21": 2, "days": [0, 0, 0, 0, 2, 0, 1, 1, 0, 0]}]};
-const n0 = (v) => v == null ? '–' : Number(v).toLocaleString('en-US');
+const MONTHS = {"2026-12": {"label": "ธันวาคม 2569", "mi": 11, "dim": 31, "start": 1, "asof": "2026-12-03", "asof_note": "ยอดวันที่ 1–3 ธ.ค. จากไฟล์ยอดขายรายบิล · เป้า ธ.ค. ใช้ค่าเดียวกับ พ.ย. ชั่วคราว", "areas": [{"code": "bma1", "area": "BMA I - North West", "target": 1054, "before21": 0, "stock": null, "days": [28, 31, 56]}, {"code": "bma2", "area": "BMA II - South West", "target": 614, "before21": 0, "stock": null, "days": [7, 11, 17]}, {"code": "bma3", "area": "BMA III - North East", "target": 480, "before21": 0, "stock": null, "days": [11, 12, 9]}, {"code": "bma4", "area": "BMA IV - South East", "target": 576, "before21": 0, "stock": null, "days": [31, 31, 12]}, {"code": "bma5", "area": "BMA V - Central", "target": 976, "before21": 0, "stock": null, "days": [14, 6, 10]}, {"code": "upc_c", "area": "UPC - Central", "target": 622, "before21": 0, "stock": null, "days": [8, 10, 8]}, {"code": "upc_cne", "area": "UPC - Central Northeast", "target": 604, "before21": 0, "stock": null, "days": [21, 26, 29]}, {"code": "upc_e", "area": "UPC - East", "target": 694, "before21": 0, "stock": null, "days": [27, 24, 27]}, {"code": "upc_ln", "area": "UPC - Lower North", "target": 288, "before21": 0, "stock": null, "days": [3, 6, 8]}, {"code": "upc_lne", "area": "UPC - Lower Northeast", "target": 1110, "before21": 0, "stock": null, "days": [27, 38, 40]}, {"code": "upc_ls", "area": "UPC - Lower South", "target": 308, "before21": 0, "stock": null, "days": [7, 5, 2]}, {"code": "upc_un", "area": "UPC - Upper North", "target": 690, "before21": 0, "stock": null, "days": [8, 11, 15]}, {"code": "upc_une", "area": "UPC - Upper Northeast", "target": 816, "before21": 0, "stock": null, "days": [21, 31, 21]}, {"code": "upc_us", "area": "UPC - Upper South", "target": 598, "before21": 0, "stock": null, "days": [9, 20, 19]}, {"code": "upc_w", "area": "UPC - West", "target": 570, "before21": 0, "stock": null, "days": [9, 14, 8]}], "shops": [{"code": "80101067", "name": "True Shop Central Airport Plaza Chiangmai", "area": "upc_un", "order": 0, "target_day": 6, "before21": 0, "days": [2, 1, 5]}, {"code": "80100621", "name": "True Shop Central Chiangrai", "area": "upc_un", "order": 1, "target_day": 6, "before21": 0, "days": [0, 0, 1]}, {"code": "80101117", "name": "True Shop Central Lampang", "area": "upc_un", "order": 2, "target_day": 6, "before21": 0, "days": [0, 3, 1]}, {"code": "80100486", "name": "True Shop Central Festival Chiangmai", "area": "upc_un", "order": 3, "target_day": 6, "before21": 0, "days": [2, 1, 2]}, {"code": "80101263", "name": "True Shop Maya Chiangmai", "area": "upc_un", "order": 4, "target_day": 4, "before21": 0, "days": [1, 2, 1]}, {"code": "80101281", "name": "True Shop Big C Chiangmai", "area": "upc_un", "order": 5, "target_day": 4, "before21": 0, "days": [1, 1, 1]}, {"code": "80100750", "name": "True Shop Lotus's Fang Chiangmai", "area": "upc_un", "order": 6, "target_day": 4, "before21": 0, "days": [0, 0, 1]}, {"code": "80101655", "name": "True Shop Lotus's Fang Chiangmai (D)", "area": "upc_un", "order": 7, "target_day": 2, "before21": 0, "days": [0, 0, 0]}, {"code": "80100858", "name": "True Shop Mini Mae Sai ChiangRai", "area": "upc_un", "order": 8, "target_day": 4, "before21": 0, "days": [1, 2, 0]}, {"code": "80100754", "name": "True Shop Lotus's Ruamchok Chiangmai", "area": "upc_un", "order": 9, "target_day": 4, "before21": 0, "days": [0, 0, 1]}, {"code": "80101670", "name": "True Shop Lotus's Ruam Choke (D)", "area": "upc_un", "order": 10, "target_day": 2, "before21": 0, "days": [0, 0, 1]}, {"code": "80100804", "name": "True Shop Lotus's Jomthong Chiangmai", "area": "upc_un", "order": 11, "target_day": 2, "before21": 0, "days": [0, 0, 0]}, {"code": "80101013", "name": "True Shop Mini Mueang Maehongson", "area": "upc_un", "order": 12, "target_day": 2, "before21": 0, "days": [0, 1, 0]}, {"code": "80101661", "name": "True Shop Lotus's Chom Thong (D)", "area": "upc_un", "order": 13, "target_day": 2, "before21": 0, "days": [0, 0, 0]}, {"code": "80100849", "name": "True Shop Mini Mueang Phayao", "area": "upc_un", "order": 14, "target_day": 2, "before21": 0, "days": [0, 0, 1]}, {"code": "80100792", "name": "True Shop Lotus's Phayao", "area": "upc_un", "order": 15, "target_day": 2, "before21": 0, "days": [0, 0, 0]}, {"code": "80100798", "name": "True Shop Lotus's Chiangkham Phayao", "area": "upc_un", "order": 16, "target_day": 2, "before21": 0, "days": [1, 0, 0]}, {"code": "80101198", "name": "True Shop Central Phitsanulok", "area": "upc_ln", "order": 0, "target_day": 6, "before21": 0, "days": [1, 1, 0]}, {"code": "80101306", "name": "True Shop Robinson Mae Sot", "area": "upc_ln", "order": 1, "target_day": 4, "before21": 0, "days": [0, 0, 4]}, {"code": "80101308", "name": "True Shop Robinson Khamphaengphet", "area": "upc_ln", "order": 2, "target_day": 4, "before21": 0, "days": [0, 0, 1]}, {"code": "80100782", "name": "True Shop Lotus's Thaluang Phichit", "area": "upc_ln", "order": 3, "target_day": 4, "before21": 0, "days": [0, 2, 1]}, {"code": "80100854", "name": "True Shop Mini Lomsak Phetchabun", "area": "upc_ln", "order": 4, "target_day": 4, "before21": 0, "days": [1, 2, 0]}, {"code": "80101659", "name": "True Shop Robinson Mae Sot (D)", "area": "upc_ln", "order": 5, "target_day": 2, "before21": 0, "days": [0, 0, 0]}, {"code": "80101704", "name": "True Shop Central Plaza Phitsanulok (D)", "area": "upc_ln", "order": 6, "target_day": 5, "before21": 0, "days": [1, 1, 1]}, {"code": "80100865", "name": "True Shop Taphan Hin Phichit", "area": "upc_ln", "order": 7, "target_day": 4, "before21": 0, "days": [0, 0, 0]}, {"code": "80101658", "name": "True Shop Lotus's Lomsak (D)", "area": "upc_ln", "order": 8, "target_day": 2, "before21": 0, "days": [0, 0, 0]}, {"code": "80101665", "name": "True Shop Salokbat Kamphaengphet (D)", "area": "upc_ln", "order": 9, "target_day": 2, "before21": 0, "days": [0, 0, 0]}, {"code": "80101656", "name": "True Shop Lotus's Pitsanulok (D)", "area": "upc_ln", "order": 10, "target_day": 2, "before21": 0, "days": [0, 0, 1]}]}, "2026-11": {"label": "พฤศจิกายน 2569", "mi": 10, "dim": 30, "start": 21, "asof": "2026-11-30", "asof_note": "ยอดวันที่ 21–30 พ.ย. จากไฟล์ยอดขายรายบิล · ครบทุกวันถึง 30 พ.ย. (ปิดแคมเปญ)", "areas": [{"code": "bma1", "area": "BMA I - North West", "target": 1054, "before21": 242, "stock": 5069, "days": [83, 124, 45, 44, 43, 35, 47, 38, 91, 30]}, {"code": "bma2", "area": "BMA II - South West", "target": 614, "before21": 112, "stock": 2667, "days": [37, 33, 20, 12, 8, 11, 9, 18, 17, 9]}, {"code": "bma3", "area": "BMA III - North East", "target": 480, "before21": 66, "stock": 3659, "days": [43, 54, 10, 11, 19, 12, 11, 17, 23, 16]}, {"code": "bma4", "area": "BMA IV - South East", "target": 576, "before21": 127, "stock": 3676, "days": [49, 92, 27, 39, 32, 31, 35, 35, 52, 16]}, {"code": "bma5", "area": "BMA V - Central", "target": 976, "before21": 128, "stock": 5658, "days": [17, 24, 22, 13, 17, 10, 13, 18, 18, 12]}, {"code": "upc_c", "area": "UPC - Central", "target": 622, "before21": 195, "stock": 3604, "days": [38, 30, 8, 14, 13, 14, 7, 17, 25, 14]}, {"code": "upc_cne", "area": "UPC - Central Northeast", "target": 604, "before21": 308, "stock": 5557, "days": [24, 53, 25, 34, 34, 30, 36, 32, 42, 19]}, {"code": "upc_e", "area": "UPC - East", "target": 694, "before21": 287, "stock": 3561, "days": [26, 48, 27, 34, 27, 42, 37, 37, 32, 20]}, {"code": "upc_ln", "area": "UPC - Lower North", "target": 288, "before21": 86, "stock": 2876, "days": [23, 31, 12, 21, 12, 6, 16, 14, 11, 3]}, {"code": "upc_lne", "area": "UPC - Lower Northeast", "target": 1110, "before21": 224, "stock": 9105, "days": [79, 77, 53, 49, 34, 55, 33, 42, 33, 37]}, {"code": "upc_ls", "area": "UPC - Lower South", "target": 308, "before21": 87, "stock": 2576, "days": [22, 32, 9, 5, 5, 3, 10, 9, 7, 4]}, {"code": "upc_un", "area": "UPC - Upper North", "target": 690, "before21": 110, "stock": 4450, "days": [38, 31, 20, 28, 21, 19, 20, 20, 20, 22]}, {"code": "upc_une", "area": "UPC - Upper Northeast", "target": 816, "before21": 153, "stock": 8469, "days": [61, 55, 34, 26, 28, 36, 36, 46, 27, 22]}, {"code": "upc_us", "area": "UPC - Upper South", "target": 598, "before21": 94, "stock": 4634, "days": [21, 38, 27, 18, 9, 11, 21, 31, 27, 16]}, {"code": "upc_w", "area": "UPC - West", "target": 570, "before21": 127, "stock": 4633, "days": [24, 29, 12, 10, 15, 18, 11, 12, 21, 6]}], "shops": [{"code": "80101067", "name": "True Shop Central Airport Plaza Chiangmai", "area": "upc_un", "order": 0, "target_day": 6, "before21": 17, "days": [5, 5, 3, 2, 3, 1, 3, 3, 1, 2]}, {"code": "80100621", "name": "True Shop Central Chiangrai", "area": "upc_un", "order": 1, "target_day": 6, "before21": 6, "days": [6, 2, 3, 3, 2, 2, 1, 3, 0, 5]}, {"code": "80101117", "name": "True Shop Central Lampang", "area": "upc_un", "order": 2, "target_day": 6, "before21": 21, "days": [4, 4, 2, 3, 7, 4, 4, 5, 7, 7]}, {"code": "80100486", "name": "True Shop Central Festival Chiangmai", "area": "upc_un", "order": 3, "target_day": 6, "before21": 8, "days": [7, 4, 3, 6, 4, 3, 2, 2, 3, 0]}, {"code": "80101263", "name": "True Shop Maya Chiangmai", "area": "upc_un", "order": 4, "target_day": 4, "before21": 2, "days": [2, 5, 1, 1, 0, 2, 1, 3, 0, 1]}, {"code": "80101281", "name": "True Shop Big C Chiangmai", "area": "upc_un", "order": 5, "target_day": 4, "before21": 9, "days": [3, 3, 1, 0, 1, 1, 3, 0, 2, 0]}, {"code": "80100750", "name": "True Shop Lotus's Fang Chiangmai", "area": "upc_un", "order": 6, "target_day": 4, "before21": 6, "days": [2, 0, 0, 1, 0, 0, 1, 2, 1, 0]}, {"code": "80101655", "name": "True Shop Lotus's Fang Chiangmai (D)", "area": "upc_un", "order": 7, "target_day": 2, "before21": 4, "days": [1, 0, 0, 0, 0, 0, 0, 0, 2, 0]}, {"code": "80100858", "name": "True Shop Mini Mae Sai ChiangRai", "area": "upc_un", "order": 8, "target_day": 4, "before21": 5, "days": [2, 2, 2, 1, 1, 2, 1, 1, 2, 3]}, {"code": "80100754", "name": "True Shop Lotus's Ruamchok Chiangmai", "area": "upc_un", "order": 9, "target_day": 4, "before21": 4, "days": [4, 2, 4, 4, 0, 3, 0, 1, 0, 0]}, {"code": "80101670", "name": "True Shop Lotus's Ruam Choke (D)", "area": "upc_un", "order": 10, "target_day": 2, "before21": 16, "days": [0, 1, 1, 2, 0, 0, 1, 0, 0, 1]}, {"code": "80100804", "name": "True Shop Lotus's Jomthong Chiangmai", "area": "upc_un", "order": 11, "target_day": 2, "before21": 3, "days": [1, 1, 0, 1, 0, 0, 1, 0, 0, 2]}, {"code": "80101013", "name": "True Shop Mini Mueang Maehongson", "area": "upc_un", "order": 12, "target_day": 2, "before21": 3, "days": [0, 2, 0, 1, 0, 1, 0, 0, 0, 0]}, {"code": "80101661", "name": "True Shop Lotus's Chom Thong (D)", "area": "upc_un", "order": 13, "target_day": 2, "before21": 2, "days": [0, 0, 0, 1, 1, 0, 0, 0, 0, 1]}, {"code": "80100849", "name": "True Shop Mini Mueang Phayao", "area": "upc_un", "order": 14, "target_day": 2, "before21": 0, "days": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"code": "80100792", "name": "True Shop Lotus's Phayao", "area": "upc_un", "order": 15, "target_day": 2, "before21": 2, "days": [1, 0, 0, 2, 0, 0, 1, 0, 1, 0]}, {"code": "80100798", "name": "True Shop Lotus's Chiangkham Phayao", "area": "upc_un", "order": 16, "target_day": 2, "before21": 2, "days": [0, 0, 0, 0, 2, 0, 1, 0, 1, 0]}, {"code": "80101198", "name": "True Shop Central Phitsanulok", "area": "upc_ln", "order": 0, "target_day": 6, "before21": 3, "days": [5, 6, 3, 4, 1, 1, 3, 3, 1, 1]}, {"code": "80101306", "name": "True Shop Robinson Mae Sot", "area": "upc_ln", "order": 1, "target_day": 4, "before21": 4, "days": [2, 6, 2, 2, 1, 0, 0, 0, 0, 1]}, {"code": "80101308", "name": "True Shop Robinson Khamphaengphet", "area": "upc_ln", "order": 2, "target_day": 4, "before21": 8, "days": [1, 3, 0, 1, 0, 0, 0, 2, 2, 0]}, {"code": "80100782", "name": "True Shop Lotus's Thaluang Phichit", "area": "upc_ln", "order": 3, "target_day": 4, "before21": 39, "days": [4, 5, 4, 2, 3, 1, 2, 1, 1, 0]}, {"code": "80100854", "name": "True Shop Mini Lomsak Phetchabun", "area": "upc_ln", "order": 4, "target_day": 4, "before21": 15, "days": [1, 2, 1, 4, 3, 2, 4, 4, 3, 0]}, {"code": "80101659", "name": "True Shop Robinson Mae Sot (D)", "area": "upc_ln", "order": 5, "target_day": 2, "before21": 2, "days": [1, 1, 1, 2, 1, 0, 1, 0, 0, 0]}, {"code": "80101704", "name": "True Shop Central Plaza Phitsanulok (D)", "area": "upc_ln", "order": 6, "target_day": 5, "before21": 6, "days": [5, 7, 1, 5, 1, 1, 3, 3, 4, 0]}, {"code": "80100865", "name": "True Shop Taphan Hin Phichit", "area": "upc_ln", "order": 7, "target_day": 4, "before21": 1, "days": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"code": "80101658", "name": "True Shop Lotus's Lomsak (D)", "area": "upc_ln", "order": 8, "target_day": 2, "before21": 6, "days": [2, 1, 0, 1, 0, 1, 2, 0, 0, 0]}, {"code": "80101665", "name": "True Shop Salokbat Kamphaengphet (D)", "area": "upc_ln", "order": 9, "target_day": 2, "before21": 0, "days": [1, 0, 0, 0, 0, 0, 0, 0, 0, 1]}, {"code": "80101656", "name": "True Shop Lotus's Pitsanulok (D)", "area": "upc_ln", "order": 10, "target_day": 2, "before21": 2, "days": [0, 0, 0, 0, 2, 0, 1, 1, 0, 0]}]}};
+const n0 = (v) => v == null || Number.isNaN(v) ? '–' : Number(v).toLocaleString('en-US');
 const band = (a) => a >= 80 ? 'ok' : a >= 50 ? 'warn' : 'bad';
 const bandC = (a) => a >= 80 ? 'var(--ok)' : a >= 50 ? 'var(--warn)' : 'var(--bad)';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DAYS = [21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
-const lastDay = 20 + Math.max(...DATA.areas.map((a) => a.days.length));
-const rem = 30 - lastDay;
 const TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-
-const areas = DATA.areas.map((a) => {
-  const camp = a.days.reduce((s, v) => s + v, 0);
-  const mtd = a.before21 + camp, rr = Math.round(mtd * 30 / lastDay);
-  return { ...a, campaign: camp, mtd, rr, gap: a.target - mtd, achieve: Math.round(rr / a.target * 100), need: rem > 0 ? Math.max(0, Math.ceil((a.target - mtd) / rem)) : null };
-});
 const sum = (arr, k) => arr.reduce((s, r) => s + (r[k] || 0), 0);
-const T = { mtd: sum(areas, 'mtd'), target: sum(areas, 'target'), before21: sum(areas, 'before21'), stock: sum(areas, 'stock'), campaign: sum(areas, 'campaign') };
-T.rr = Math.round(T.mtd * 30 / lastDay); T.gap = T.target - T.mtd; T.achieve = Math.round(T.rr / T.target * 100); T.need = rem > 0 ? Math.ceil(T.gap / rem) : null;
-const byDay = DAYS.map((d, i) => { const vals = areas.map((a) => a.days[i]).filter((v) => v != null); return { day: d, units: vals.length ? vals.reduce((s, v) => s + v, 0) : null }; });
-
-document.getElementById('asof').textContent = `ข้อมูลถึง ${lastDay} ${TH[10]} 2026 · ${DATA.asof_note}`;
-const ranked = [...areas].sort((a, b) => b.achieve - a.achieve);
-document.getElementById('lead').innerHTML = `ยอดขายสะสมเดือน พ.ย. (MTD) <b>${n0(T.mtd)}</b> ชิ้น คาดการณ์สิ้นเดือน (RR) <b>${n0(T.rr)}</b> ชิ้น คิดเป็น <b class="${band(T.achieve)}">${T.achieve}%</b> ของเป้า <b>${n0(T.target)}</b> ชิ้น ต้องขายเฉลี่ยวันละ <b>${n0(T.need)}</b> ชิ้นในอีก <b>${rem}</b> วัน เขตที่ % Achieve สูงสุดคือ <b>${esc(ranked[0].area)}</b> (${ranked[0].achieve}%) ต่ำสุดคือ <b>${esc(ranked[ranked.length - 1].area)}</b> (${ranked[ranked.length - 1].achieve}%)`;
-const kp = [['ยอดขายสะสม พ.ย. (MTD)', n0(T.mtd), `ช่วง 21 พ.ย.–ปัจจุบัน ${n0(T.campaign)} ชิ้น`], ['คาดการณ์สิ้นเดือน (RR)', n0(T.rr), `MTD ÷ ${lastDay} วัน × 30`], ['% Achieve (RR ÷ เป้า)', `<span class="${band(T.achieve)}">${T.achieve}%</span>`, `เป้า พ.ย. ${n0(T.target)} ชิ้น`], ['Gap ถึงเป้า (เป้า − MTD)', n0(T.gap), 'ชิ้นที่ยังต้องขาย'], ['ต้องขายเฉลี่ยต่อวัน', n0(T.need), `อีก ${rem} วันถึง 30 พ.ย.`], ['สต็อกคงเหลือรวม', n0(T.stock), 'ชิ้น ณ 24 พ.ย.']];
-document.getElementById('kpis').innerHTML = kp.map(([l, v, s]) => `<div class="card"><div class="k-label">${l}</div><div class="k-val">${v}</div><div class="k-sub">${s}</div></div>`).join('');
+const td = (v, cls = '') => `<td class="${cls}">${v}</td>`;
 
 function tipOn(box, ev, text) { const t = box.querySelector('.tip'); const r = box.getBoundingClientRect(); t.textContent = text; t.style.opacity = 1; const x = ev.clientX - r.left, y = ev.clientY - r.top; t.style.left = Math.max(0, Math.min(x - t.offsetWidth / 2, box.clientWidth - t.offsetWidth)) + 'px'; t.style.top = Math.max(0, y - 40) + 'px'; }
 function tipOff(box) { box.querySelector('.tip').style.opacity = 0; }
 function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v || 1))); return Math.ceil(v / p * 1.15) * p; }
-function bars(el, series, opts) {
-  const W = opts.W || 640, H = opts.H || 260, m = { t: 18, r: 8, b: 26, l: 44 };
-  const max = niceMax(Math.max(opts.ref || 0, ...series.flatMap((s) => s.values.map((v) => v || 0))));
-  const y = (v) => H - m.b - (v / max) * (H - m.t - m.b);
-  const step = (W - m.l - m.r) / DAYS.length, bw = step * 0.72 / series.length;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.label}">`;
-  const nt = max % 4 === 0 ? 4 : 5; for (let k = 0; k <= nt; k++) { const v = max * k / nt; s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${y(v)}" dy=".32em" text-anchor="end">${n0(Math.round(v))}</text>`; }
-  DAYS.forEach((d, i) => {
-    const x0 = m.l + i * step + step * 0.14;
-    s += `<text x="${m.l + i * step + step / 2}" y="${H - 8}" text-anchor="middle">${d}</text>`;
-    if (series.every((se) => se.values[i] == null)) s += `<rect x="${x0}" y="${m.t}" width="${step * 0.72}" height="${H - m.b - m.t}" rx="3" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>`;
-    series.forEach((se, j) => { const v = se.values[i]; if (v == null) return; const x = x0 + j * bw; s += `<rect x="${x}" y="${y(v)}" width="${bw - 2}" height="${y(0) - y(v)}" rx="2" fill="${se.color}"/>`; if (bw > 14) s += `<text x="${x + bw / 2 - 1}" y="${y(v) - 4}" text-anchor="middle" style="fill:var(--fg);font-size:${series.length > 1 ? 10 : 12}px">${n0(v)}</text>`; });
-    s += `<rect class="hit" data-i="${i}" x="${m.l + i * step}" y="${m.t}" width="${step}" height="${H - m.t - m.b}" fill="transparent"/>`;
-  });
-  if (opts.ref) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(opts.ref)}" y2="${y(opts.ref)}" stroke="var(--muted)" stroke-dasharray="5 4"/><text x="${W - m.r}" y="${y(opts.ref) - 6}" text-anchor="end">ต้องการ ${n0(opts.ref)}/วัน</text>`;
-  el.innerHTML = s + '</svg><div class="tip"></div>';
-  el.querySelectorAll('.hit').forEach((h) => { h.addEventListener('pointermove', (ev) => { const i = +h.dataset.i; tipOn(el, ev, `${DAYS[i]} พ.ย. · ` + series.map((se) => `${se.name} ${se.values[i] == null ? 'ยังไม่มีข้อมูล' : n0(se.values[i])}`).join(' · ')); }); h.addEventListener('pointerleave', () => tipOff(el)); });
-}
-bars(document.getElementById('c-daily'), [{ name: 'รวม', color: 'var(--orange)', values: byDay.map((d) => d.units) }], { ref: T.need, label: 'ยอดขายรวมรายวัน' });
-
-(function () {
-  const el = document.getElementById('c-ach');
-  const rows = [...areas].sort((a, b) => b.achieve - a.achieve);
-  const W = 640, rowH = 24, m = { t: 22, r: 44, b: 4, l: 170 }, H = m.t + rows.length * rowH + m.b;
-  const max = Math.max(100, ...rows.map((r) => r.achieve)), x = (v) => m.l + v / max * (W - m.l - m.r);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="% Achieve รายเขต">`;
-  rows.forEach((r, i) => { const yy = m.t + i * rowH; s += `<text x="${m.l - 6}" y="${yy + rowH / 2}" dy=".32em" text-anchor="end">${esc(r.area)}</text><rect x="${m.l}" y="${yy + 4}" width="${x(r.achieve) - m.l}" height="${rowH - 8}" rx="2" fill="var(--blue)"/><text x="${x(r.achieve) + 4}" y="${yy + rowH / 2}" dy=".32em" style="fill:${bandC(r.achieve)};font-weight:600">${r.achieve}%</text><rect class="hit" data-i="${i}" x="0" y="${yy}" width="${W}" height="${rowH}" fill="transparent"/>`; });
-  s += `<line x1="${x(100)}" x2="${x(100)}" y1="${m.t - 4}" y2="${H}" stroke="var(--muted)" stroke-dasharray="4 3"/><text x="${x(100)}" y="${m.t - 8}" text-anchor="end">เป้า 100%</text>`;
-  el.innerHTML = s + '</svg><div class="tip"></div>';
-  el.querySelectorAll('.hit').forEach((h) => { h.addEventListener('pointermove', (ev) => { const r = rows[+h.dataset.i]; tipOn(el, ev, `${r.area}: RR ${n0(r.rr)} / เป้า ${n0(r.target)} = ${r.achieve}%`); }); h.addEventListener('pointerleave', () => tipOff(el)); });
-})();
 
 function sortable(table, cols, rows, foot, state, rowFn) {
   function draw() {
@@ -169,51 +120,126 @@ function sortable(table, cols, rows, foot, state, rowFn) {
   }
   draw();
 }
-const dayCls = (d) => 'day' + (d % 2 === 0 ? ' alt' : '') + (d === 21 ? ' sep' : '');
-const dayCols = DAYS.map((d) => ({ label: d, cls: dayCls(d) }));
-const td = (v, cls = '') => `<td class="${cls}">${v}</td>`;
-sortable(document.getElementById('t-area'),
-  [{ key: 'area', label: 'เขต', cls: 'l', sort: 1 }, ...dayCols, { key: 'before21', label: 'ก่อน 21', cls: 'sep', sort: 1 }, { key: 'mtd', label: 'MTD', sort: 1 }, { key: 'rr', label: 'RR', sort: 1 }, { key: 'target', label: 'เป้า', sort: 1 }, { key: 'gap', label: 'Gap', sort: 1 }, { key: 'achieve', label: '%ACH', sort: 1 }, { key: 'stock', label: 'สต็อก', cls: 'sep', sort: 1 }],
-  areas,
-  '<tr>' + td('รวม', 'l') + DAYS.map((d, i) => td(n0(byDay[i].units), dayCls(d) + (byDay[i].units == null ? ' mut' : ''))).join('') + td(n0(T.before21), 'sep') + td(n0(T.mtd)) + td(n0(T.rr)) + td(n0(T.target)) + td(n0(T.gap)) + td(T.achieve + '%', band(T.achieve)) + td(n0(T.stock), 'sep') + '</tr>',
-  { key: 'achieve', dir: -1 },
-  (r) => '<tr>' + td(esc(r.area), 'l') + DAYS.map((d, i) => td(n0(r.days[i]), dayCls(d) + (r.days[i] == null ? ' mut' : ''))).join('') + td(n0(r.before21), 'sep') + td(n0(r.mtd)) + td(n0(r.rr)) + td(n0(r.target)) + td(n0(r.gap)) + td(r.achieve + '%', band(r.achieve)) + td(n0(r.stock), 'sep') + '</tr>');
 
-// Focus North
-const north = { upc_un: { label: 'เหนือบน', a: areas.find((a) => a.code === 'upc_un') }, upc_ln: { label: 'เหนือล่าง', a: areas.find((a) => a.code === 'upc_ln') } };
-const shopRows = (code) => DATA.shops.filter((s) => s.area === code).map((s) => {
-  const total = s.days.reduce((x, v) => x + v, 0), dw = s.days.length;
-  return { ...s, total, mtd: s.before21 + total, today: dw ? s.days[dw - 1] : null, ach: dw && s.target_day ? Math.round(s.days[dw - 1] / s.target_day * 100) : null };
-});
-const NU = north.upc_un.a, NL = north.upc_ln.a;
-const avg = (a) => Math.round(a.campaign / a.days.length);
-document.getElementById('n-lead').innerHTML = `เหนือล่าง % Achieve <b class="${band(NL.achieve)}">${NL.achieve}%</b> เทียบเหนือบน <b class="${band(NU.achieve)}">${NU.achieve}%</b> เหนือบนต้องขายเฉลี่ยวันละ <b>${n0(NU.need)}</b> ชิ้นจึงจะปิดเป้า ขณะที่ตั้งแต่ 21 พ.ย. ขายได้เฉลี่ยวันละ <b>${avg(NU)}</b> ชิ้น ส่วนเหนือล่างต้องการวันละ <b>${n0(NL.need)}</b> ชิ้น (ทำได้เฉลี่ย <b>${avg(NL)}</b> ชิ้น)`;
-document.getElementById('n-board').innerHTML = ['upc_un', 'upc_ln'].map((c) => {
-  const a = north[c].a, mp = Math.round(a.mtd / a.target * 100), cover = Math.round(a.stock / (a.mtd / lastDay)), shops = DATA.shops.filter((s) => s.area === c).length;
-  const items = [['MTD', n0(a.mtd)], ['คาดการณ์ (RR)', n0(a.rr)], ['เป้า พ.ย.', n0(a.target)], ['Gap ถึงเป้า', n0(a.gap)], ['ต้องขาย/วัน', n0(a.need)], ['เฉลี่ย/วัน ตั้งแต่ 21 พ.ย.', avg(a)], ['สต็อกคงเหลือ', n0(a.stock)], ['สต็อกพอขาย (วัน)', n0(cover)], ['สัดส่วน MTD ทั้งประเทศ', (Math.round(a.mtd / T.mtd * 1000) / 10) + '%'], ['จำนวนสาขา', shops]];
-  return `<div class="card"><div><b style="font-size:17px">${north[c].label}</b> <span class="mut">${esc(a.area)}</span></div><div class="big"><span class="${band(a.achieve)}">${a.achieve}%</span> <span class="k-label">% Achieve</span></div><div class="track"><div class="fill" style="width:${Math.min(100, mp)}%"></div><div class="rr" style="left:${Math.min(100, a.achieve)}%"></div></div><div class="cap"><span>ขายแล้ว ${mp}% ของเป้า</span><span>ขีดดำ = คาดการณ์ RR ${a.achieve}%</span></div><dl>${items.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
-}).join('');
+function render(key) {
+  const M = MONTHS[key], MTH = TH[M.mi], YEAR = 2026, DIM = M.dim, START = M.start, PRE = START > 1;
+  const DAYS = Array.from({ length: DIM - START + 1 }, (_, i) => START + i);
+  const lastDay = START - 1 + Math.max(...M.areas.map((a) => a.days.length));
+  const rem = DIM - lastDay;
+  const range = `${START}–${DIM} ${MTH}`;
 
-['upc_un', 'upc_ln'].forEach((c) => {
-  const card = document.getElementById(c === 'upc_un' ? 'shops-un' : 'shops-ln');
-  const title = (c === 'upc_un' ? 'Upper North' : 'Lower North') + ' · ยอดขาย Suplife Power Bank รายวันรายสาขา';
-  const rows = shopRows(c), a = north[c].a;
-  card.innerHTML = `<div class="exp" data-t="t-${c}" data-f="suplife_${c === 'upc_un' ? 'upper' : 'lower'}_north_shops"><button class="ebtn" data-k="png">Download PNG</button><button class="ebtn" data-k="csv">Export CSV</button></div><h2>${title}</h2><p class="note">${north[c].label} · ${rows.length} สาขา · ยอดขาย (ชิ้น) 1–20 พ.ย. และรายวัน 21–30 พ.ย. · ตัวเลขสีเขียว = ถึง Target/วัน, สีแดง = ต่ำกว่า · %ACH = ยอดวันปัจจุบัน ÷ Target/วัน</p><div class="tw"><table id="t-${c}"></table></div>`;
-  const tot = { target_day: sum(rows, 'target_day'), before21: sum(rows, 'before21'), total: sum(rows, 'total'), mtd: sum(rows, 'mtd') };
-  const dw = rows[0] ? rows[0].days.length : 0; tot.ach = dw ? Math.round(rows.reduce((x, r) => x + r.days[dw - 1], 0) / tot.target_day * 100) : null;
-  const dsum = (i) => i < dw ? rows.reduce((x, r) => x + r.days[i], 0) : null;
-  const foot = '<tr>' + `<td class="l" colspan="2">รวมทุกสาขา</td>` + td(n0(tot.target_day)) + td(n0(tot.before21), 'sep') + DAYS.map((d, i) => td(n0(dsum(i)), dayCls(d) + (dsum(i) == null ? ' mut' : ''))).join('') + td(tot.ach == null ? '–' : tot.ach + '%', 'sep ' + band(tot.ach)) + td(n0(tot.mtd)) + '</tr>'
-    + '<tr>' + `<td class="l mut" colspan="2">ยอดเขตจากรายงาน (เทียบ)</td>` + td('') + td(n0(a.before21), 'sep mut') + DAYS.map((d, i) => td(n0(a.days[i]), dayCls(d) + ' mut')).join('') + td('', 'sep') + td(n0(a.mtd), 'mut') + '</tr>';
-  sortable(document.getElementById('t-' + c),
-    [{ label: 'Shop Code', cls: 'l' }, { key: 'name', label: 'ชื่อสาขา', cls: 'l', sort: 1 }, { key: 'target_day', label: 'Target/วัน', sort: 1 }, { key: 'before21', label: '1–20', cls: 'sep', sort: 1 }, ...dayCols, { key: 'ach', label: '%ACH ' + (dw ? DAYS[dw - 1] : ''), cls: 'sep', sort: 1 }, { key: 'mtd', label: 'MTD', sort: 1 }],
-    rows, foot, { key: 'ach', dir: -1 },
-    (r) => '<tr>' + td(r.code, 'l mut') + td(esc(r.name), 'l') + td(n0(r.target_day)) + td(n0(r.before21), 'sep') + DAYS.map((d, i) => { const v = r.days[i]; return td(n0(v), dayCls(d) + (v == null ? ' mut' : v >= r.target_day ? ' ok' : ' bad')); }).join('') + td(r.ach == null ? '–' : r.ach + '%', 'sep ' + (r.ach == null ? 'mut' : band(r.ach))) + td(n0(r.mtd)) + '</tr>');
-});
-bars(document.getElementById('c-north'), [{ name: 'เหนือบน', color: 'var(--blue)', values: DAYS.map((d, i) => NU.days[i] ?? null) }, { name: 'เหนือล่าง', color: 'var(--orange)', values: DAYS.map((d, i) => NL.days[i] ?? null) }], { label: 'ยอดขายรายวัน เหนือบน vs เหนือล่าง', W: 1300, H: 300 });
+  const areas = M.areas.map((a) => {
+    const camp = a.days.reduce((s, v) => s + v, 0);
+    const mtd = a.before21 + camp, rr = Math.round(mtd * DIM / lastDay);
+    return { ...a, campaign: camp, mtd, rr, gap: a.target - mtd, achieve: Math.round(rr / a.target * 100), need: rem > 0 ? Math.max(0, Math.ceil((a.target - mtd) / rem)) : null };
+  });
+  const hasStock = areas.some((a) => a.stock != null);
+  const T = { mtd: sum(areas, 'mtd'), target: sum(areas, 'target'), before21: sum(areas, 'before21'), stock: hasStock ? sum(areas, 'stock') : null, campaign: sum(areas, 'campaign') };
+  T.rr = Math.round(T.mtd * DIM / lastDay); T.gap = T.target - T.mtd; T.achieve = Math.round(T.rr / T.target * 100); T.need = rem > 0 ? Math.ceil(T.gap / rem) : null;
+  const byDay = DAYS.map((d, i) => { const vals = areas.map((a) => a.days[i]).filter((v) => v != null); return { day: d, units: vals.length ? vals.reduce((s, v) => s + v, 0) : null }; });
+
+  document.getElementById('h1').textContent = `Suplife Power Bank · ติดตามยอดขาย ${range} ${YEAR}`;
+  document.title = `Suplife Power Bank – ${M.label}`;
+  document.getElementById('h-daily').textContent = `ยอดขายรวมรายวัน ${range}`;
+  document.getElementById('n-area').textContent = `ยอดขายรายวัน (ชิ้น) และตัวชี้วัดเดือน ${MTH} ต่อเขต`;
+  document.getElementById('defs').innerHTML = (PRE ? `<li>MTD = ยอดก่อน ${START} ${MTH} + ยอดรายวันตั้งแต่ ${START} ${MTH}</li>` : `<li>MTD = ยอดขายสะสมตั้งแต่ 1 ${MTH}</li>`)
+    + `<li>RR (Run Rate) = MTD ÷ จำนวนวันที่ผ่านไป × ${DIM} (นับถึงวันล่าสุดที่มีข้อมูล)</li>`
+    + `<li>Gap = เป้า − MTD · % Achieve = RR ÷ เป้า · ต้องขายต่อวัน = Gap ÷ วันที่เหลือถึง ${DIM} ${MTH}</li>`
+    + (M.mi === 11 ? `<li>เป้าเดือน ธ.ค. ใช้ค่าเดียวกับเดือน พ.ย. ชั่วคราว จนกว่าจะได้เป้าจริง</li>` : '');
+
+  document.getElementById('asof').textContent = `ข้อมูลถึง ${lastDay} ${MTH} ${YEAR} · ${M.asof_note}`;
+  const ranked = [...areas].sort((a, b) => b.achieve - a.achieve);
+  document.getElementById('lead').innerHTML = `ยอดขายสะสมเดือน ${MTH} (MTD) <b>${n0(T.mtd)}</b> ชิ้น คาดการณ์สิ้นเดือน (RR) <b>${n0(T.rr)}</b> ชิ้น คิดเป็น <b class="${band(T.achieve)}">${T.achieve}%</b> ของเป้า <b>${n0(T.target)}</b> ชิ้น` + (rem > 0 ? ` ต้องขายเฉลี่ยวันละ <b>${n0(T.need)}</b> ชิ้นในอีก <b>${rem}</b> วัน` : '') + ` เขตที่ % Achieve สูงสุดคือ <b>${esc(ranked[0].area)}</b> (${ranked[0].achieve}%) ต่ำสุดคือ <b>${esc(ranked[ranked.length - 1].area)}</b> (${ranked[ranked.length - 1].achieve}%)`;
+  const kp = [[`ยอดขายสะสม ${MTH} (MTD)`, n0(T.mtd), PRE ? `ช่วง ${START} ${MTH}–ปัจจุบัน ${n0(T.campaign)} ชิ้น` : `${lastDay} วันแรกของเดือน`], ['คาดการณ์สิ้นเดือน (RR)', n0(T.rr), `MTD ÷ ${lastDay} วัน × ${DIM}`], ['% Achieve (RR ÷ เป้า)', `<span class="${band(T.achieve)}">${T.achieve}%</span>`, `เป้า ${MTH} ${n0(T.target)} ชิ้น`], ['Gap ถึงเป้า (เป้า − MTD)', n0(T.gap), 'ชิ้นที่ยังต้องขาย'], ['ต้องขายเฉลี่ยต่อวัน', n0(T.need), `อีก ${rem} วันถึง ${DIM} ${MTH}`], ['สต็อกคงเหลือรวม', n0(T.stock), hasStock ? 'ชิ้น ณ 24 พ.ย.' : `ยังไม่มีข้อมูลสต็อก ${MTH}`]];
+  document.getElementById('kpis').innerHTML = kp.map(([l, v, s]) => `<div class="card"><div class="k-label">${l}</div><div class="k-val">${v}</div><div class="k-sub">${s}</div></div>`).join('');
+
+  function bars(el, series, opts) {
+    const W = opts.W || 640, H = opts.H || 260, m = { t: 18, r: 8, b: 26, l: 44 };
+    const max = niceMax(Math.max(opts.ref || 0, ...series.flatMap((s) => s.values.map((v) => v || 0))));
+    const y = (v) => H - m.b - (v / max) * (H - m.t - m.b);
+    const step = (W - m.l - m.r) / DAYS.length, bw = step * 0.72 / series.length;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.label}">`;
+    const nt = max % 4 === 0 ? 4 : 5; for (let k = 0; k <= nt; k++) { const v = max * k / nt; s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${y(v)}" dy=".32em" text-anchor="end">${n0(Math.round(v))}</text>`; }
+    DAYS.forEach((d, i) => {
+      const x0 = m.l + i * step + step * 0.14;
+      s += `<text x="${m.l + i * step + step / 2}" y="${H - 8}" text-anchor="middle">${d}</text>`;
+      if (series.every((se) => se.values[i] == null)) s += `<rect x="${x0}" y="${m.t}" width="${step * 0.72}" height="${H - m.b - m.t}" rx="3" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+      series.forEach((se, j) => { const v = se.values[i]; if (v == null) return; const x = x0 + j * bw; s += `<rect x="${x}" y="${y(v)}" width="${bw - 2}" height="${y(0) - y(v)}" rx="2" fill="${se.color}"/>`; if (bw > 14) s += `<text x="${x + bw / 2 - 1}" y="${y(v) - 4}" text-anchor="middle" style="fill:var(--fg);font-size:${series.length > 1 ? 10 : 12}px">${n0(v)}</text>`; });
+      s += `<rect class="hit" data-i="${i}" x="${m.l + i * step}" y="${m.t}" width="${step}" height="${H - m.t - m.b}" fill="transparent"/>`;
+    });
+    if (opts.ref) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(opts.ref)}" y2="${y(opts.ref)}" stroke="var(--muted)" stroke-dasharray="5 4"/><text x="${W - m.r}" y="${y(opts.ref) - 6}" text-anchor="end">ต้องการ ${n0(opts.ref)}/วัน</text>`;
+    el.innerHTML = s + '</svg><div class="tip"></div>';
+    el.querySelectorAll('.hit').forEach((h) => { h.addEventListener('pointermove', (ev) => { const i = +h.dataset.i; tipOn(el, ev, `${DAYS[i]} ${MTH} · ` + series.map((se) => `${se.name} ${se.values[i] == null ? 'ยังไม่มีข้อมูล' : n0(se.values[i])}`).join(' · ')); }); h.addEventListener('pointerleave', () => tipOff(el)); });
+  }
+  bars(document.getElementById('c-daily'), [{ name: 'รวม', color: 'var(--orange)', values: byDay.map((d) => d.units) }], { ref: T.need, label: 'ยอดขายรวมรายวัน', W: DAYS.length > 15 ? 900 : 640 });
+
+  (function () {
+    const el = document.getElementById('c-ach');
+    const rows = [...areas].sort((a, b) => b.achieve - a.achieve);
+    const W = 640, rowH = 24, m = { t: 22, r: 44, b: 4, l: 170 }, H = m.t + rows.length * rowH + m.b;
+    const max = Math.max(100, ...rows.map((r) => r.achieve)), x = (v) => m.l + v / max * (W - m.l - m.r);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="% Achieve รายเขต">`;
+    rows.forEach((r, i) => { const yy = m.t + i * rowH; s += `<text x="${m.l - 6}" y="${yy + rowH / 2}" dy=".32em" text-anchor="end">${esc(r.area)}</text><rect x="${m.l}" y="${yy + 4}" width="${x(r.achieve) - m.l}" height="${rowH - 8}" rx="2" fill="var(--blue)"/><text x="${x(r.achieve) + 4}" y="${yy + rowH / 2}" dy=".32em" style="fill:${bandC(r.achieve)};font-weight:600">${r.achieve}%</text><rect class="hit" data-i="${i}" x="0" y="${yy}" width="${W}" height="${rowH}" fill="transparent"/>`; });
+    s += `<line x1="${x(100)}" x2="${x(100)}" y1="${m.t - 4}" y2="${H}" stroke="var(--muted)" stroke-dasharray="4 3"/><text x="${x(100)}" y="${m.t - 8}" text-anchor="end">เป้า 100%</text>`;
+    el.innerHTML = s + '</svg><div class="tip"></div>';
+    el.querySelectorAll('.hit').forEach((h) => { h.addEventListener('pointermove', (ev) => { const r = rows[+h.dataset.i]; tipOn(el, ev, `${r.area}: RR ${n0(r.rr)} / เป้า ${n0(r.target)} = ${r.achieve}%`); }); h.addEventListener('pointerleave', () => tipOff(el)); });
+  })();
+
+  const dayCls = (d) => 'day' + (d % 2 === 0 ? ' alt' : '') + (d === START ? ' sep' : '');
+  const dayCols = DAYS.map((d) => ({ label: d, cls: dayCls(d) }));
+  const preCol = PRE ? [{ key: 'before21', label: `ก่อน ${START}`, cls: 'sep', sort: 1 }] : [];
+  sortable(document.getElementById('t-area'),
+    [{ key: 'area', label: 'เขต', cls: 'l', sort: 1 }, ...dayCols, ...preCol, { key: 'mtd', label: 'MTD', cls: PRE ? '' : 'sep', sort: 1 }, { key: 'rr', label: 'RR', sort: 1 }, { key: 'target', label: 'เป้า', sort: 1 }, { key: 'gap', label: 'Gap', sort: 1 }, { key: 'achieve', label: '%ACH', sort: 1 }, { key: 'stock', label: 'สต็อก', cls: 'sep', sort: 1 }],
+    areas,
+    '<tr>' + td('รวม', 'l') + DAYS.map((d, i) => td(n0(byDay[i].units), dayCls(d) + (byDay[i].units == null ? ' mut' : ''))).join('') + (PRE ? td(n0(T.before21), 'sep') : '') + td(n0(T.mtd), PRE ? '' : 'sep') + td(n0(T.rr)) + td(n0(T.target)) + td(n0(T.gap)) + td(T.achieve + '%', band(T.achieve)) + td(n0(T.stock), 'sep') + '</tr>',
+    { key: 'achieve', dir: -1 },
+    (r) => '<tr>' + td(esc(r.area), 'l') + DAYS.map((d, i) => td(n0(r.days[i]), dayCls(d) + (r.days[i] == null ? ' mut' : ''))).join('') + (PRE ? td(n0(r.before21), 'sep') : '') + td(n0(r.mtd), PRE ? '' : 'sep') + td(n0(r.rr)) + td(n0(r.target)) + td(n0(r.gap)) + td(r.achieve + '%', band(r.achieve)) + td(n0(r.stock), 'sep') + '</tr>');
+
+  // Focus North
+  const north = { upc_un: { label: 'เหนือบน', a: areas.find((a) => a.code === 'upc_un') }, upc_ln: { label: 'เหนือล่าง', a: areas.find((a) => a.code === 'upc_ln') } };
+  const shopRows = (code) => M.shops.filter((s) => s.area === code).map((s) => {
+    const total = s.days.reduce((x, v) => x + v, 0), dw = s.days.length;
+    return { ...s, total, mtd: s.before21 + total, today: dw ? s.days[dw - 1] : null, ach: dw && s.target_day ? Math.round(s.days[dw - 1] / s.target_day * 100) : null };
+  });
+  const NU = north.upc_un.a, NL = north.upc_ln.a;
+  const avg = (a) => Math.round(a.campaign / a.days.length);
+  document.getElementById('n-lead').innerHTML = `เหนือล่าง % Achieve <b class="${band(NL.achieve)}">${NL.achieve}%</b> เทียบเหนือบน <b class="${band(NU.achieve)}">${NU.achieve}%</b>` + (rem > 0 ? ` เหนือบนต้องขายเฉลี่ยวันละ <b>${n0(NU.need)}</b> ชิ้นจึงจะปิดเป้า ขณะที่ตั้งแต่ ${START} ${MTH} ขายได้เฉลี่ยวันละ <b>${avg(NU)}</b> ชิ้น ส่วนเหนือล่างต้องการวันละ <b>${n0(NL.need)}</b> ชิ้น (ทำได้เฉลี่ย <b>${avg(NL)}</b> ชิ้น)` : ` ตั้งแต่ ${START} ${MTH} เหนือบนขายได้เฉลี่ยวันละ <b>${avg(NU)}</b> ชิ้น เหนือล่าง <b>${avg(NL)}</b> ชิ้น`);
+  document.getElementById('n-board').innerHTML = ['upc_un', 'upc_ln'].map((c) => {
+    const a = north[c].a, mp = Math.round(a.mtd / a.target * 100), cover = a.stock == null || !a.mtd ? null : Math.round(a.stock / (a.mtd / lastDay)), shops = M.shops.filter((s) => s.area === c).length;
+    const items = [['MTD', n0(a.mtd)], ['คาดการณ์ (RR)', n0(a.rr)], [`เป้า ${MTH}`, n0(a.target)], ['Gap ถึงเป้า', n0(a.gap)], ['ต้องขาย/วัน', n0(a.need)], [`เฉลี่ย/วัน ตั้งแต่ ${START} ${MTH}`, avg(a)], ['สต็อกคงเหลือ', n0(a.stock)], ['สต็อกพอขาย (วัน)', n0(cover)], ['สัดส่วน MTD ทั้งประเทศ', (Math.round(a.mtd / T.mtd * 1000) / 10) + '%'], ['จำนวนสาขา', shops]];
+    return `<div class="card"><div><b style="font-size:17px">${north[c].label}</b> <span class="mut">${esc(a.area)}</span></div><div class="big"><span class="${band(a.achieve)}">${a.achieve}%</span> <span class="k-label">% Achieve</span></div><div class="track"><div class="fill" style="width:${Math.min(100, mp)}%"></div><div class="rr" style="left:${Math.min(100, a.achieve)}%"></div></div><div class="cap"><span>ขายแล้ว ${mp}% ของเป้า</span><span>ขีดดำ = คาดการณ์ RR ${a.achieve}%</span></div><dl>${items.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
+  }).join('');
+
+  ['upc_un', 'upc_ln'].forEach((c) => {
+    const card = document.getElementById(c === 'upc_un' ? 'shops-un' : 'shops-ln');
+    const title = (c === 'upc_un' ? 'Upper North' : 'Lower North') + ' · ยอดขาย Suplife Power Bank รายวันรายสาขา';
+    const rows = shopRows(c), a = north[c].a;
+    card.innerHTML = `<div class="exp" data-t="t-${c}" data-f="suplife_${c === 'upc_un' ? 'upper' : 'lower'}_north_shops_${key}"><button class="ebtn" data-k="png">Download PNG</button><button class="ebtn" data-k="csv">Export CSV</button></div><h2>${title}</h2><p class="note">${north[c].label} · ${rows.length} สาขา · ยอดขาย (ชิ้น) ${PRE ? `1–${START - 1} ${MTH} และ` : ''}รายวัน ${range} · ตัวเลขสีเขียว = ถึง Target/วัน, สีแดง = ต่ำกว่า · %ACH = ยอดวันล่าสุด ÷ Target/วัน</p><div class="tw"><table id="t-${c}"></table></div>`;
+    const tot = { target_day: sum(rows, 'target_day'), before21: sum(rows, 'before21'), total: sum(rows, 'total'), mtd: sum(rows, 'mtd') };
+    const dw = rows[0] ? rows[0].days.length : 0; tot.ach = dw ? Math.round(rows.reduce((x, r) => x + r.days[dw - 1], 0) / tot.target_day * 100) : null;
+    const dsum = (i) => i < dw ? rows.reduce((x, r) => x + r.days[i], 0) : null;
+    const foot = '<tr>' + `<td class="l" colspan="2">รวมทุกสาขา</td>` + td(n0(tot.target_day)) + (PRE ? td(n0(tot.before21), 'sep') : '') + DAYS.map((d, i) => td(n0(dsum(i)), dayCls(d) + (dsum(i) == null ? ' mut' : ''))).join('') + td(tot.ach == null ? '–' : tot.ach + '%', 'sep ' + band(tot.ach)) + td(n0(tot.mtd)) + '</tr>'
+      + '<tr>' + `<td class="l mut" colspan="2">ยอดเขตจากรายงาน (เทียบ)</td>` + td('') + (PRE ? td(n0(a.before21), 'sep mut') : '') + DAYS.map((d, i) => td(n0(a.days[i]), dayCls(d) + ' mut')).join('') + td('', 'sep') + td(n0(a.mtd), 'mut') + '</tr>';
+    sortable(document.getElementById('t-' + c),
+      [{ label: 'Shop Code', cls: 'l' }, { key: 'name', label: 'ชื่อสาขา', cls: 'l', sort: 1 }, { key: 'target_day', label: 'Target/วัน', sort: 1 }, ...(PRE ? [{ key: 'before21', label: `1–${START - 1}`, cls: 'sep', sort: 1 }] : []), ...dayCols, { key: 'ach', label: '%ACH ' + (dw ? DAYS[dw - 1] : ''), cls: 'sep', sort: 1 }, { key: 'mtd', label: 'MTD', sort: 1 }],
+      rows, foot, { key: 'ach', dir: -1 },
+      (r) => '<tr>' + td(r.code, 'l mut') + td(esc(r.name), 'l') + td(n0(r.target_day)) + (PRE ? td(n0(r.before21), 'sep') : '') + DAYS.map((d, i) => { const v = r.days[i]; return td(n0(v), dayCls(d) + (v == null ? ' mut' : v >= r.target_day ? ' ok' : ' bad')); }).join('') + td(r.ach == null ? '–' : r.ach + '%', 'sep ' + (r.ach == null ? 'mut' : band(r.ach))) + td(n0(r.mtd)) + '</tr>');
+  });
+  bars(document.getElementById('c-north'), [{ name: 'เหนือบน', color: 'var(--blue)', values: DAYS.map((d, i) => NU.days[i] ?? null) }, { name: 'เหนือล่าง', color: 'var(--orange)', values: DAYS.map((d, i) => NL.days[i] ?? null) }], { label: 'ยอดขายรายวัน เหนือบน vs เหนือล่าง', W: 1300, H: 300 });
+  document.querySelector('.exp[data-t="t-area"]').dataset.f = 'suplife_area_' + key;
+}
+
+// Month selector
+const sel = document.getElementById('month');
+sel.innerHTML = Object.entries(MONTHS).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join('');
+const qm = new URLSearchParams(location.search).get('m');
+sel.value = MONTHS[qm] ? qm : Object.keys(MONTHS)[0];
+sel.addEventListener('change', () => { const u = new URL(location.href); u.searchParams.set('m', sel.value); history.replaceState(null, '', u); render(sel.value); });
+render(sel.value);
 
 // Tabs
 function openTab(id) { document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== id; }); document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === id)); }
-document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { openTab(b.dataset.tab); history.replaceState(null, '', '#' + b.dataset.tab); }));
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { openTab(b.dataset.tab); history.replaceState(null, '', location.search + '#' + b.dataset.tab); }));
 if (location.hash === '#north') openTab('north');
 
 // Export
