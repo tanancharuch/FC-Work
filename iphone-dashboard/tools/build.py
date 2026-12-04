@@ -4,15 +4,20 @@ root = pathlib.Path(__file__).resolve().parents[1]
 base = (root/'tools'/'base_vivo.html').read_text(encoding='utf-8')
 S = json.loads((root.parent/'focus-iphone'/'data'/'sales.json').read_text(encoding='utf-8'))
 G18 = {'18 Pro Max','18 Pro','Duo'}
-TYPE = {'COCO':'Dtac Coco','Hall':'Dtac Hall'}
+TYPE = {'COCO':'Dtac Coco','Hall':'Dtac Hall','DTAC COCO':'Dtac Coco','DTAC HALL':'Dtac Hall'}
 shops = [{'c':c,'n':'True Shop '+v['n'],'area':v['a'],'type':TYPE.get(v['t'],v['t']),'pc':0} for c,v in S['shops'].items()]
+ep = root/'data'/'extra_shops.json'
+if ep.exists():
+    for c,v in json.loads(ep.read_text(encoding='utf-8')).items():
+        if c not in S['shops']: shops.append({'c':c,'n':v['n'],'area':v['area'],'type':TYPE.get(v['type'],v['type']),'pc':0})
 ORDER = ['18 Pro Max','18 Pro','Duo','17 Pro Max','17 Pro','17','Air','16','15']
 agg = collections.defaultdict(lambda:[0,0,0]); price = collections.defaultdict(collections.Counter)
 for d,h,s,m,cap,col,q,g,n in S['rows']:
     k = f'iPhone {m} {cap}'.strip()
     a = agg[(d,s,k)]; a[0]+=q; a[1]+=n; a[2]+=g
     if q: price[k][round(g/q)] += q
-keys = sorted({k for (_,_,k) in agg}, key=lambda k:(ORDER.index(k.split(' ',1)[1].rsplit(' ',1)[0]) if k.split(' ',1)[1].rsplit(' ',1)[0] in ORDER else 99, k))
+tg0 = json.loads((root/'data'/'targets.json').read_text(encoding='utf-8')) if (root/'data'/'targets.json').exists() else {}
+keys = sorted({k for (_,_,k) in agg} | {r[1] for rows in tg0.values() for r in rows}, key=lambda k:(ORDER.index(k.split(' ',1)[1].rsplit(' ',1)[0]) if k.split(' ',1)[1].rsplit(' ',1)[0] in ORDER else 99, k))
 models = []
 for k in keys:
     fam = k.rsplit(' ',1)[0]; m = fam[7:]
