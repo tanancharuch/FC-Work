@@ -99,6 +99,9 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
 #t-day tfoot td{font-weight:700}
 #t-fshop tfoot td{font-weight:700}
 #t-wa tfoot td,#t-ws tfoot td,#t-wm tfoot td{font-weight:700}
+#t-wa .wa,#t-ws .wa{background:rgba(120,120,120,.07)}
+#t-wa .wb,#t-ws .wb{background:rgba(58,120,212,.11)}
+#t-wa .wst,#t-ws .wst{border-left:2px solid var(--line)}
 #t-wm tr.sub td{background:#e3edf9;font-weight:700;color:var(--fg)}
 #t-wm th.grp{text-align:center;color:var(--fg)}
 #t-wm th.g18,#t-wm td.g18{background:rgba(58,120,212,.11)}
@@ -176,7 +179,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
     <p class="foot" id="s-foot"></p>
   </div>
   <div id="tab-wow" hidden>
-    <div class="bar"><div class="row"><span class="lbl">หน่วย</span><div class="seg" id="wmode"><button data-m="q">Qty</button><button data-m="n">Rev</button></div><span class="lbl" style="margin-left:14px">รายรุ่นแสดง</span><div class="seg" id="wview"><button data-v="b">สัปดาห์นี้</button><button data-v="a">สัปดาห์ก่อน</button><button data-v="d">Diff</button></div></div></div>
+    <div class="bar"><div class="row"><span class="lbl">หน่วย</span><div class="seg" id="wmode"><button data-m="q">Qty</button><button data-m="n">Rev</button></div></div></div>
     <div class="kpis" id="w-kpis"></div>
     <div class="card"><div class="hd"><div><h2 id="w-h1">WoW ราย Area</h2><p class="muted" id="w-p1"></p></div><button class="btn" id="png-wa">Download PNG</button></div>
       <div class="tw"><table class="nt" id="t-wa"></table></div></div>
@@ -691,18 +694,16 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   function wowRow(name,x,cls){ var tr=el('tr',cls||null), a=x.at, b=x.bt, d=b-a, p=a?Math.round(d/a*100):null;
     var sg=function(v){ return (v>0?'+':'')+fmt(v); }, c=function(v){ return v>0?'good':v<0?'bad':''; };
     tr.appendChild(el('td','l',name));
-    for(var i=0;i<NMK;i++){ var va=x.a[i], vb=x.b[i], g=i<3?'g18':''; var v=S.wv==='a'?va:S.wv==='b'?vb:vb-va; tr.appendChild(el('td',(g+' '+(S.wv==='d'?c(v):'')).trim()||null,S.wv==='d'?sg(v):fmt(v))); }
+    ['a','b'].forEach(function(w){ for(var i=0;i<NMK;i++){ var g=(w==='a'?'wa':'wb')+(i===0?' wst':''); tr.appendChild(el('td',g,fmt(x[w][i]))); } });
     [[fmt(a),'gT'],[fmt(b),'gT'],[sg(d),('gT '+c(d)).trim()],[p==null?(b?'ใหม่':'—'):(p>0?'▲ +':p<0?'▼ ':'')+p+'%',('gT '+c(d)).trim()]].forEach(function(z){ tr.appendChild(el('td',z[1],z[0])); }); return tr; }
   function wowHead(tb,first){ var th=el('thead'), h1=el('tr'), h2=el('tr'); var c0=el('th','l',first); c0.rowSpan=2; h1.appendChild(c0);
-    var vl=S.wv==='a'?rng(WW.a):S.wv==='b'?rng(WW.b):'Diff (สัปดาห์นี้ − สัปดาห์ก่อน)';
-    var cm=el('th','grp','รายรุ่น · '+vl); cm.colSpan=NMK; h1.appendChild(cm);
+    [['a','wa'],['b','wb']].forEach(function(w){ var cm=el('th','grp '+w[1]+' wst','รายรุ่น · '+rng(WW[w[0]])); cm.colSpan=NMK; h1.appendChild(cm); });
     var ct=el('th','grp gT','รวม iPhone'); ct.colSpan=4; h1.appendChild(ct);
-    AM.forEach(function(m,i){ h2.appendChild(el('th',i<3?'g18':null,m[1])); });
+    ['wa','wb'].forEach(function(w){ AM.forEach(function(m,i){ h2.appendChild(el('th',w+(i===0?' wst':''),m[1])); }); });
     [thDate(WW.a[0])+'–'+thDate(WW.a[1]),thDate(WW.b[0])+'–'+thDate(WW.b[1]),'Diff','%WoW'].forEach(function(t){ h2.appendChild(el('th','gT',t)); });
     th.appendChild(h1); th.appendChild(h2); tb.appendChild(th); }
   var addX=function(s,x){ for(var i=0;i<NMK;i++){ s.a[i]+=x.a[i]; s.b[i]+=x.b[i]; } s.at+=x.at; s.bt+=x.bt; };
   S.wm='q'; S.wv='b';
-  [].forEach.call(document.querySelectorAll('#wview button'),function(b){ b.onclick=function(){ S.wv=b.dataset.v; drawWow(); }; });
   [].forEach.call(document.querySelectorAll('#wmode button'),function(b){ b.onclick=function(){ S.wm=b.dataset.m; drawWow(); }; });
   function drawWowModel(){
     var keyOf=function(m){ for(var i=0;i<AM.length-1;i++) if(AM[i][0]===m) return i; return AM.length-1; };
@@ -724,7 +725,6 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   }
   function drawWow(){
     [].forEach.call(document.querySelectorAll('#wmode button'),function(b){ b.className=b.dataset.m===S.wm?'on':''; });
-    [].forEach.call(document.querySelectorAll('#wview button'),function(b){ b.className=b.dataset.v===S.wv?'on':''; });
     var A=wowAgg(function(r){ return SH[r.s].a; });
     var tb=$('t-wa'); tb.replaceChildren(); wowHead(tb,'Area'); var body=el('tbody'), all=wz();
     (D.daily&&D.daily.regions||['BMA','UPC II','UPC I']).forEach(function(rg){ var sub=wz();
