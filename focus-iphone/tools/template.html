@@ -97,6 +97,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
 #d-kpis{margin:10px 0}
 @media (prefers-color-scheme:dark){#t-day tr.sub td{background:rgba(58,120,212,.18)}}
 #t-day tfoot td{font-weight:700}
+.msel1{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:var(--fg);min-width:150px}
 #t-fshop tfoot td{font-weight:700}
 #t-wa tfoot td,#t-ws tfoot td,#t-wm tfoot td{font-weight:700}
 #t-wa .wa,#t-ws .wa{background:rgba(120,120,120,.07)}
@@ -165,14 +166,14 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   </div>
 
   <div id="tab-day" hidden>
-    <div class="bar"><div class="row"><span class="lbl">วันที่</span><div class="seg" id="dday"></div></div></div>
+    <div class="bar"><div class="row"><span class="lbl">เดือน</span><select id="dmon" class="msel1"></select><span class="lbl" style="margin-left:10px">วันที่</span><div class="seg" id="dday"></div></div></div>
     <div class="kpis" id="d-kpis"></div>
     <div class="card"><div class="hd"><div><h2 id="d-h">Target รายวัน · ยอดขายวันนี้</h2><p class="muted" id="d-p"></p></div><button class="btn" id="png-day">Download PNG</button></div>
       <div class="tw"><table class="nt" id="t-day"></table></div></div>
     <p class="foot" id="d-foot"></p>
   </div>
   <div id="tab-shop" hidden>
-    <div class="bar"><div class="row"><span class="lbl">วันที่</span><div class="seg" id="sday"></div></div></div>
+    <div class="bar"><div class="row"><span class="lbl">เดือน</span><select id="smon" class="msel1"></select><span class="lbl" style="margin-left:10px">วันที่</span><div class="seg" id="sday"></div></div></div>
     <div class="kpis" id="s-kpis"></div>
     <div class="card"><div class="hd"><div><h2 id="s-h">Focus Shop</h2><p class="muted" id="s-p"></p></div><button class="btn" id="png-fshop">Download PNG</button></div>
       <div class="tw"><table class="nt" id="t-fshop"></table></div></div>
@@ -624,10 +625,15 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
     $('d-p').textContent=(day===TODAY?(day>D.last?'ยังไม่มีบิล iPhone ของวันนี้ (ข้อมูลถึง '+D.updated+')':'ยอดขายถึง '+D.updated):day>TODAY?'ยังไม่ถึงวัน':'ยอดขายทั้งวัน')+' · Target = ทุกรุ่น iPhone (Qty) · ทุกสาขา WW'+(DT.days[day]&&Object.keys(DT.days[day]).some(function(a){ return DT.days[day][a].m; })?' · ช่องขายสีเขียว = ถึง Target รุ่นนั้น':'');
     $('d-foot').textContent='ที่มา Target: '+((DT.labels&&DT.labels[day])||DT.label||'—');
   }
+  var THF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  function monSel(sel,days,cur,go){ var ms=[]; days.forEach(function(d){ var m=d.slice(0,7); if(ms.indexOf(m)<0) ms.push(m); }); ms.sort().reverse();
+    sel.replaceChildren(); ms.forEach(function(m){ var o=document.createElement('option'); o.value=m; o.textContent=THF[+m.slice(5,7)-1]+' '+(+m.slice(0,4)+543); if(m===cur.slice(0,7)) o.selected=true; sel.appendChild(o); });
+    sel.onchange=function(){ var m=sel.value, ds=days.filter(function(d){ return d.slice(0,7)===m && d<=(TODAY>D.last?TODAY:D.last); }); if(!ds.length) ds=days.filter(function(d){ return d.slice(0,7)===m; }); go(ds[ds.length-1]); }; }
   function drawDay(){
     var day=S.dd, TGd=DT.days[day]||{};
     var MODEL=Object.keys(TGd).some(function(a){ return TGd[a] && TGd[a].m; });
-    var dz=$('dday'); dz.replaceChildren(); dDays.forEach(function(d){ var b=el('button',d===day?'on':null,thDate(d)); b.onclick=function(){ S.dd=d; drawDay(); }; dz.appendChild(b); });
+    monSel($('dmon'),dDays,day,function(d){ S.dd=d; drawDay(); });
+    var dz=$('dday'); dz.replaceChildren(); dDays.filter(function(d){ return d.slice(0,7)===day.slice(0,7); }).forEach(function(d){ var b=el('button',d===day?'on':null,thDate(d)); b.onclick=function(){ S.dd=d; drawDay(); }; dz.appendChild(b); });
     if(MODEL){ var all=drawDayModel(day,TGd); all.tn=all.t-all.tg; var pc=function(v,t){ return t ? Math.round(v/t*100) : null; }; dayKpis(day,all,pc); return; }
     var V={}; AREAS.forEach(function(a){ V[a.area]={g:0,n:0}; });
     R.forEach(function(r){ if(r.d!==day) return; var a=SH[r.s].a; if(!V[a]) return; if(TOP[r.m]) V[a].g+=r.q; else V[a].n+=r.q; });
@@ -664,7 +670,8 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   else { var sb0=document.querySelector('#tabs [data-t="shop"]'); if(sb0) sb0.remove(); }
   function drawShop(){
     var day=S.sd, TT=FS.days[day]||{};
-    var sz=$('sday'); sz.replaceChildren(); sDays.forEach(function(d){ var b=el('button',d===day?'on':null,thDate(d)); b.onclick=function(){ S.sd=d; drawShop(); }; sz.appendChild(b); });
+    monSel($('smon'),sDays,day,function(d){ S.sd=d; drawShop(); });
+    var sz=$('sday'); sz.replaceChildren(); sDays.filter(function(d){ return d.slice(0,7)===day.slice(0,7); }).forEach(function(d){ var b=el('button',d===day?'on':null,thDate(d)); b.onclick=function(){ S.sd=d; drawShop(); }; sz.appendChild(b); });
     var V={}; FS.shops.forEach(function(x){ V[x.c]={g:0,n:0}; });
     R.forEach(function(r){ if(r.d!==day || !V[r.s]) return; if(TOP[r.m]) V[r.s].g+=r.q; else V[r.s].n+=r.q; });
     var pc=function(v,t){ return t ? Math.round(v/t*100) : null; };
