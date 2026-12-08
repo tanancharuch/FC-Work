@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suplife Attach Rate – Upper North (Target 300%)</title>
+<style>
+:root{--blue:#3d7cc9;--fg:#1d2733;--muted:#6b7785;--line:#e3e7ec;--panel:#ffffff;--bg:#f4f7fb;--ok:#1a7f37;--bad:#c62828;--track:#e9eef4}
+@media (prefers-color-scheme: dark){:root{--fg:#e7ecf2;--muted:#9aa6b4;--line:#2c3540;--panel:#161c23;--bg:#0f1419;--ok:#4cc267;--bad:#ef6a6a;--track:#222b35}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Sarabun","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-direction:column;gap:24px}
+h1{margin:0;color:var(--blue);font-size:26px;font-weight:600}
+.asof{color:var(--muted);margin:6px 0 0;font-size:13px}
+.lead{margin:0;line-height:1.7;max-width:80ch}
+.lead b{font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-top:3px solid color-mix(in srgb,var(--blue) 55%,transparent);border-radius:10px;padding:16px;min-width:0}
+.k-label{font-size:12px;color:var(--muted)}
+.k-val{font-size:30px;color:var(--blue);font-variant-numeric:tabular-nums;margin:4px 0;line-height:1.2;white-space:nowrap}
+.k-sub{font-size:12px;color:var(--muted)}
+.ok{color:var(--ok)!important}.bad{color:var(--bad)!important}.muted{color:var(--muted)}
+h2{font-size:17px;font-weight:600;margin:0 0 4px;color:color-mix(in srgb,var(--blue) 70%,var(--fg))}
+.note{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.6}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.tk{display:inline-block;width:2px;height:12px;margin-right:6px;vertical-align:middle;background:var(--fg)}
+.bars{position:relative}
+.row{display:block;padding:6px 0;cursor:default}
+.row .top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.row .val{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .track{position:relative;height:14px;background:var(--track);border-radius:3px;margin-top:4px}
+.row .fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--blue)}
+.row .fill.ok{background:var(--ok)}
+.row .tgt{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th.l,td.l{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td.b{font-weight:600}
+.target-ctl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.target-ctl select{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+details{font-size:12px;color:var(--muted);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Suplife Attach Rate – Upper North</h1>
+    <p class="asof">ข้อมูล Leaderboard วันที่ 8 ธ.ค. 2569 · เป้า Suplife = iPhone × Target Attach Rate</p>
+  </header>
+
+  <div class="target-ctl">
+    <label for="tsel">Target Attach Rate</label>
+    <select id="tsel">
+      <option value="1">100%</option>
+      <option value="1.5">150%</option>
+      <option value="2">200%</option>
+      <option value="3" selected>300%</option>
+    </select>
+  </div>
+
+  <p class="lead" id="lead"></p>
+
+  <section class="kpis">
+    <div class="card"><div class="k-label">Attach Rate ปัจจุบัน (ทั้งภาค)</div><div class="k-val" id="k-attach">–</div><div class="k-sub" id="k-attach-sub"></div></div>
+    <div class="card"><div class="k-label">Suplife ขายได้ / เป้า</div><div class="k-val" id="k-sup">–</div><div class="k-sub">ชิ้น</div></div>
+    <div class="card"><div class="k-label">ต้องขาย Suplife เพิ่ม</div><div class="k-val bad" id="k-gap">–</div><div class="k-sub">ชิ้น รวมทุกร้านที่ยังไม่ถึงเป้า</div></div>
+    <div class="card"><div class="k-label">ร้านที่ถึงเป้าแล้ว</div><div class="k-val" id="k-met">–</div><div class="k-sub">ไม่นับร้านที่ไม่มียอด iPhone</div></div>
+  </section>
+
+  <section class="box">
+    <h2>Suplife ที่ขายได้ เทียบเป้า รายร้าน</h2>
+    <p class="note">เรียงจากร้านที่ต้องเพิ่มมากที่สุด · ตัวเลข = ขายได้ / เป้า</p>
+    <div class="legend"><span><i class="sw" style="background:var(--blue)"></i>Suplife ที่ขายได้</span><span><i class="sw" style="background:var(--ok)"></i>ถึงเป้าแล้ว</span><span><i class="tk"></i>เป้า</span></div>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section class="box">
+    <h2>แยกตามประเภทร้าน</h2>
+    <p class="note">Matching = ร้านในห้าง Central</p>
+    <div class="tw"><table>
+      <thead><tr><th class="l">ประเภท</th><th>ร้าน</th><th>iPhone</th><th>Suplife</th><th>เป้า</th><th>ต้องเพิ่ม</th><th>สัดส่วนที่ต้องเพิ่ม</th><th>Attach</th></tr></thead>
+      <tbody id="tbl-type"></tbody>
+    </table></div>
+  </section>
+
+  <section class="box">
+    <h2>เป้ารายร้าน</h2>
+    <div class="tw"><table>
+      <thead><tr><th class="l">ร้าน (True Shop)</th><th class="l">ประเภท</th><th>iPhone</th><th>Suplife</th><th>เป้า</th><th>ต้องเพิ่ม</th><th>Attach</th><th class="l">สถานะ</th></tr></thead>
+      <tbody id="tbl-shops"></tbody>
+    </table></div>
+  </section>
+
+  <details><summary>หมายเหตุ</summary>
+    <p>ต้องเพิ่ม = เป้า − Suplife ที่ขายได้ ถ้าขายเกินเป้าจะนับเป็น 0 · ร้าน Lotus's Chiangkham Phayao และ Lotus's Ruam Choke (D) ไม่มียอด iPhone เป้าจึงเป็น 0 แต่ยอด Suplife ยังนับรวมในยอดทั้งภาค · ที่มา: Attach_Suplife_PLV_Leaderboard_2026-12-08</p>
+  </details>
+</div>
+
+<script>
+// ข้อมูลจาก Attach_Suplife_PLV_Leaderboard_2026-12-08.csv (UPC I · UPC - Upper North)
+const DATA = [
+  ["Lotus's Chom Thong (D)","COCO",1,8],
+  ["Mini Mueang Maehongson","Non Matching",2,12],
+  ["Mini Mae Sai ChiangRai","Non Matching",3,16],
+  ["Lotus's Ruamchok Chiangmai","Non Matching",2,8],
+  ["Big C Chiangmai","Non Matching",6,18],
+  ["Mini Mueang Phayao","Non Matching",2,3],
+  ["Lotus's Fang Chiangmai (D)","COCO",2,3],
+  ["Central Lampang","Matching",13,19],
+  ["Maya Chiangmai","Non Matching",9,12],
+  ["Lotus's Jomthong Chiangmai","Non Matching",5,5],
+  ["Central Airport Plaza Chiangmai","Matching",29,28],
+  ["Central Chiangrai","Matching",18,15],
+  ["Lotus's Fang Chiangmai","Non Matching",6,4],
+  ["Central Festival Chiangmai","Matching",51,29],
+  ["Lotus's Phayao","Non Matching",2,1],
+  ["Lotus's Chiangkham Phayao","Non Matching",0,8],
+  ["Lotus's Ruam Choke (D)","COCO",0,9]
+];
+
+const fmt = n => n.toLocaleString('en-US');
+const pct = v => v == null ? '–' : v.toFixed(1) + '%';
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function render(T) {
+  const tLabel = Math.round(T * 100) + '%';
+  const shops = DATA.map(([shop, type, iphone, suplife]) => {
+    const target = Math.round(iphone * T);
+    return { shop, type, iphone, suplife, target,
+      gap: Math.max(0, target - suplife),
+      attach: iphone ? suplife / iphone * 100 : null,
+      status: iphone === 0 ? 'ไม่มียอด iPhone' : (suplife >= target ? 'ถึงเป้า' : 'ยังไม่ถึง') };
+  }).sort((a, b) => b.gap - a.gap || b.iphone - a.iphone);
+
+  const sum = k => shops.reduce((t, r) => t + r[k], 0);
+  const iphone = sum('iphone'), suplife = sum('suplife'), target = sum('target'), gap = sum('gap');
+  const elig = shops.filter(r => r.iphone > 0);
+  const met = elig.filter(r => r.suplife >= r.target).length;
+  const attach = suplife / iphone * 100;
+  const top = shops[0];
+
+  // Lead sentence
+  const lead = document.getElementById('lead');
+  lead.replaceChildren();
+  const b = t => el('b', null, t);
+  if (gap > 0) {
+    lead.append('ทั้งภาคทำ Attach ได้ ', b(pct(attach)), ` เทียบเป้า ${tLabel} ต้องขาย Suplife เพิ่มอีก `, b(fmt(gap)),
+      ' ชิ้น โดยร้านที่ต้องเพิ่มมากที่สุดคือ ', b(top.shop), ` (${fmt(top.gap)} ชิ้น หรือ ${pct(top.gap / gap * 100)} ของยอดที่ต้องเพิ่มทั้งหมด)`);
+  } else {
+    lead.append('ทั้งภาคทำ Attach ได้ ', b(pct(attach)), ` และทุกร้านที่มียอด iPhone ถึงเป้า ${tLabel} แล้ว`);
+  }
+
+  // KPIs
+  document.getElementById('k-attach').textContent = pct(attach);
+  document.getElementById('k-attach').className = 'k-val ' + (attach >= T * 100 ? 'ok' : 'bad');
+  document.getElementById('k-attach-sub').textContent = 'เป้า ' + tLabel;
+  document.getElementById('k-sup').textContent = fmt(suplife) + ' / ' + fmt(target);
+  document.getElementById('k-gap').textContent = fmt(gap);
+  document.getElementById('k-met').textContent = met + ' / ' + elig.length;
+
+  // Bars
+  const bars = document.getElementById('bars');
+  bars.replaceChildren();
+  const max = Math.max(...elig.map(r => Math.max(r.target, r.suplife)), 1);
+  for (const r of elig) {
+    const row = el('div', 'row');
+    row.title = `${r.shop} · iPhone ${r.iphone} · Suplife ${r.suplife} · เป้า ${r.target} · Attach ${pct(r.attach)}`;
+    const topLine = el('div', 'top');
+    topLine.append(el('span', null, r.shop), el('span', 'val', `${r.suplife} / ${r.target}` + (r.gap ? `  ขาด ${r.gap}` : '  ✓')));
+    const track = el('div', 'track');
+    const fill = el('div', 'fill' + (r.suplife >= r.target ? ' ok' : ''));
+    fill.style.width = (r.suplife / max * 100) + '%';
+    const tgt = el('div', 'tgt');
+    tgt.style.left = `calc(${r.target / max * 100}% - 1px)`;
+    track.append(fill, tgt);
+    row.append(topLine, track);
+    bars.append(row);
+  }
+
+  // Type table
+  const types = [...new Set(shops.map(r => r.type))].map(type => {
+    const rs = shops.filter(r => r.type === type);
+    const s = k => rs.reduce((t, r) => t + r[k], 0);
+    return { type, n: rs.length, iphone: s('iphone'), suplife: s('suplife'), target: s('target'), gap: s('gap') };
+  }).sort((a, b) => b.gap - a.gap);
+  const tt = document.getElementById('tbl-type');
+  tt.replaceChildren();
+  for (const r of types) {
+    const tr = el('tr');
+    [[r.type, 'l'], [fmt(r.n)], [fmt(r.iphone)], [fmt(r.suplife)], [fmt(r.target)], [fmt(r.gap), 'b'],
+     [gap ? pct(r.gap / gap * 100) : '–'], [r.iphone ? pct(r.suplife / r.iphone * 100) : '–']]
+      .forEach(([v, c]) => tr.append(el('td', c, v)));
+    tt.append(tr);
+  }
+
+  // Shop table
+  const ts = document.getElementById('tbl-shops');
+  ts.replaceChildren();
+  for (const r of shops) {
+    const tr = el('tr');
+    const sc = r.status === 'ถึงเป้า' ? 'ok' : r.status === 'ยังไม่ถึง' ? 'bad' : 'muted';
+    [[r.shop, 'l'], [r.type, 'l'], [fmt(r.iphone)], [fmt(r.suplife)], [fmt(r.target)],
+     [fmt(r.gap), r.gap ? 'b bad' : 'muted'], [pct(r.attach)], [r.status, 'l ' + sc]]
+      .forEach(([v, c]) => tr.append(el('td', c, v)));
+    ts.append(tr);
+  }
+}
+
+const sel = document.getElementById('tsel');
+sel.addEventListener('change', () => render(parseFloat(sel.value)));
+render(parseFloat(sel.value));
+</script>
+</body>
+</html>
