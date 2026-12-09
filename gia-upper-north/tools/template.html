@@ -52,6 +52,8 @@ details{font-size:12px;color:var(--muted);line-height:1.7}
 details ul{margin:6px 0 0;padding-left:18px}
 .foot{font-size:12px;color:var(--muted)}
 .foot a{color:var(--blue)}
+.target-ctl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.target-ctl select{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
 .exp{float:right;display:flex;gap:8px;margin:0 0 8px 12px}
 .ebtn{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid color-mix(in srgb,var(--blue) 45%,transparent);background:var(--panel);color:var(--blue);cursor:pointer}
 .ebtn:hover{background:color-mix(in srgb,var(--blue) 8%,var(--panel))}
@@ -63,6 +65,11 @@ details ul{margin:6px 0 0;padding-left:18px}
     <h1>GIA Upper North – ยอดขายรายวัน</h1>
     <p class="asof" id="asof"></p>
   </header>
+
+  <div class="target-ctl">
+    <label for="dsel">เลือกวันที่ Daily</label>
+    <select id="dsel"></select>
+  </div>
 
   <p class="lead" id="lead"></p>
 
@@ -101,7 +108,7 @@ details ul{margin:6px 0 0;padding-left:18px}
     <div class="tw"><table id="t-shop">
       <thead>
         <tr class="grp"><th class="l"></th><th colspan="8" class="gd">DAILY วันที่ <span class="dd"></span></th><th colspan="6" class="gm sep">MONTH TO DATE</th></tr>
-        <tr><th class="l">สาขา</th><th>TG Daily Net</th><th>Net วันที่ <span class="dd"></span></th><th>%Ach Daily Net</th><th>TG Daily QTY</th><th>QTY วันที่ <span class="dd"></span></th><th>%Ach Daily QTY</th><th>ต้องทำ/วัน Net</th><th>ต้องทำ/วัน QTY</th><th class="sep">TG Net เดือน</th><th>Net สะสม</th><th>RR Net</th><th>%Ach Net</th><th>QTY สะสม</th><th>%Ach QTY</th></tr>
+        <tr><th class="l">สาขา</th><th>TG Daily Net</th><th>Net วันที่ <span class="dd"></span></th><th>%Ach Daily Net</th><th>TG Daily QTY</th><th>QTY วันที่ <span class="dd"></span></th><th>%Ach Daily QTY</th><th>ต้องทำ/วัน Net</th><th>ต้องทำ/วัน QTY</th><th class="sep">TG Net เดือน</th><th>Net สะสม 1–<span class="dd"></span></th><th>RR Net</th><th>%Ach Net</th><th>QTY สะสม 1–<span class="dd"></span></th><th>%Ach QTY</th></tr>
       </thead>
       <tbody id="tbody"></tbody>
       <tfoot id="tfoot"></tfoot>
@@ -112,8 +119,8 @@ details ul{margin:6px 0 0;padding-left:18px}
     <summary>นิยามและสมมติฐาน</summary>
     <ul>
       <li>GIA = Accessories (รวม Device Disney) + Apple Watch + IoT/TrueX + IT ไม่รวมมือถือ ซิม iPad OTT และของแถม CRM ราคา 0 บาท</li>
-      <li>Target เดือนและยอดสะสมถึงวันที่ 7 มาจากรายงาน GIA Upper North ยอดวันที่ 8 มาจากไฟล์ daily_sales (นับตามวันที่ออกบิล)</li>
-      <li>Target Daily = เป้าเดือน ÷ จำนวนวันในเดือน · RR = ยอดสะสม ÷ วันที่ข้อมูล × จำนวนวันในเดือน (ต่างจากตัวคูณของระบบรายงานเดิมเล็กน้อย)</li>
+      <li>เลือกได้เฉพาะวันที่มีไฟล์ยอดขายรายวัน ยอดวันที่ 1–7 มีแค่ยอดสะสมจากรายงาน จึงแยกรายวันไม่ได้</li><li>ยอดสะสม = ยอดสะสมถึงวันที่ 7 จากรายงาน GIA Upper North + ยอดรายวันจากไฟล์ daily_sales ตั้งแต่วันที่ 8 ถึงวันที่เลือก (นับตามวันที่ออกบิล)</li>
+      <li>Target Daily = เป้าเดือน ÷ จำนวนวันในเดือน · RR = ยอดสะสม ÷ วันที่เลือก × จำนวนวันในเดือน (ต่างจากตัวคูณของระบบรายงานเดิมเล็กน้อย)</li>
       <li>Lotus's Phayao (80100792) ไม่พบรายการขายวันที่ 8 ในไฟล์ ควรตรวจสอบรหัสสาขา</li>
     </ul>
   </details>
@@ -122,75 +129,93 @@ details ul{margin:6px 0 0;padding-left:18px}
 <script>
 const DATA = /*DATA*/;
 (function () {
-  const D = DATA.days_in_month, d = DATA.day, left = D - d;
+  const D = DATA.days_in_month;
   const n0 = (v) => Math.round(v).toLocaleString('en-US');
   const n1 = (v) => v.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   const pct = (v) => (v * 100).toFixed(1) + '%';
   const cls = (v) => v >= 1 ? 'ok' : v >= 0.7 ? 'warn' : 'bad';
   const el = (tag, c, t) => { const e = document.createElement(tag); if (c) e.className = c; if (t != null) e.textContent = t; return e; };
-  const rows = DATA.shops.map((r) => {
-    const mtdN = r.mtd7_net + r.net_d8, mtdQ = r.mtd7_qty + r.qty_d8;
-    const tgdN = r.tg_net / D, tgdQ = r.tg_qty / D, rrN = mtdN / d * D, rrQ = mtdQ / d * D;
-    return Object.assign({}, r, {tgdN, tgdQ, achdN: r.net_d8 / tgdN, achdQ: r.qty_d8 / tgdQ,
-      needN: Math.max(r.tg_net - mtdN, 0) / left, needQ: Math.max(r.tg_qty - mtdQ, 0) / left,
-      mtdN, mtdQ, rrN, rrQ, achN: rrN / r.tg_net, achQ: rrQ / r.tg_qty});
-  });
-  const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
-  const T = {shop: 'รวม 17 สาขา'};
-  ['tg_net','tg_qty','tgdN','net_d8','tgdQ','qty_d8','needN','needQ','mtdN','rrN','mtdQ','rrQ'].forEach((k) => { T[k] = sum(k); });
-  T.achdN = T.net_d8 / T.tgdN; T.achdQ = T.qty_d8 / T.tgdQ; T.achN = T.rrN / T.tg_net; T.achQ = T.rrQ / T.tg_qty;
-
-  const dt = new Date(DATA.as_of + 'T00:00:00');
   const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-  document.getElementById('asof').textContent = rows.length + ' สาขา · ยอดขายวันที่ ' + dt.getDate() + ' ' + months[dt.getMonth()] + ' ' + (dt.getFullYear() + 543) + ' · Target Daily = เป้าเดือน ÷ ' + D + ' วัน';
-  document.querySelectorAll('.dd').forEach((e) => { e.textContent = d; });
-  document.querySelectorAll('.dm').forEach((e) => { e.textContent = D; });
+  const thDate = (iso) => +iso.slice(8, 10) + ' ' + months[+iso.slice(5, 7) - 1] + ' ' + (+iso.slice(0, 4) + 543);
+  const dates = Array.from(new Set(DATA.daily.map((r) => r.date))).sort();
+  const sel = document.getElementById('dsel');
+  dates.slice().reverse().forEach((d) => sel.append(new Option(thDate(d), d)));
+  sel.disabled = dates.length < 2;
+  const q = new URLSearchParams(location.search).get('d');
+  sel.value = dates.includes(q) ? q : dates[dates.length - 1];
+  sel.addEventListener('change', () => { const u = new URL(location.href); u.searchParams.set('d', sel.value); history.replaceState(null, '', u); render(sel.value); });
+  window.GIA_DATE = () => sel.value;
 
-  const lead = document.getElementById('lead');
-  const lb = (t, c) => { const b = el('b', c, t); return b; };
-  lead.append('วันที่ ' + d + ' ขายได้ ', lb(n0(T.net_d8)), ' บาท (' + T.qty_d8 + ' ชิ้น) คิดเป็น ', lb(pct(T.achdN), cls(T.achdN)), ' ของเป้ารายวัน ส่วน %Ach Net (RR) ทั้งเดือนอยู่ที่ ', lb(pct(T.achN), cls(T.achN)), ' ต้องทำเฉลี่ยวันละ ', lb(n0(T.needN)), ' บาท ในอีก ' + left + ' วันที่เหลือจึงจะถึงเป้า');
-
-  const set = (id, v, c) => { const e = document.getElementById(id); e.textContent = v; if (c) e.classList.add(c); };
-  set('k-net', n0(T.net_d8)); set('k-net-sub', 'เป้ารายวัน ' + n0(T.tgdN) + ' · ได้ ' + pct(T.achdN));
-  set('k-qty', n0(T.qty_d8)); set('k-qty-sub', 'เป้ารายวัน ' + n1(T.tgdQ) + ' · ได้ ' + pct(T.achdQ));
-  set('k-achn', pct(T.achN), cls(T.achN)); set('k-achn-sub', 'ยอดสะสม 1–' + d + ' = ' + n0(T.mtdN) + ' บาท');
-  set('k-achq', pct(T.achQ), cls(T.achQ)); set('k-achq-sub', 'ยอดสะสม 1–' + d + ' = ' + n0(T.mtdQ) + ' ชิ้น');
-
-  function bars(id, list, o) {
-    const box = document.getElementById(id);
-    list.forEach((r) => {
-      const row = el('div', 'row'); row.title = o.tip(r);
-      const top = el('div', 'top'); top.append(el('span', 'nm', o.name(r)));
-      const v = el('span', 'val', o.label(r)); top.append(v); row.append(top);
-      const tr = el('div', 'track');
-      const f = el('div', 'fill' + (o.ok(r) ? ' ok' : '')); f.style.width = Math.min(100, o.val(r) / o.max * 100) + '%'; tr.append(f);
-      if (o.ref) { const t = el('div', 'tgt'); t.style.left = 'calc(' + Math.min(100, o.ref(r) / o.max * 100) + '% - 1px)'; tr.append(t); }
-      if (o.refLine != null) { const t = el('div', 'ref'); t.style.left = (o.refLine / o.max * 100) + '%'; tr.append(t); }
-      row.append(tr); box.append(row);
+  function render(date) {
+    const d = +date.slice(8, 10), left = D - d;
+    const rows = DATA.targets.map((t) => {
+      const mine = DATA.daily.filter((r) => r.shop_code === t.shop_code);
+      const sum = (k, f) => mine.filter(f).reduce((a, r) => a + r[k], 0);
+      const net_d = sum('net', (r) => r.date === date), qty_d = sum('qty', (r) => r.date === date);
+      const after = (r) => r.date > DATA.base_through && r.date <= date;
+      const mtdN = t.base_net + sum('net', after), mtdQ = t.base_qty + sum('qty', after);
+      const tgdN = t.tg_net / D, tgdQ = t.tg_qty / D, rrN = mtdN / d * D, rrQ = mtdQ / d * D;
+      return Object.assign({}, t, {net_d, qty_d, tgdN, tgdQ, achdN: net_d / tgdN, achdQ: qty_d / tgdQ,
+        needN: left > 0 ? Math.max(t.tg_net - mtdN, 0) / left : 0, needQ: left > 0 ? Math.max(t.tg_qty - mtdQ, 0) / left : 0,
+        mtdN, mtdQ, rrN, rrQ, achN: rrN / t.tg_net, achQ: rrQ / t.tg_qty});
     });
-  }
-  bars('bars-daily', rows, {name: (r) => r.shop, val: (r) => r.net_d8, ref: (r) => r.tgdN, ok: (r) => r.achdN >= 1,
-    max: Math.max(...rows.map((r) => Math.max(r.net_d8, r.tgdN))),
-    label: (r) => n0(r.net_d8) + ' / ' + n0(r.tgdN) + ' (' + pct(r.achdN) + ')',
-    tip: (r) => r.shop + '\nQTY ' + r.qty_d8 + ' / ' + n1(r.tgdQ) + ' ชิ้น (' + pct(r.achdQ) + ')'});
-  bars('bars-rr', rows, {name: (r) => r.shop, val: (r) => r.achN, refLine: 1, ok: (r) => r.achN >= 1,
-    max: Math.max(1.05, ...rows.map((r) => r.achN)), label: (r) => pct(r.achN),
-    tip: (r) => r.shop + '\nNet สะสม ' + n0(r.mtdN) + ' · RR ' + n0(r.rrN) + ' / TG ' + n0(r.tg_net)});
-  const mixTot = DATA.mix.reduce((a, r) => a + r.net, 0);
-  bars('bars-mix', DATA.mix, {name: (r) => r.gia_group, val: (r) => r.net, ok: () => false, max: Math.max(...DATA.mix.map((r) => r.net)),
-    label: (r) => n0(r.net) + ' บาท · ' + r.qty + ' ชิ้น (' + pct(r.net / mixTot) + ')', tip: (r) => r.gia_group});
+    const tot = (k) => rows.reduce((a, r) => a + r[k], 0);
+    const T = {shop: 'รวม ' + rows.length + ' สาขา'};
+    ['tg_net','tg_qty','tgdN','net_d','tgdQ','qty_d','needN','needQ','mtdN','rrN','mtdQ','rrQ'].forEach((k) => { T[k] = tot(k); });
+    T.achdN = T.net_d / T.tgdN; T.achdQ = T.qty_d / T.tgdQ; T.achN = T.rrN / T.tg_net; T.achQ = T.rrQ / T.tg_qty;
 
-  const cols = [['shop','t'],['tgdN','n0'],['net_d8','n0'],['achdN','p'],['tgdQ','n1'],['qty_d8','n0'],['achdQ','p'],['needN','n0'],['needQ','n1'],['tg_net','n0',1],['mtdN','n0'],['rrN','n0'],['achN','p'],['mtdQ','n0'],['achQ','p']];
-  function fill(tr, r) {
-    cols.forEach(([k, f, sep]) => {
-      const td = tr.insertCell(); if (sep) td.classList.add('sep');
-      if (f === 't') { td.className = 'l'; td.textContent = r[k]; return; }
-      if (f === 'p') { td.textContent = pct(r[k]); td.classList.add(cls(r[k])); } else td.textContent = f === 'n1' ? n1(r[k]) : n0(r[k]);
-    });
+    document.getElementById('asof').textContent = rows.length + ' สาขา · ยอดขายวันที่ ' + thDate(date) + ' · Target Daily = เป้าเดือน ÷ ' + D + ' วัน';
+    document.querySelectorAll('.dd').forEach((e) => { e.textContent = d; });
+    document.querySelectorAll('.dm').forEach((e) => { e.textContent = D; });
+
+    const lead = document.getElementById('lead'); lead.replaceChildren();
+    const lb = (t, c) => el('b', c, t);
+    lead.append('วันที่ ' + d + ' ขายได้ ', lb(n0(T.net_d)), ' บาท (' + T.qty_d + ' ชิ้น) คิดเป็น ', lb(pct(T.achdN), cls(T.achdN)), ' ของเป้ารายวัน ส่วน %Ach Net (RR) ทั้งเดือน ณ วันนั้นอยู่ที่ ', lb(pct(T.achN), cls(T.achN)), ' ต้องทำเฉลี่ยวันละ ', lb(n0(T.needN)), ' บาท ในอีก ' + left + ' วันที่เหลือจึงจะถึงเป้า');
+
+    const set = (id, v, c) => { const e = document.getElementById(id); e.textContent = v; e.classList.remove('ok', 'warn', 'bad'); if (c) e.classList.add(c); };
+    set('k-net', n0(T.net_d)); set('k-net-sub', 'เป้ารายวัน ' + n0(T.tgdN) + ' · ได้ ' + pct(T.achdN));
+    set('k-qty', n0(T.qty_d)); set('k-qty-sub', 'เป้ารายวัน ' + n1(T.tgdQ) + ' · ได้ ' + pct(T.achdQ));
+    set('k-achn', pct(T.achN), cls(T.achN)); set('k-achn-sub', 'ยอดสะสม 1–' + d + ' = ' + n0(T.mtdN) + ' บาท');
+    set('k-achq', pct(T.achQ), cls(T.achQ)); set('k-achq-sub', 'ยอดสะสม 1–' + d + ' = ' + n0(T.mtdQ) + ' ชิ้น');
+
+    function bars(id, list, o) {
+      const box = document.getElementById(id); box.replaceChildren();
+      list.forEach((r) => {
+        const row = el('div', 'row'); row.title = o.tip(r);
+        const top = el('div', 'top'); top.append(el('span', 'nm', o.name(r)), el('span', 'val', o.label(r))); row.append(top);
+        const tr = el('div', 'track');
+        const f = el('div', 'fill' + (o.ok(r) ? ' ok' : '')); f.style.width = (o.max ? Math.min(100, o.val(r) / o.max * 100) : 0) + '%'; tr.append(f);
+        if (o.ref) { const t = el('div', 'tgt'); t.style.left = 'calc(' + Math.min(100, o.ref(r) / o.max * 100) + '% - 1px)'; tr.append(t); }
+        if (o.refLine != null) { const t = el('div', 'ref'); t.style.left = (o.refLine / o.max * 100) + '%'; tr.append(t); }
+        row.append(tr); box.append(row);
+      });
+    }
+    bars('bars-daily', rows, {name: (r) => r.shop, val: (r) => r.net_d, ref: (r) => r.tgdN, ok: (r) => r.achdN >= 1,
+      max: Math.max(...rows.map((r) => Math.max(r.net_d, r.tgdN))),
+      label: (r) => n0(r.net_d) + ' / ' + n0(r.tgdN) + ' (' + pct(r.achdN) + ')',
+      tip: (r) => r.shop + '\nQTY ' + r.qty_d + ' / ' + n1(r.tgdQ) + ' ชิ้น (' + pct(r.achdQ) + ')'});
+    bars('bars-rr', rows, {name: (r) => r.shop, val: (r) => r.achN, refLine: 1, ok: (r) => r.achN >= 1,
+      max: Math.max(1.05, ...rows.map((r) => r.achN)), label: (r) => pct(r.achN),
+      tip: (r) => r.shop + '\nNet สะสม ' + n0(r.mtdN) + ' · RR ' + n0(r.rrN) + ' / TG ' + n0(r.tg_net)});
+    const mix = DATA.mix.filter((r) => r.date === date), mixTot = mix.reduce((a, r) => a + r.net, 0);
+    bars('bars-mix', mix, {name: (r) => r.gia_group, val: (r) => r.net, ok: () => false, max: Math.max(1, ...mix.map((r) => r.net)),
+      label: (r) => n0(r.net) + ' บาท · ' + r.qty + ' ชิ้น (' + pct(mixTot ? r.net / mixTot : 0) + ')', tip: (r) => r.gia_group});
+
+    const cols = [['shop','t'],['tgdN','n0'],['net_d','n0'],['achdN','p'],['tgdQ','n1'],['qty_d','n0'],['achdQ','p'],['needN','n0'],['needQ','n1'],['tg_net','n0',1],['mtdN','n0'],['rrN','n0'],['achN','p'],['mtdQ','n0'],['achQ','p']];
+    function fill(tr, r) {
+      cols.forEach(([k, f, sep]) => {
+        const td = tr.insertCell(); if (sep) td.classList.add('sep');
+        if (f === 't') { td.className = 'l'; td.textContent = r[k]; return; }
+        if (f === 'p') { td.textContent = pct(r[k]); td.classList.add(cls(r[k])); } else td.textContent = f === 'n1' ? n1(r[k]) : n0(r[k]);
+      });
+    }
+    const tb = document.getElementById('tbody'); tb.replaceChildren(); rows.forEach((r) => fill(tb.insertRow(), r));
+    const tf = document.getElementById('tfoot'); tf.replaceChildren(); fill(tf.insertRow(), T);
   }
-  const tb = document.getElementById('tbody'); rows.forEach((r) => fill(tb.insertRow(), r));
-  fill(document.getElementById('tfoot').insertRow(), T);
+  render(sel.value);
 })();
+</script>
+<script>
 // Export PNG (same canvas approach as the other FC-Work dashboards)
 (function () {
   const clean = (s) => s.replace(/\s+/g, ' ').trim();
@@ -222,7 +247,7 @@ const DATA = /*DATA*/;
   }
   document.getElementById('png-shop').addEventListener('click', async () => {
     const title = 'GIA Upper North – ' + clean(document.querySelector('#shop-card h2').textContent);
-    save('gia_upper_north_shops_' + DATA.as_of.replace(/-/g, '') + '.png', await toPng(grid(document.getElementById('t-shop')), title, document.getElementById('asof').textContent));
+    save('gia_upper_north_shops_' + window.GIA_DATE().replace(/-/g, '') + '.png', await toPng(grid(document.getElementById('t-shop')), title, document.getElementById('asof').textContent));
   });
 })();
 </script>

@@ -1,186 +1,258 @@
 {
- "as_of": "2026-12-08",
- "day": 8,
+ "month": "2026-12",
  "days_in_month": 31,
- "shops": [
+ "base_through": "2026-12-07",
+ "targets": [
   {
    "shop_code": "80100486",
    "shop": "Central Festival Chiangmai",
    "tg_net": 1063628,
    "tg_qty": 728,
-   "mtd7_net": 189959,
-   "mtd7_qty": 106,
-   "net_d8": 8244,
-   "qty_d8": 12
+   "base_net": 189959,
+   "base_qty": 106
   },
   {
    "shop_code": "80101067",
    "shop": "Central Airport Plaza Chiangmai",
    "tg_net": 1027284,
    "tg_qty": 525,
-   "mtd7_net": 116551,
-   "mtd7_qty": 71,
-   "net_d8": 4870,
-   "qty_d8": 3
+   "base_net": 116551,
+   "base_qty": 71
   },
   {
    "shop_code": "80100621",
    "shop": "Central Chiangrai",
    "tg_net": 555383,
    "tg_qty": 392,
-   "mtd7_net": 48148,
-   "mtd7_qty": 35,
-   "net_d8": 24878,
-   "qty_d8": 4
+   "base_net": 48148,
+   "base_qty": 35
   },
   {
    "shop_code": "80101117",
    "shop": "Central Lampang",
    "tg_net": 492987,
    "tg_qty": 437,
-   "mtd7_net": 49661,
-   "mtd7_qty": 47,
-   "net_d8": 30810,
-   "qty_d8": 4
+   "base_net": 49661,
+   "base_qty": 47
   },
   {
    "shop_code": "80100750",
    "shop": "Lotus's Fang Chiangmai",
    "tg_net": 204477,
    "tg_qty": 175,
-   "mtd7_net": 21264,
-   "mtd7_qty": 12,
-   "net_d8": 13650,
-   "qty_d8": 1
+   "base_net": 21264,
+   "base_qty": 12
   },
   {
    "shop_code": "80101263",
    "shop": "Maya Chiangmai",
    "tg_net": 184219,
    "tg_qty": 161,
-   "mtd7_net": 29807,
-   "mtd7_qty": 27,
-   "net_d8": 990,
-   "qty_d8": 2
+   "base_net": 29807,
+   "base_qty": 27
   },
   {
    "shop_code": "80101281",
    "shop": "Big C Chiangmai",
    "tg_net": 138951,
    "tg_qty": 170,
-   "mtd7_net": 21177,
-   "mtd7_qty": 25,
-   "net_d8": 2075,
-   "qty_d8": 6
+   "base_net": 21177,
+   "base_qty": 25
   },
   {
    "shop_code": "80100754",
    "shop": "Lotus's Ruamchok Chiangmai",
    "tg_net": 133078,
    "tg_qty": 186,
-   "mtd7_net": 7590,
-   "mtd7_qty": 9,
-   "net_d8": 13650,
-   "qty_d8": 1
+   "base_net": 7590,
+   "base_qty": 9
   },
   {
    "shop_code": "80100858",
    "shop": "Mini Mae Sai ChiangRai",
    "tg_net": 104332,
    "tg_qty": 100,
-   "mtd7_net": 10705,
-   "mtd7_qty": 16,
-   "net_d8": 3420,
-   "qty_d8": 5
+   "base_net": 10705,
+   "base_qty": 16
   },
   {
    "shop_code": "80100804",
    "shop": "Lotus's Jomthong Chiangmai",
    "tg_net": 63044,
    "tg_qty": 51,
-   "mtd7_net": 2530,
-   "mtd7_qty": 7,
-   "net_d8": 300,
-   "qty_d8": 2
+   "base_net": 2530,
+   "base_qty": 7
   },
   {
    "shop_code": "80100798",
    "shop": "Lotus's Chiangkham Phayao",
    "tg_net": 54179,
    "tg_qty": 84,
-   "mtd7_net": 2330,
-   "mtd7_qty": 9,
-   "net_d8": 590,
-   "qty_d8": 1
+   "base_net": 2330,
+   "base_qty": 9
   },
   {
    "shop_code": "80100792",
    "shop": "Lotus's Phayao",
    "tg_net": 48880,
    "tg_qty": 87,
-   "mtd7_net": 1610,
-   "mtd7_qty": 4,
-   "net_d8": 0,
-   "qty_d8": 0
+   "base_net": 1610,
+   "base_qty": 4
   },
   {
    "shop_code": "80101013",
    "shop": "Mini Mueang Maehongson",
    "tg_net": 48649,
    "tg_qty": 49,
-   "mtd7_net": 7014,
-   "mtd7_qty": 15,
-   "net_d8": 590,
-   "qty_d8": 1
+   "base_net": 7014,
+   "base_qty": 15
   },
   {
    "shop_code": "80101670",
    "shop": "Lotus's Ruam Choke (D)",
    "tg_net": 35018,
    "tg_qty": 59,
-   "mtd7_net": 4715,
-   "mtd7_qty": 9,
-   "net_d8": 1640,
-   "qty_d8": 4
+   "base_net": 4715,
+   "base_qty": 9
   },
   {
    "shop_code": "80101661",
    "shop": "Lotus's Chom Thong (D)",
    "tg_net": 29245,
    "tg_qty": 50,
-   "mtd7_net": 3825,
-   "mtd7_qty": 9,
-   "net_d8": 0,
-   "qty_d8": 0
+   "base_net": 3825,
+   "base_qty": 9
   },
   {
    "shop_code": "80101655",
    "shop": "Lotus's Fang Chiangmai (D)",
    "tg_net": 28365,
    "tg_qty": 35,
-   "mtd7_net": 3949,
-   "mtd7_qty": 6,
-   "net_d8": 570,
-   "qty_d8": 2
+   "base_net": 3949,
+   "base_qty": 6
   },
   {
    "shop_code": "80100849",
    "shop": "Mini Mueang Phayao",
    "tg_net": 25205,
    "tg_qty": 30,
-   "mtd7_net": 2315,
-   "mtd7_qty": 5,
-   "net_d8": 1,
-   "qty_d8": 1
+   "base_net": 2315,
+   "base_qty": 5
+  }
+ ],
+ "daily": [
+  {
+   "date": "2026-12-08",
+   "shop_code": "80100486",
+   "net": 8244,
+   "qty": 12
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80101067",
+   "net": 4870,
+   "qty": 3
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80100621",
+   "net": 24878,
+   "qty": 4
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80101117",
+   "net": 30810,
+   "qty": 4
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80100750",
+   "net": 13650,
+   "qty": 1
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80101263",
+   "net": 990,
+   "qty": 2
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80101281",
+   "net": 2075,
+   "qty": 6
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80100754",
+   "net": 13650,
+   "qty": 1
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80100858",
+   "net": 3420,
+   "qty": 5
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80100804",
+   "net": 300,
+   "qty": 2
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80100798",
+   "net": 590,
+   "qty": 1
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80100792",
+   "net": 0,
+   "qty": 0
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80101013",
+   "net": 590,
+   "qty": 1
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80101670",
+   "net": 1640,
+   "qty": 4
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80101661",
+   "net": 0,
+   "qty": 0
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80101655",
+   "net": 570,
+   "qty": 2
+  },
+  {
+   "date": "2026-12-08",
+   "shop_code": "80100849",
+   "net": 1,
+   "qty": 1
   }
  ],
  "mix": [
   {
+   "date": "2026-12-08",
    "gia_group": "Accessories",
    "qty": 44,
    "net": 27978
   },
   {
+   "date": "2026-12-08",
    "gia_group": "Apple Watch",
    "qty": 5,
    "net": 78300
