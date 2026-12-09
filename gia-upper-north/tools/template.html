@@ -69,6 +69,7 @@ details ul{margin:6px 0 0;padding-left:18px}
   <div class="target-ctl">
     <label for="dsel">เลือกวันที่ Daily</label>
     <select id="dsel"></select>
+    <span id="dnote"></span>
   </div>
 
   <p class="lead" id="lead"></p>
@@ -119,7 +120,7 @@ details ul{margin:6px 0 0;padding-left:18px}
     <summary>นิยามและสมมติฐาน</summary>
     <ul>
       <li>GIA = Accessories (รวม Device Disney) + Apple Watch + IoT/TrueX + IT ไม่รวมมือถือ ซิม iPad OTT และของแถม CRM ราคา 0 บาท</li>
-      <li>เลือกได้เฉพาะวันที่มีไฟล์ยอดขายรายวัน ยอดวันที่ 1–7 มีแค่ยอดสะสมจากรายงาน จึงแยกรายวันไม่ได้</li><li>ยอดสะสม = ยอดสะสมถึงวันที่ 7 จากรายงาน GIA Upper North + ยอดรายวันจากไฟล์ daily_sales ตั้งแต่วันที่ 8 ถึงวันที่เลือก (นับตามวันที่ออกบิล)</li>
+      <li>เลือกได้เฉพาะวันที่มีไฟล์ยอดขายรายวัน (ตอนนี้มีวันที่ 8 และ 9 ธ.ค. โดยวันที่ 9 มีข้อมูลถึง 11:36 น.) ยอดวันที่ 1–7 มีแค่ยอดสะสมจากรายงาน จึงแยกรายวันไม่ได้</li><li>ยอดสะสม = ยอดสะสมถึงวันที่ 7 จากรายงาน GIA Upper North + ยอดรายวันจากไฟล์ daily_sales ตั้งแต่วันที่ 8 ถึงวันที่เลือก (นับตามวันที่ออกบิล)</li>
       <li>Target Daily = เป้าเดือน ÷ จำนวนวันในเดือน · RR = ยอดสะสม ÷ วันที่เลือก × จำนวนวันในเดือน (ต่างจากตัวคูณของระบบรายงานเดิมเล็กน้อย)</li>
       <li>Lotus's Phayao (80100792) ไม่พบรายการขายวันที่ 8 ในไฟล์ ควรตรวจสอบรหัสสาขา</li>
     </ul>
@@ -167,6 +168,9 @@ const DATA = /*DATA*/;
     document.getElementById('asof').textContent = rows.length + ' สาขา · ยอดขายวันที่ ' + thDate(date) + ' · Target Daily = เป้าเดือน ÷ ' + D + ' วัน';
     document.querySelectorAll('.dd').forEach((e) => { e.textContent = d; });
     document.querySelectorAll('.dm').forEach((e) => { e.textContent = D; });
+    const info = (DATA.dates || []).find((r) => r.date === date) || {};
+    const dn = document.getElementById('dnote'); dn.className = info.partial ? 'warn' : '';
+    dn.textContent = !info.data_until ? '' : info.partial ? '⚠ ข้อมูลถึง ' + info.data_until + ' น. ยังไม่ครบวัน · RR และยอดที่ต้องทำต่อวันจะต่ำ/สูงกว่าจริง' : 'ข้อมูลครบวัน (บิลล่าสุด ' + info.data_until + ' น.)';
 
     const lead = document.getElementById('lead'); lead.replaceChildren();
     const lb = (t, c) => el('b', c, t);
