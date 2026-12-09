@@ -52,6 +52,9 @@ details{font-size:12px;color:var(--muted);line-height:1.7}
 details ul{margin:6px 0 0;padding-left:18px}
 .foot{font-size:12px;color:var(--muted)}
 .foot a{color:var(--blue)}
+.exp{float:right;display:flex;gap:8px;margin:0 0 8px 12px}
+.ebtn{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid color-mix(in srgb,var(--blue) 45%,transparent);background:var(--panel);color:var(--blue);cursor:pointer}
+.ebtn:hover{background:color-mix(in srgb,var(--blue) 8%,var(--panel))}
 </style>
 </head>
 <body>
@@ -91,10 +94,11 @@ details ul{margin:6px 0 0;padding-left:18px}
     <div id="bars-mix"></div>
   </section>
 
-  <section class="box">
+  <section class="box" id="shop-card">
+    <div class="exp"><button class="ebtn" id="png-shop">Download PNG</button></div>
     <h2>รายละเอียดแยกสาขา</h2>
     <p class="note">ต้องทำ/วัน = (เป้าเดือน − ยอดสะสม) ÷ วันที่เหลือในเดือน · สีเขียว ≥ 100% · ส้ม 70–99% · แดง &lt; 70%</p>
-    <div class="tw"><table>
+    <div class="tw"><table id="t-shop">
       <thead>
         <tr class="grp"><th class="l"></th><th colspan="8" class="gd">DAILY วันที่ <span class="dd"></span></th><th colspan="6" class="gm sep">MONTH TO DATE</th></tr>
         <tr><th class="l">สาขา</th><th>TG Daily Net</th><th>Net วันที่ <span class="dd"></span></th><th>%Ach Daily Net</th><th>TG Daily QTY</th><th>QTY วันที่ <span class="dd"></span></th><th>%Ach Daily QTY</th><th>ต้องทำ/วัน Net</th><th>ต้องทำ/วัน QTY</th><th class="sep">TG Net เดือน</th><th>Net สะสม</th><th>RR Net</th><th>%Ach Net</th><th>QTY สะสม</th><th>%Ach QTY</th></tr>
@@ -186,6 +190,40 @@ const DATA = {"as_of": "2026-12-08", "day": 8, "days_in_month": 31, "shops": [{"
   }
   const tb = document.getElementById('tbody'); rows.forEach((r) => fill(tb.insertRow(), r));
   fill(document.getElementById('tfoot').insertRow(), T);
+})();
+// Export PNG (same canvas approach as the other FC-Work dashboards)
+(function () {
+  const clean = (s) => s.replace(/\s+/g, ' ').trim();
+  function grid(t) { const rows = []; t.querySelectorAll('tr').forEach((tr) => { const cells = []; tr.querySelectorAll('th,td').forEach((c) => { const cls = ' ' + (c.className || '') + ' '; cells.push({ text: clean(c.textContent), span: c.colSpan || 1, head: c.tagName === 'TH', foot: !!tr.closest('tfoot'), left: cls.includes(' l '), sep: cls.includes(' sep '), gd: cls.includes(' gd '), gm: cls.includes(' gm '), color: cls.includes(' ok ') ? '#1a7f37' : cls.includes(' warn ') ? '#b26a00' : cls.includes(' bad ') ? '#c62828' : '#111111' }); }); if (cells.length) rows.push(cells); }); return rows; }
+  function save(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  function toPng(rows, title, sub) {
+    const font = '13px sans-serif', bold = '600 13px sans-serif', padX = 10, rowH = 28, sc = 2, mc = document.createElement('canvas').getContext('2d');
+    const ncol = Math.max(...rows.map((r) => r.reduce((s, c) => s + c.span, 0))), w = new Array(ncol).fill(24);
+    for (const r of rows) { let i = 0; for (const c of r) { mc.font = c.head || c.foot ? bold : font; if (c.span === 1) w[i] = Math.max(w[i], Math.ceil(mc.measureText(c.text).width) + padX * 2); i += c.span; } }
+    const tw = w.reduce((a, b) => a + b, 0), top = 60, W = tw + 32, H = top + rows.length * rowH + 20, cv = document.createElement('canvas'); cv.width = W * sc; cv.height = H * sc;
+    const g = cv.getContext('2d'); g.scale(sc, sc); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'middle';
+    g.fillStyle = '#2f68ad'; g.font = '600 16px sans-serif'; g.fillText(title, 16, 20); g.fillStyle = '#777'; g.font = '12px sans-serif'; g.fillText(sub, 16, 42);
+    rows.forEach((r, ri) => {
+      const y = top + ri * rowH, isH = r.every((c) => c.head), isF = r.some((c) => c.foot);
+      if (isH || isF) { g.fillStyle = isH ? '#e3edf8' : '#f1f6fc'; g.fillRect(16, y, tw, rowH); }
+      let x = 16, i = 0;
+      for (const c of r) {
+        let cw = 0; for (let k = 0; k < c.span; k++) cw += w[i + k];
+        if (c.gd || c.gm) { g.fillStyle = c.gd ? '#c55a11' : '#3d7cc9'; g.fillRect(x, y, cw, rowH); }
+        g.font = c.head || isF ? bold : font; g.fillStyle = c.gd || c.gm ? '#ffffff' : c.head ? '#444' : c.color;
+        g.textAlign = c.gd || c.gm ? 'center' : c.left ? 'left' : 'right';
+        g.fillText(c.text, c.gd || c.gm ? x + cw / 2 : c.left ? x + padX : x + cw - padX, y + rowH / 2);
+        if (c.sep) { g.strokeStyle = '#c9d1db'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + rowH); g.stroke(); g.lineWidth = 1; }
+        x += cw; i += c.span;
+      }
+      g.strokeStyle = '#dde1e6'; g.beginPath(); g.moveTo(16, y + rowH + .5); g.lineTo(16 + tw, y + rowH + .5); g.stroke();
+    });
+    return new Promise((res) => cv.toBlob(res, 'image/png'));
+  }
+  document.getElementById('png-shop').addEventListener('click', async () => {
+    const title = 'GIA Upper North – ' + clean(document.querySelector('#shop-card h2').textContent);
+    save('gia_upper_north_shops_' + DATA.as_of.replace(/-/g, '') + '.png', await toPng(grid(document.getElementById('t-shop')), title, document.getElementById('asof').textContent));
+  });
 })();
 </script>
 </body>
