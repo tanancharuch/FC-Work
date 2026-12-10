@@ -108,7 +108,7 @@ tbody tr{cursor:pointer}
 </div>
 
 <div class="sec">
-  <div class="sec-h"><div><h2>ยอดขายรายสาขาแยกแบรนด์</h2><p>คลิกสาขาเพื่อดูรุ่นที่ขายในสาขานั้น</p></div><button class="btn" id="png-s">⬇ ดาวน์โหลดรูปภาพ</button></div>
+  <div class="sec-h"><div><h2 id="s-h">Focus Device Daily</h2><p>คลิกสาขาเพื่อดูรุ่นที่ขายในสาขานั้น</p></div><button class="btn" id="png-s">⬇ ดาวน์โหลดรูปภาพ</button></div>
   <div class="tw tall"><table id="t-s"></table></div>
 </div>
 <p class="lbl">ข้อมูล: TSM Daily Sale Report · บริษัท ไวร์เออ แอนด์ ไวร์เลส · เฉพาะบิล Payment หมวด H/S (มือถือ/แท็บเล็ต) · สาขาในพื้นที่ UPC - Upper North</p>
@@ -284,9 +284,9 @@ function tablePNG(title,subtitle,tbl,fname,strip){
   var a=document.createElement('a');a.download=fname;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
 function pngSub(){return [S.day?dl(S.day):'MTD '+TH[+S.mon.slice(5)-1]+' '+(+S.mon.slice(0,4)+543), S.met==='q'?'QTY':'Net Amount', S.br>=0?D.brands[S.br]:'ทุกแบรนด์'].join(' · ')}
 function pngKey(){return (S.day||S.mon+'_MTD')+'_'+(S.met==='q'?'qty':'net')+(S.br>=0?'_'+D.brands[S.br]:'')}
-$('png-s').onclick=function(){tablePNG('ยอดขายรายสาขาแยกแบรนด์ · Upper North',pngSub(),$('t-s'),'device_upper_north_shop_'+pngKey()+'.png',true)};
+$('png-s').onclick=function(){tablePNG($('s-h').textContent+' · Upper North',pngSub(),$('t-s'),'device_upper_north_shop_'+pngKey()+'.png',true)};
 $('png-m').onclick=function(){tablePNG('ยอดขายรายรุ่น · Upper North',pngSub()+(S.shop>=0?' · '+D.shops[S.shop].n:''),$('t-m'),'device_upper_north_model_'+pngKey()+'.png',false)};
-function draw(){drawBrands();drawKpi();drawTrend();drawModels();drawShops()}
+function draw(){$('s-h').textContent=TAB==='daily'?'Focus Device Daily':'Focus Device MTD';drawBrands();drawKpi();drawTrend();drawModels();drawShops()}
 setTab(location.hash==='#daily'?'daily':'mtd');
 })();
 </script>
