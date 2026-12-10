@@ -31,13 +31,14 @@ def parse(desc):
 d[['b', 'm']] = d.DESCRIPTION.apply(lambda s: pd.Series(parse(s)))
 d['q'] = pd.to_numeric(d.QTY, errors='coerce').fillna(0)
 d['n'] = pd.to_numeric(d.NET_AMOUNT, errors='coerce').fillna(0)
+BRANDS = ['Apple', 'Samsung', 'OPPO', 'vivo', 'TECNO', 'HONOR', 'Xiaomi', 'Infinix']
+d = d[d.b.isin(BRANDS)]
 days = sorted(d.day.unique())
 tgj = json.loads((root / 'data' / 'targets.json').read_text(encoding='utf-8')) if (root / 'data' / 'targets.json').exists() else {}
-bq = d.groupby('b').q.sum().sort_values(ascending=False)
-brands = list(bq.index)
+brands = list(BRANDS)
 for mon, lst in tgj.items():
     for c, nm, ty, b, q, n in lst:
-        if b not in brands: brands.append(b)
+        if b not in brands: continue
         if c not in shops: shops[c] = {'name': nm, 'type': ty}
 mods = d.groupby(['b', 'm']).q.sum().reset_index()
 mods['bi'] = mods.b.map(brands.index)
@@ -53,7 +54,7 @@ for r in d.itertuples():
 rows = [[*k, int(v[0]), int(round(v[1]))] for k, v in sorted(agg.items())]
 data = {'label': label, 'days': days, 'brands': brands, 'models': mlist,
         'shops': [{'n': shops[c]['name'], 't': shops[c]['type']} for c in slist], 'rows': rows,
-        'tg': {m: [[si[c], brands.index(b), q, n] for c, nm, ty, b, q, n in l] for m, l in tgj.items()}}
+        'tg': {m: [[si[c], brands.index(b), q, n] for c, nm, ty, b, q, n in l if b in brands] for m, l in tgj.items()}}
 payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 html = (root / 'tools' / 'template.html').read_text(encoding='utf-8').replace('__DATA__', payload)
 (root / 'index.html').write_text(html, encoding='utf-8')
