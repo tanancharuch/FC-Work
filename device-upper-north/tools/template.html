@@ -74,20 +74,27 @@ tbody tr{cursor:pointer}
 .flt{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:3px 10px;font-size:12px}
 .flt button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0}
 .zero{color:var(--muted)}
+
+#t-dy td,#t-dy th{padding:6px 7px}
+#t-dy td.hit{box-shadow:inset 0 0 0 99px rgba(26,158,90,.16)}#t-dy td.mid{box-shadow:inset 0 0 0 99px rgba(217,119,11,.14)}#t-dy td.miss{box-shadow:inset 0 0 0 99px rgba(212,64,92,.10)}
+#t-dy th.dd,#t-dy td.dd{min-width:42px}
+.lgd{display:flex;gap:12px;font-size:12px;color:var(--muted);flex-wrap:wrap}.lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="bar">
   <div><h1>Device Dashboard · Upper North</h1><span class="sub" id="upd"></span></div>
+  <div class="row"><span class="seg" id="tabs"><button data-t="ov" class="on">ภาพรวม</button><button data-t="mtd">MTD · RR ปิดเดือน</button><button data-t="daily">Daily</button></span></div>
   <div class="row">
     <span class="lbl">เดือน</span><select id="mon"></select>
-    <span class="lbl">วัน</span><select id="day"></select>
+    <span id="daybox"><span class="lbl">วัน</span> <select id="day"></select></span>
     <span class="seg" id="met"><button data-v="q" class="on">QTY</button><button data-v="n">Net Amount</button></span>
   </div>
   <div class="row chips" id="brs"></div>
 </div>
 
+<div id="v-ov">
 <div class="kpis" id="kpi"></div>
 
 <div class="two">
@@ -104,6 +111,15 @@ tbody tr{cursor:pointer}
 <div class="sec">
   <div class="sec-h"><div><h2>ยอดขายรายสาขาแยกแบรนด์</h2><p>คลิกสาขาเพื่อดูรุ่นที่ขายในสาขานั้น</p></div></div>
   <div class="tw tall"><table id="t-s"></table></div>
+</div>
+</div>
+<div id="v-mtd" hidden>
+  <div class="kpis" id="mkpi"></div>
+  <div class="sec"><div class="sec-h"><div><h2>MTD และ RR ปิดเดือน รายสาขา</h2><p id="mt-p"></p></div></div><div class="tw tall"><table id="t-mt"></table></div></div>
+  <div class="sec"><div class="sec-h"><div><h2>MTD และ RR ปิดเดือน รายแบรนด์</h2><p id="mb-p"></p></div></div><div class="tw"><table id="t-mb"></table></div></div>
+</div>
+<div id="v-daily" hidden>
+  <div class="sec"><div class="sec-h"><div><h2>ยอดขายรายวัน รายสาขา</h2><p id="dy-p"></p></div></div><div class="tw tall"><table id="t-dy"></table></div></div>
 </div>
 <p class="lbl">ข้อมูล: TSM Daily Sale Report · บริษัท ไวร์เออ แอนด์ ไวร์เลส · เฉพาะบิล Payment หมวด H/S (มือถือ/แท็บเล็ต) · สาขาในพื้นที่ UPC - Upper North</p>
 </div>
@@ -140,7 +156,7 @@ function prevPer(){ if(S.day){var i=D.days.indexOf(S.day);return i>0?{day:D.days
     return {mon:pm,cap:dd}}return null}
 function sum(rs){var q=0,n=0,sh={};rs.forEach(function(r){q+=r[3];n+=r[4];if(r[3]>0)sh[r[1]]=1});return {q:q,n:n,s:Object.keys(sh).length}}
 
-function drawBrands(){ var rs=rowsFor(cur(),{allB:true}); var bq=D.brands.map(function(){return [0,0]});rs.forEach(function(r){var b=D.models[r[2]][0];bq[b][0]+=r[3];bq[b][1]+=r[4]});
+function drawBrands(){ var rs=rowsFor(TAB==='ov'?cur():{mon:S.mon},{allB:true,allS:TAB!=='ov'}); var bq=D.brands.map(function(){return [0,0]});rs.forEach(function(r){var b=D.models[r[2]][0];bq[b][0]+=r[3];bq[b][1]+=r[4]});
   var tot=[0,0];bq.forEach(function(v){tot[0]+=v[0];tot[1]+=v[1]});
   var ord=D.brands.map(function(b,i){return i}).sort(function(a,b){return bq[b][0]-bq[a][0]});
   $('brs').innerHTML='<button class="chip'+(S.br<0?' on':'')+'" data-b="-1">ทุกแบรนด์<span class="n">'+fmt(tot[0])+'</span></button>'+
@@ -238,8 +254,57 @@ function drawShops(){ var rs=rowsFor(cur(),{allS:true}); var k=S.met==='q'?3:4;
   head('t-s',null,'ss','sd',drawShops);
   [].forEach.call($('t-s').querySelectorAll('tbody tr'),function(tr){tr.onclick=function(){var s=+tr.dataset.s;S.shop=S.shop===s?-1:s;draw();if(S.shop>=0)$('t-m').scrollIntoView({behavior:'smooth',block:'center'})}}); }
 
-function draw(){drawBrands();drawKpi();drawTrend();drawModels();drawShops()}
-draw();
+
+var TAB='ov';
+function setTab(t){TAB=t;['ov','mtd','daily'].forEach(function(x){$('v-'+x).hidden=x!==t});[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===t)});
+  $('daybox').style.display=t==='ov'?'':'none'; if(location.hash!=='#'+t)history.replaceState(null,'',t==='ov'?location.pathname:'#'+t); draw()}
+[].forEach.call($('tabs').children,function(b){b.onclick=function(){setTab(b.dataset.t)}});
+function mrows(m){return D.rows.filter(function(r){return D.days[r[0]].slice(0,7)===m&&(S.br<0||D.models[r[2]][0]===S.br)})}
+function fv(v,k){return k===3?fmt(v):mb(v)}
+function drawMtd(){ var m=S.mon,k=S.met==='q'?3:4,E=elapsed(m),N=dim(m),rem=N-E; var rs=mrows(m); var tg=(D.tg||{})[m];
+  var A=D.shops.map(function(s,i){return {i:i,a:0,t:0}});rs.forEach(function(r){A[r[1]].a+=r[k]});
+  if(tg)tg.forEach(function(t){if(S.br<0||t[1]===S.br)A[t[0]].t+=(k===3?t[2]:t[3])});
+  A.forEach(function(a){a.rr=E?a.a/E*N:0;a.g=Math.max(a.t-a.a,0);a.need=rem>0?a.g/rem:0});
+  var T={a:0,t:0};A.forEach(function(a){T.a+=a.a;T.t+=a.t});T.rr=E?T.a/E*N:0;T.g=Math.max(T.t-T.a,0);T.need=rem>0?T.g/rem:0;
+  var K={n:function(a){return D.shops[a.i].n},a:function(a){return a.a},t:function(a){return a.t},p:function(a){return a.t?a.a/a.t:-1},rr:function(a){return a.rr},rp:function(a){return a.t?a.rr/a.t:-1},g:function(a){return a.g},nd:function(a){return a.need},avg:function(a){return a.a}};
+  if(!S.mts){S.mts='rp';S.mtd=-1} sortT(A,S.mts,S.mtd,K);
+  var ar=function(x){return S.mts===x?(S.mtd>0?' ▲':' ▼'):''}; var unit=k===3?'QTY':'Net Amount';
+  var H='<thead><tr><th class="l" data-k="n">สาขา'+ar('n')+'</th>'+(tg?'<th data-k="t">Target เดือน'+ar('t')+'</th>':'')+'<th data-k="a">MTD'+ar('a')+'</th>'+(tg?'<th data-k="p">%Ach MTD'+ar('p')+'</th>':'')+'<th data-k="avg">เฉลี่ย/วัน</th><th data-k="rr">RR ปิดเดือน'+ar('rr')+'</th>'+(tg?'<th data-k="rp">%RR vs Target'+ar('rp')+'</th><th data-k="g">ขาดอีก'+ar('g')+'</th><th data-k="nd">ต้องทำ/วัน'+ar('nd')+'</th>':'')+'</tr></thead>';
+  var row=function(a,nm){return '<td>'+nm+'</td>'+(tg?'<td>'+fv(a.t,k)+'</td>':'')+'<td><b>'+fv(a.a,k)+'</b></td>'+(tg?'<td>'+pc(a.a,a.t)+'</td>':'')+'<td>'+(k===3?(E?(a.a/E).toFixed(1):0):fv(E?a.a/E:0,k))+'</td><td><b>'+fv(a.rr,k)+'</b></td>'+(tg?'<td>'+pc(a.rr,a.t)+'</td><td>'+(a.g?fv(a.g,k):'<span style="color:#1a9e5a">ถึงแล้ว</span>')+'</td><td>'+(a.g?(k===3?a.need.toFixed(1):fv(a.need,k)):'–')+'</td>':'')};
+  $('t-mt').innerHTML=H+'<tbody>'+A.map(function(a){return '<tr>'+row(a,D.shops[a.i].n+' <span class="tag">'+D.shops[a.i].t+'</span>')+'</tr>'}).join('')+'</tbody><tfoot><tr>'+row(T,'รวม '+A.length+' สาขา')+'</tr></tfoot>';
+  [].forEach.call($('t-mt').querySelectorAll('th[data-k]'),function(th){th.onclick=function(){var x=th.dataset.k;if(S.mts===x)S.mtd*=-1;else{S.mts=x;S.mtd=x==='n'?1:-1}drawMtd()}});
+  var info=TH[+m.slice(5)-1]+' · ข้อมูล '+E+'/'+N+' วัน (ถึง '+(E?dl(m+'-'+String(E).padStart(2,'0')):'-')+') · เหลือ '+rem+' วัน · '+unit+(S.br>=0?' · '+D.brands[S.br]:' · ทุกแบรนด์');
+  $('mt-p').textContent=info+' · RR = MTD ÷ '+E+' วัน × '+N+' วัน';
+  // brand table
+  var B=D.brands.map(function(b,i){return {i:i,a:0,t:0}});D.rows.forEach(function(r){if(D.days[r[0]].slice(0,7)===m)B[D.models[r[2]][0]].a+=r[k]});
+  if(tg)tg.forEach(function(t){B[t[1]].t+=(k===3?t[2]:t[3])});
+  B=B.filter(function(b){return b.a||b.t}).map(function(b){b.rr=E?b.a/E*N:0;b.g=Math.max(b.t-b.a,0);b.need=rem>0?b.g/rem:0;return b}).sort(function(x,y){return y.rr-x.rr});
+  var BT={a:0,t:0};B.forEach(function(b){BT.a+=b.a;BT.t+=b.t});BT.rr=E?BT.a/E*N:0;BT.g=Math.max(BT.t-BT.a,0);BT.need=rem>0?BT.g/rem:0;
+  $('t-mb').innerHTML=H.replace(/ data-k="[a-z]+"/g,'').replace(/ [▲▼]/g,'').replace('สาขา','แบรนด์')+'<tbody>'+B.map(function(b){return '<tr'+(S.br>=0&&S.br!==b.i?' style="opacity:.45"':'')+'>'+row(b,'<span class="sw" style="background:'+COL[D.brands[b.i]]+'"></span>'+D.brands[b.i])+'</tr>'}).join('')+'</tbody><tfoot><tr>'+row(BT,'รวมทุกแบรนด์')+'</tr></tfoot>';
+  $('mb-p').textContent=TH[+m.slice(5)-1]+' · '+unit+' · ทุกแบรนด์';
+  var who=S.br>=0?D.brands[S.br]:'ทุกแบรนด์';
+  $('mkpi').innerHTML='<div class="card"><div class="k-l">MTD '+TH[+m.slice(5)-1]+' · '+who+'</div><div class="k-v">'+fv(T.a,k)+'</div><div class="k-s">'+E+'/'+N+' วัน · เฉลี่ย '+(k===3?(E?(T.a/E).toFixed(1):0):fv(E?T.a/E:0,k))+'/วัน</div></div>'+
+    (tg?'<div class="card"><div class="k-l">Target เดือน</div><div class="k-v">'+fv(T.t,k)+'</div><div class="k-s">%Ach MTD '+pc(T.a,T.t)+'</div></div>':'')+
+    '<div class="card"><div class="k-l">RR ปิดเดือน</div><div class="k-v">'+fv(T.rr,k)+'</div><div class="k-s">'+(tg?'คิดเป็น '+pc(T.rr,T.t)+' ของ Target':'&nbsp;')+'</div></div>'+
+    (tg?'<div class="card"><div class="k-l">ขาดอีก · ต้องทำต่อวัน</div><div class="k-v">'+fv(T.g,k)+'</div><div class="k-s">'+(rem?'ต้องทำ '+(k===3?T.need.toFixed(1):fv(T.need,k))+'/วัน อีก '+rem+' วัน':'สิ้นเดือนแล้ว')+'</div></div>':'')+
+    '<div class="card"><div class="k-l">สาขาที่ RR ถึง Target</div><div class="k-v">'+(tg?A.filter(function(a){return a.t&&a.rr>=a.t}).length+' <small style="font-size:13px;font-weight:400">/ '+A.filter(function(a){return a.t}).length+'</small>':'–')+'</div><div class="k-s">&nbsp;</div></div>'; }
+function drawDaily(){ var m=S.mon,k=S.met==='q'?3:4,N=dim(m); var ds=D.days.filter(function(d){return d.slice(0,7)===m}); var tg=(D.tg||{})[m];
+  var A=D.shops.map(function(s,i){return {i:i,d:{},a:0,t:0}});mrows(m).forEach(function(r){var a=A[r[1]],d=D.days[r[0]];a.d[d]=(a.d[d]||0)+r[k];a.a+=r[k]});
+  if(tg)tg.forEach(function(t){if(S.br<0||t[1]===S.br)A[t[0]].t+=(k===3?t[2]:t[3])/N});
+  if(!S.dys){S.dys='a';S.dyd=-1}
+  var K={n:function(a){return D.shops[a.i].n},a:function(a){return a.a},t:function(a){return a.t}};ds.forEach(function(d){K[d]=function(a){return a.d[d]||0}});
+  sortT(A,S.dys in K?S.dys:'a',S.dyd,K);
+  var ar=function(x){return S.dys===x?(S.dyd>0?' ▲':' ▼'):''};
+  var cell=function(v,t){var c='';if(t){var x=v/t;c=x>=1?'hit':x>=.8?'mid':'miss'}return '<td class="dd '+c+'">'+(v?(k===3||v<1000?fmt(v):(v>=1e6?(v/1e6).toFixed(2)+'M':Math.round(v/1e3)+'k')):'<span class="zero">–</span>')+'</td>'};
+  var T={d:{},a:0,t:0};A.forEach(function(a){T.a+=a.a;T.t+=a.t;ds.forEach(function(d){T.d[d]=(T.d[d]||0)+(a.d[d]||0)})});
+  var dt=function(v){return k===3?(v<10?v.toFixed(1):fmt(v)):(v>=1e6?(v/1e6).toFixed(2)+'M':Math.round(v/1e3)+'k')};
+  $('t-dy').innerHTML='<thead><tr><th class="l" data-k="n">สาขา'+ar('n')+'</th>'+(tg?'<th data-k="t">Target/วัน'+ar('t')+'</th>':'')+ds.map(function(d){return '<th class="dd" data-k="'+d+'">'+(+d.slice(8))+ar(d)+'</th>'}).join('')+'<th data-k="a">รวม MTD'+ar('a')+'</th></tr></thead><tbody>'+
+    A.map(function(a){return '<tr><td>'+D.shops[a.i].n+'</td>'+(tg?'<td>'+dt(a.t)+'</td>':'')+ds.map(function(d){return cell(a.d[d]||0,a.t)}).join('')+'<td><b>'+fv(a.a,k)+'</b></td></tr>'}).join('')+
+    '</tbody><tfoot><tr><td>รวม '+A.length+' สาขา</td>'+(tg?'<td>'+dt(T.t)+'</td>':'')+ds.map(function(d){return cell(T.d[d]||0,T.t)}).join('')+'<td>'+fv(T.a,k)+'</td></tr></tfoot>';
+  [].forEach.call($('t-dy').querySelectorAll('th[data-k]'),function(th){th.onclick=function(){var x=th.dataset.k;if(S.dys===x)S.dyd*=-1;else{S.dys=x;S.dyd=x==='n'?1:-1}drawDaily()}});
+  $('dy-p').innerHTML=TH[+m.slice(5)-1]+' · '+(k===3?'QTY':'Net Amount (k=พัน M=ล้าน)')+(S.br>=0?' · '+D.brands[S.br]:' · ทุกแบรนด์')+(tg?' · Target/วัน = Target เดือน ÷ '+N+' วัน &nbsp;<span class="lgd" style="display:inline-flex"><span><i style="background:rgba(26,158,90,.35)"></i>≥100%</span><span><i style="background:rgba(217,119,11,.3)"></i>80–99%</span><span><i style="background:rgba(212,64,92,.22)"></i>&lt;80%</span></span>':''); }
+function draw(){drawBrands();if(TAB==='mtd')return drawMtd();if(TAB==='daily')return drawDaily();drawKpi();drawTrend();drawModels();drawShops()}
+var h0=location.hash.slice(1);setTab(h0==='mtd'||h0==='daily'?h0:'ov');
 })();
 </script>
 </body>
