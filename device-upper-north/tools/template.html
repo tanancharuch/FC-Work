@@ -103,12 +103,12 @@ tbody tr{cursor:pointer}
 
 <div class="sec">
   <div class="sec-h"><div><h2>ยอดขายรายรุ่น</h2><p id="md-p"></p></div>
-    <div class="row" style="margin:0"><span id="mflt"></span><input type="search" id="q" placeholder="ค้นหารุ่น"></div></div>
+    <div class="row" style="margin:0"><span id="mflt"></span><input type="search" id="q" placeholder="ค้นหารุ่น"><button class="btn" id="png-m">⬇ ดาวน์โหลดรูปภาพ</button></div></div>
   <div class="tw tall"><table id="t-m"></table></div>
 </div>
 
 <div class="sec">
-  <div class="sec-h"><div><h2>ยอดขายรายสาขาแยกแบรนด์</h2><p>คลิกสาขาเพื่อดูรุ่นที่ขายในสาขานั้น</p></div></div>
+  <div class="sec-h"><div><h2>ยอดขายรายสาขาแยกแบรนด์</h2><p>คลิกสาขาเพื่อดูรุ่นที่ขายในสาขานั้น</p></div><button class="btn" id="png-s">⬇ ดาวน์โหลดรูปภาพ</button></div>
   <div class="tw tall"><table id="t-s"></table></div>
 </div>
 <p class="lbl">ข้อมูล: TSM Daily Sale Report · บริษัท ไวร์เออ แอนด์ ไวร์เลส · เฉพาะบิล Payment หมวด H/S (มือถือ/แท็บเล็ต) · สาขาในพื้นที่ UPC - Upper North</p>
@@ -252,6 +252,40 @@ function setTab(t){TAB=t;[].forEach.call($('tabs').children,function(b){b.classL
   $('daybox').style.display=t==='daily'?'':'none'; S.day=t==='daily'?S.dsel:''; $('day').value=S.dsel;
   if(location.hash!==(t==='daily'?'#daily':''))history.replaceState(null,'',location.pathname+(t==='daily'?'#daily':'')); draw()}
 [].forEach.call($('tabs').children,function(b){b.onclick=function(){setTab(b.dataset.t)}});
+
+function tablePNG(title,subtitle,tbl,fname,strip){
+  var F='"IBM Plex Sans Thai","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
+  var trs=[].slice.call(tbl.querySelectorAll('thead tr, tbody tr, tfoot tr')),grid=[];
+  trs.forEach(function(tr,ri){var kind=tr.parentNode.tagName==='THEAD'?'h':tr.parentNode.tagName==='TFOOT'?'f':'b';
+    [].forEach.call(tr.children,function(c,ci){var cl=c.cloneNode(true);if(strip&&ci===0)[].forEach.call(cl.querySelectorAll('.tag'),function(t){t.remove()});
+      var b=c.querySelector('b[style]'),sw=c.querySelector('.sw');
+      grid.push({r:ri,c:ci,kind:kind,t:(cl.textContent||'').replace(/\s+/g,' ').replace(/[▼▲]/g,'').trim(),col:b?b.style.color:'',sw:sw?sw.style.background:'',l:ci===0||/(^|\s)l(\s|$)/.test(c.className)})})});
+  var nc=0;grid.forEach(function(g){nc=Math.max(nc,g.c+1)});
+  var me=document.createElement('canvas').getContext('2d'),wid=[];for(var i=0;i<nc;i++)wid[i]=44;
+  grid.forEach(function(g){me.font=(g.kind==='b'?'':'700 ')+(g.kind==='h'?'13px ':'15px ')+F;wid[g.c]=Math.max(wid[g.c],me.measureText(g.t).width+(g.sw?40:22))});
+  var pad=30,xs=[pad];for(i=0;i<nc;i++)xs.push(xs[i]+wid[i]);
+  var W=Math.max(720,xs[nc]+pad),rowH=32,top=96,nr=trs.length,H=top+rowH*nr+50,sc=2;
+  var cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;var x=cv.getContext('2d');x.scale(sc,sc);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle='#1b1a18';x.font='700 22px '+F;x.fillText(title,pad,42);
+  x.fillStyle='#6f6b64';x.font='14px '+F;x.fillText(subtitle,pad,68);
+  var pick=[].map.call(trs,function(tr){return tr.classList.contains('pick')});
+  pick.forEach(function(p,r){if(p){x.fillStyle='#e3ecfa';x.fillRect(pad,top+rowH*r,W-2*pad,rowH)}});
+  for(var r=1;r<nr;r++){x.strokeStyle='#efece6';x.beginPath();x.moveTo(pad,top+rowH*(r+1));x.lineTo(W-pad,top+rowH*(r+1));x.stroke()}
+  x.strokeStyle='#d8d4cc';x.beginPath();x.moveTo(pad,top+rowH);x.lineTo(W-pad,top+rowH);x.stroke();
+  grid.forEach(function(g){var y=top+rowH*g.r+rowH/2+5,x0=xs[g.c],x1=xs[g.c+1];
+    if(g.kind==='f'&&g.c===0){x.strokeStyle='#bdb7ad';x.beginPath();x.moveTo(pad,top+rowH*g.r);x.lineTo(W-pad,top+rowH*g.r);x.stroke();x.fillStyle='#f6f5f2';x.fillRect(pad,top+rowH*g.r+1,W-2*pad,rowH-1)}});
+  grid.forEach(function(g){var y=top+rowH*g.r+rowH/2+5,x0=xs[g.c],x1=xs[g.c+1];
+    x.font=(g.kind==='b'&&!g.col?'':'700 ')+(g.kind==='h'?'12px ':'15px ')+F;
+    x.fillStyle=g.kind==='h'?'#6f6b64':(g.col||'#1b1a18');
+    if(g.l){var tx=x0+6;if(g.sw){x.fillStyle=g.sw;x.beginPath();x.arc(tx+5,y-5,5,0,7);x.fill();tx+=16;x.fillStyle=g.kind==='h'?'#6f6b64':'#1b1a18'}x.textAlign='left';x.fillText(g.t,tx,y)}
+    else{x.textAlign='right';x.fillText(g.t,x1-6,y);if(g.sw&&g.kind==='h'){x.fillStyle=g.sw;x.beginPath();x.arc(x1-17-x.measureText(g.t).width,y-4,4.5,0,7);x.fill()}}});
+  x.textAlign='left';x.fillStyle='#8a857d';x.font='12px '+F;x.fillText('ข้อมูล TSM (WW) · หมวด H/S · สาขา UPC - Upper North · อัปเดต '+D.label,pad,H-20);
+  var a=document.createElement('a');a.download=fname;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
+function pngSub(){return [S.day?dl(S.day):'MTD '+TH[+S.mon.slice(5)-1]+' '+(+S.mon.slice(0,4)+543), S.met==='q'?'QTY':'Net Amount', S.br>=0?D.brands[S.br]:'ทุกแบรนด์'].join(' · ')}
+function pngKey(){return (S.day||S.mon+'_MTD')+'_'+(S.met==='q'?'qty':'net')+(S.br>=0?'_'+D.brands[S.br]:'')}
+$('png-s').onclick=function(){tablePNG('ยอดขายรายสาขาแยกแบรนด์ · Upper North',pngSub(),$('t-s'),'device_upper_north_shop_'+pngKey()+'.png',true)};
+$('png-m').onclick=function(){tablePNG('ยอดขายรายรุ่น · Upper North',pngSub()+(S.shop>=0?' · '+D.shops[S.shop].n:''),$('t-m'),'device_upper_north_model_'+pngKey()+'.png',false)};
 function draw(){drawBrands();drawKpi();drawTrend();drawModels();drawShops()}
 setTab(location.hash==='#daily'?'daily':'mtd');
 })();
