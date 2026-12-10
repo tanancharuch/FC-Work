@@ -1,0 +1,54 @@
+"""Build device-upper-north/index.html: all handset brands/models, Upper North shops only.
+usage: build.py merged.csv shop_area.csv "label" """
+import sys, json, pathlib, csv
+from io import StringIO
+from collections import defaultdict
+import pandas as pd
+
+root = pathlib.Path(__file__).resolve().parent.parent
+src, shopmap, label = sys.argv[1], sys.argv[2], sys.argv[3]
+d = pd.read_csv(StringIO(open(src, 'rb').read().decode('cp874', errors='replace')), dtype=str, keep_default_na=False)
+shops = {r['shop']: r for r in csv.DictReader(open(shopmap, encoding='utf-8')) if r['area'].strip() == 'UPC - Upper North'}
+d = d[d.COMPANY_NAME.str.contains('ไวร์') & (d.ORDER_STATUS == 'Payment') & d.DESCRIPTION.str.startswith('H/S,') & d.SHOP_CODE.isin(shops)]
+d = d.assign(day=pd.to_datetime(d.BILL_DATE, format='%m/%d/%Y %I:%M:%S %p').dt.strftime('%Y-%m-%d'))
+d = d[d.day >= '2026-11-16']
+BR = {'SS': 'Samsung', 'IPH': 'Apple', 'ADC': 'Alldocube', 'VIVO': 'vivo', 'OPPO': 'OPPO', 'XIAOMI': 'Xiaomi',
+      'TECNO': 'TECNO', 'HONOR': 'HONOR', 'REALME': 'realme', 'INFINIX': 'Infinix', 'HUAWEI': 'HUAWEI', 'ALLDOCUBE': 'Alldocube'}
+
+def parse(desc):
+    f = [x.strip() for x in desc.split(',')]
+    a = f[1]
+    if a.startswith('IPH '):
+        m = a[4:].replace('PROMAX', ' Pro Max').replace('PRO', ' Pro').replace('PLUS', ' Plus').replace('AIR', 'Air').replace('DUO', 'Duo').replace('  ', ' ').strip()
+        return 'Apple', 'iPhone ' + m
+    if ' ' in a:
+        b, m = a.split(' ', 1)
+    else:
+        b, m = a, (f[2] if len(f) > 2 else '')
+    b = BR.get(b.upper(), b.title())
+    return b, m.strip().upper()
+
+d[['b', 'm']] = d.DESCRIPTION.apply(lambda s: pd.Series(parse(s)))
+d['q'] = pd.to_numeric(d.QTY, errors='coerce').fillna(0)
+d['n'] = pd.to_numeric(d.NET_AMOUNT, errors='coerce').fillna(0)
+days = sorted(d.day.unique())
+bq = d.groupby('b').q.sum().sort_values(ascending=False)
+brands = list(bq.index)
+mods = d.groupby(['b', 'm']).q.sum().reset_index()
+mods['bi'] = mods.b.map(brands.index)
+mods = mods.sort_values(['bi', 'q'], ascending=[True, False])
+mlist = [[brands.index(r.b), r.m] for r in mods.itertuples()]
+mi = {(brands[b], m): i for i, (b, m) in enumerate(mlist)}
+slist = sorted(set(d.SHOP_CODE), key=lambda c: shops[c]['name'])
+si = {c: i for i, c in enumerate(slist)}
+agg = defaultdict(lambda: [0, 0])
+for r in d.itertuples():
+    k = (days.index(r.day), si[r.SHOP_CODE], mi[(r.b, r.m)])
+    agg[k][0] += r.q; agg[k][1] += r.n
+rows = [[*k, int(v[0]), int(round(v[1]))] for k, v in sorted(agg.items())]
+data = {'label': label, 'days': days, 'brands': brands, 'models': mlist,
+        'shops': [{'n': shops[c]['name'], 't': shops[c]['type']} for c in slist], 'rows': rows}
+payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+html = (root / 'tools' / 'template.html').read_text(encoding='utf-8').replace('__DATA__', payload)
+(root / 'index.html').write_text(html, encoding='utf-8')
+print('wrote', root / 'index.html', len(html), 'rows', len(rows), 'shops', len(slist), 'models', len(mlist), 'qty', int(d.q.sum()))
