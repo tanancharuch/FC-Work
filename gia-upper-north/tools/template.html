@@ -226,12 +226,12 @@ const DATA = /*DATA*/;
   function grid(t) { const rows = []; t.querySelectorAll('tr').forEach((tr) => { const cells = []; tr.querySelectorAll('th,td').forEach((c) => { const cls = ' ' + (c.className || '') + ' '; cells.push({ text: clean(c.textContent), span: c.colSpan || 1, head: c.tagName === 'TH', foot: !!tr.closest('tfoot'), left: cls.includes(' l '), sep: cls.includes(' sep '), gd: cls.includes(' gd '), gm: cls.includes(' gm '), color: cls.includes(' ok ') ? '#1a7f37' : cls.includes(' warn ') ? '#b26a00' : cls.includes(' bad ') ? '#c62828' : '#111111' }); }); if (cells.length) rows.push(cells); }); return rows; }
   function save(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
   function toPng(rows, title, sub) {
-    const font = '13px sans-serif', bold = '600 13px sans-serif', padX = 10, rowH = 28, sc = 2, mc = document.createElement('canvas').getContext('2d');
+    const font = '600 13px sans-serif', bold = '700 13px sans-serif', padX = 10, rowH = 28, sc = 2, mc = document.createElement('canvas').getContext('2d');
     const ncol = Math.max(...rows.map((r) => r.reduce((s, c) => s + c.span, 0))), w = new Array(ncol).fill(24);
     for (const r of rows) { let i = 0; for (const c of r) { mc.font = c.head || c.foot ? bold : font; if (c.span === 1) w[i] = Math.max(w[i], Math.ceil(mc.measureText(c.text).width) + padX * 2); i += c.span; } }
     const tw = w.reduce((a, b) => a + b, 0), top = 60, W = tw + 32, H = top + rows.length * rowH + 20, cv = document.createElement('canvas'); cv.width = W * sc; cv.height = H * sc;
     const g = cv.getContext('2d'); g.scale(sc, sc); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'middle';
-    g.fillStyle = '#2f68ad'; g.font = '600 16px sans-serif'; g.fillText(title, 16, 20); g.fillStyle = '#777'; g.font = '12px sans-serif'; g.fillText(sub, 16, 42);
+    g.fillStyle = '#2f68ad'; g.font = '700 16px sans-serif'; g.fillText(title, 16, 20); g.fillStyle = '#555'; g.font = '600 12px sans-serif'; g.fillText(sub, 16, 42);
     rows.forEach((r, ri) => {
       const y = top + ri * rowH, isH = r.every((c) => c.head), isF = r.some((c) => c.foot);
       if (isH || isF) { g.fillStyle = isH ? '#e3edf8' : '#f1f6fc'; g.fillRect(16, y, tw, rowH); }
