@@ -32,14 +32,19 @@ d[['b', 'm']] = d.DESCRIPTION.apply(lambda s: pd.Series(parse(s)))
 d['q'] = pd.to_numeric(d.QTY, errors='coerce').fillna(0)
 d['n'] = pd.to_numeric(d.NET_AMOUNT, errors='coerce').fillna(0)
 days = sorted(d.day.unique())
+tgj = json.loads((root / 'data' / 'targets.json').read_text(encoding='utf-8')) if (root / 'data' / 'targets.json').exists() else {}
 bq = d.groupby('b').q.sum().sort_values(ascending=False)
 brands = list(bq.index)
+for mon, lst in tgj.items():
+    for c, nm, ty, b, q, n in lst:
+        if b not in brands: brands.append(b)
+        if c not in shops: shops[c] = {'name': nm, 'type': ty}
 mods = d.groupby(['b', 'm']).q.sum().reset_index()
 mods['bi'] = mods.b.map(brands.index)
 mods = mods.sort_values(['bi', 'q'], ascending=[True, False])
 mlist = [[brands.index(r.b), r.m] for r in mods.itertuples()]
 mi = {(brands[b], m): i for i, (b, m) in enumerate(mlist)}
-slist = sorted(set(d.SHOP_CODE), key=lambda c: shops[c]['name'])
+slist = sorted(set(d.SHOP_CODE) | {t[0] for l in tgj.values() for t in l}, key=lambda c: shops[c]['name'])
 si = {c: i for i, c in enumerate(slist)}
 agg = defaultdict(lambda: [0, 0])
 for r in d.itertuples():
@@ -47,7 +52,8 @@ for r in d.itertuples():
     agg[k][0] += r.q; agg[k][1] += r.n
 rows = [[*k, int(v[0]), int(round(v[1]))] for k, v in sorted(agg.items())]
 data = {'label': label, 'days': days, 'brands': brands, 'models': mlist,
-        'shops': [{'n': shops[c]['name'], 't': shops[c]['type']} for c in slist], 'rows': rows}
+        'shops': [{'n': shops[c]['name'], 't': shops[c]['type']} for c in slist], 'rows': rows,
+        'tg': {m: [[si[c], brands.index(b), q, n] for c, nm, ty, b, q, n in l] for m, l in tgj.items()}}
 payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 html = (root / 'tools' / 'template.html').read_text(encoding='utf-8').replace('__DATA__', payload)
 (root / 'index.html').write_text(html, encoding='utf-8')
