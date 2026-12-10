@@ -118,8 +118,8 @@ var D=__DATA__;
 (function(){
 var $=function(i){return document.getElementById(i)};
 var TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-var COL={Apple:'#55524c',Samsung:'#1f5fbf',OPPO:'#1a9e5a',vivo:'#3fa3e0',Xiaomi:'#f07a1a',TECNO:'#8a5cd0',HONOR:'#d4405c',Infinix:'#2fb5a3',realme:'#e3b416',HUAWEI:'#b5322e'};
-var EXTRA=['#9a948a','#c08a5a','#6f8f3a','#7a7ab8'];
+var COL={Apple:'#0b3d91',Samsung:'#1565ff',OPPO:'#00a6ff',vivo:'#13c4e8',TECNO:'#5b5cf0',Xiaomi:'#14b8a6',HONOR:'#7aa7ff',Infinix:'#8f6bff',realme:'#9fd4ff',HUAWEI:'#0077b6',Alldocube:'#6c8ebf'};
+var EXTRA=['#38bdf8','#4f46e5','#22d3ee','#93c5fd'];
 D.brands.forEach(function(b,i){ if(!COL[b]) COL[b]=EXTRA[i%EXTRA.length]; });
 var fmt=function(v){return Math.round(v).toLocaleString('en-US')};
 var mb=function(v){return v>=1e6?(v/1e6).toFixed(2)+' ล้าน':fmt(v)};
@@ -201,9 +201,9 @@ function drawTrend(){ var ds=D.days.filter(function(d){return d.slice(0,7)===S.m
   $('trend').style.position='relative';
   $('trend').innerHTML=(dt?'<div style="position:absolute;left:0;right:0;bottom:'+(18+180*dt/mx)+'px;border-top:2px dashed #d9770b;pointer-events:none"><span style="position:absolute;right:0;top:-16px;font-size:10px;color:#d9770b;background:var(--panel);padding:0 3px">Daily Target '+(k===3?fmt(dt):(dt>=1e6?(dt/1e6).toFixed(2)+'M':Math.round(dt/1e3)+'k'))+'</span></div>':'')+ds.map(function(d,i){var h=180*tot[i]/mx;
     return '<div class="col'+(d===S.day?' on':'')+'" data-d="'+d+'" title="'+dl(d)+': '+fmt(tot[i])+'"><span class="v">'+(k===3?fmt(tot[i]):(tot[i]>=1e6?(tot[i]/1e6).toFixed(1)+'M':Math.round(tot[i]/1e3)+'k'))+'</span><div class="s" style="height:'+h+'px">'+
-      order.map(function(g){var v=M[d][g]||0;return v?'<i style="height:'+(100*v/(tot[i]||1))+'%;background:'+(g<0?'#b9b4aa':COL[D.brands[g]])+'"></i>':''}).join('')+'</div><span class="d">'+(+d.slice(8))+'</span></div>'}).join('');
+      order.map(function(g){var v=M[d][g]||0;return v?'<i style="height:'+(100*v/(tot[i]||1))+'%;background:'+(g<0?'#c7d4e6':COL[D.brands[g]])+'"></i>':''}).join('')+'</div><span class="d">'+(+d.slice(8))+'</span></div>'}).join('');
   [].forEach.call($('trend').querySelectorAll('.col'),function(c){c.onclick=function(){S.dsel=c.dataset.d;setTab('daily')}});
-  $('leg').innerHTML=order.map(function(g){return '<span><span class="sw" style="background:'+(g<0?'#b9b4aa':COL[D.brands[g]])+'"></span>'+(g<0?'อื่นๆ':D.brands[g])+'</span>'}).join('');
+  $('leg').innerHTML=order.map(function(g){return '<span><span class="sw" style="background:'+(g<0?'#c7d4e6':COL[D.brands[g]])+'"></span>'+(g<0?'อื่นๆ':D.brands[g])+'</span>'}).join('');
   $('tr-p').textContent=TH[+S.mon.slice(5)-1]+' · '+(k===3?'QTY':'Net Amount (บาท, k=พัน M=ล้าน)')+(S.shop>=0?' · '+D.shops[S.shop].n:'')+(TAB==='daily'?' · คลิกแท่งเพื่อเลือกวัน':' · คลิกแท่งเพื่อดูวันนั้นใน Daily'); }
 
 function sortT(arr,col,dir,keys){var f=keys[col];arr.sort(function(a,b){var x=f(a),y=f(b);return (typeof x==='string'?x.localeCompare(y,'th'):x-y)*dir});return arr}
