@@ -116,7 +116,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
 <body>
 <div class="wrap">
   <div><h1>Focus iPhone</h1><span class="sub" id="sub"></span></div>
-  <div class="tabs" id="tabs"><button data-t="main">ภาพรวม</button><button data-t="day">Target รายวัน</button><button data-t="shop">Focus Shop</button><button data-t="wow">WoW</button><button data-t="north">โฟกัสไอโฟน North</button></div>
+  <div class="tabs" id="tabs"><button data-t="main">ภาพรวม</button><button data-t="day">Target รายวัน</button><button data-t="shop">Focus Shop</button><button data-t="wow">WoW 30 พ.ย.–3 ธ.ค.</button><button data-t="wow2">WoW 7–10 ธ.ค.</button><button data-t="north">โฟกัสไอโฟน North</button></div>
 
   <div id="tab-main">
 
@@ -692,8 +692,9 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
     $('s-foot').textContent='ที่มา Target: '+((FS.labels&&FS.labels[day])||FS.label||'—');
   }
   $('png-fshop').onclick=function(){ tablePNG((FS.title||'Focus Shop')+' · '+thDate(S.sd), (S.sd===TODAY?'ยอดขายถึง '+D.updated:'ยอดขายทั้งวัน')+' · Target = ทุกรุ่น iPhone', $('t-fshop'), 'focus_shop_'+S.sd+'.png'); };
-  var WW = D.wow || null;
+  var WW1 = D.wow || null, WW2 = (D.wow && D.wow.next) ? Object.assign({}, D.wow, D.wow.next) : null, WW = WW1;
   if(!WW){ var wb0=document.querySelector('#tabs [data-t="wow"]'); if(wb0) wb0.remove(); }
+  if(!WW2){ var wb2=document.querySelector('#tabs [data-t="wow2"]'); if(wb2) wb2.remove(); }
   var rng=function(p){ return thDate(p[0])+' – '+thDate(p[1]); };
   var NMK=10;
   function wowAgg(keyf){ var o={}; R.forEach(function(r){ var w=r.d>=WW.a[0]&&r.d<=WW.a[1]?'a':(r.d>=WW.b[0]&&r.d<=WW.b[1]?'b':null); if(!w) return; var k=keyf(r); if(k==null) return; var x=o[k]||(o[k]=wz()); var v=(S.wm==='n'?r.n:r.q); x[w][amKey(r.m).slice(1)]+=v; x[w+'t']+=v; }); return o; }
@@ -757,17 +758,17 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   $('png-wa').onclick=function(){ tablePNG('WoW ราย Area · '+rng(WW.a)+' vs '+rng(WW.b),(S.wm==='n'?'Rev (฿)':'Qty')+' · ทุกสาขา WW · ข้อมูลถึง '+D.updated,$('t-wa'),'wow_area.png'); };
   $('png-ws').onclick=function(){ tablePNG('WoW รายสาขา · '+WW.area.replace('UPC - ','')+' · '+rng(WW.a)+' vs '+rng(WW.b),(S.wm==='n'?'Rev (฿)':'Qty')+' · ข้อมูลถึง '+D.updated,$('t-ws'),'wow_shop.png'); };
   function showTab(tb){
-    S.tab = tb==='north' && NT ? 'north' : (tb==='day' && DT ? 'day' : (tb==='shop' && FS ? 'shop' : (tb==='wow' && WW ? 'wow' : 'main')));
+    S.tab = tb==='north' && NT ? 'north' : (tb==='day' && DT ? 'day' : (tb==='shop' && FS ? 'shop' : (tb==='wow' && WW1 ? 'wow' : (tb==='wow2' && WW2 ? 'wow2' : 'main'))));
     [].forEach.call($('tabs').children, function(b){ b.className = b.dataset.t===S.tab ? 'on' : ''; b.onclick=function(){ showTab(b.dataset.t); try{ history.replaceState(null,'',b.dataset.t!=='main'?'#'+b.dataset.t:location.pathname); }catch(e){} }; });
-    $('tab-main').hidden = S.tab!=='main'; $('tab-north').hidden = S.tab!=='north'; $('tab-day').hidden = S.tab!=='day'; $('tab-shop').hidden = S.tab!=='shop'; $('tab-wow').hidden = S.tab!=='wow';
+    $('tab-main').hidden = S.tab!=='main'; $('tab-north').hidden = S.tab!=='north'; $('tab-day').hidden = S.tab!=='day'; $('tab-shop').hidden = S.tab!=='shop'; $('tab-wow').hidden = S.tab!=='wow' && S.tab!=='wow2';
     if(S.tab==='north') drawNorth();
     if(S.tab==='day') drawDay();
     if(S.tab==='shop') drawShop();
-    if(S.tab==='wow') drawWow();
+    if(S.tab==='wow'||S.tab==='wow2'){ WW = S.tab==='wow2' ? WW2 : WW1; drawWow(); }
   }
 
   render();
-  showTab(location.hash==='#north' ? 'north' : location.hash==='#day' ? 'day' : location.hash==='#shop' ? 'shop' : location.hash==='#wow' ? 'wow' : 'main');
+  showTab(location.hash==='#north' ? 'north' : location.hash==='#day' ? 'day' : location.hash==='#shop' ? 'shop' : location.hash==='#wow' ? 'wow' : location.hash==='#wow2' ? 'wow2' : 'main');
 })();
 </script>
 </body>
