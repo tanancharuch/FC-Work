@@ -97,6 +97,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
 #d-kpis{margin:10px 0}
 @media (prefers-color-scheme:dark){#t-day tr.sub td{background:rgba(58,120,212,.18)}}
 #t-day tfoot td{font-weight:700}
+.dinp{min-width:0;width:auto}
 .msel1{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:var(--fg);min-width:150px}
 #t-fshop tfoot td{font-weight:700}
 #t-wa tfoot td,#t-ws tfoot td,#t-wm tfoot td{font-weight:700}
@@ -166,14 +167,14 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   </div>
 
   <div id="tab-day" hidden>
-    <div class="bar"><div class="row"><span class="lbl">วันที่</span><select id="dfrom" class="msel1"></select><span class="lbl" style="margin:0 6px">ถึง</span><select id="dto" class="msel1"></select><span class="seg" id="dq" style="margin-left:10px"></span></div></div>
+    <div class="bar"><div class="row"><span class="lbl">วันที่</span><input type="date" id="dfrom" class="msel1 dinp"><span class="lbl" style="margin:0 6px">ถึง</span><input type="date" id="dto" class="msel1 dinp"><span class="lbl" id="dwd" style="margin-left:8px"></span><span class="seg" id="dq" style="margin-left:10px"></span></div></div>
     <div class="kpis" id="d-kpis"></div>
     <div class="card"><div class="hd"><div><h2 id="d-h">Target รายวัน · ยอดขายวันนี้</h2><p class="muted" id="d-p"></p></div><button class="btn" id="png-day">Download PNG</button></div>
       <div class="tw"><table class="nt" id="t-day"></table></div></div>
     <p class="foot" id="d-foot"></p>
   </div>
   <div id="tab-shop" hidden>
-    <div class="bar"><div class="row"><span class="lbl">วันที่</span><select id="sfrom" class="msel1"></select><span class="lbl" style="margin:0 6px">ถึง</span><select id="sto" class="msel1"></select><span class="seg" id="sq" style="margin-left:10px"></span></div></div>
+    <div class="bar"><div class="row"><span class="lbl">วันที่</span><input type="date" id="sfrom" class="msel1 dinp"><span class="lbl" style="margin:0 6px">ถึง</span><input type="date" id="sto" class="msel1 dinp"><span class="lbl" id="swd" style="margin-left:8px"></span><span class="seg" id="sq" style="margin-left:10px"></span></div></div>
     <div class="kpis" id="s-kpis"></div>
     <div class="card"><div class="hd"><div><h2 id="s-h">Focus Shop</h2><p class="muted" id="s-p"></p></div><button class="btn" id="png-fshop">Download PNG</button></div>
       <div class="tw"><table class="nt" id="t-fshop"></table></div></div>
@@ -635,11 +636,11 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
   var LIMD=function(){ return TODAY>D.last?TODAY:D.last; };
   function rangeSel(fs,ts,qz,days,a,b,go){
     var ok=days.filter(function(d){ return d<=LIMD() || d===a || d===b; });
-    [fs,ts].forEach(function(sel,i){ sel.replaceChildren(); var og=null,cm='';
-      ok.slice().reverse().forEach(function(d){ var m=d.slice(0,7); if(m!==cm){ cm=m; og=document.createElement('optgroup'); og.label=THF[+m.slice(5,7)-1]+' '+(+m.slice(0,4)+543); sel.appendChild(og); }
-        var o=document.createElement('option'); o.value=d; o.textContent=wdl(d)+' '+String(+d.slice(0,4)+543).slice(2); if(d===(i?b:a)) o.selected=true; og.appendChild(o); }); });
-    fs.onchange=function(){ var x=fs.value, y=ts.value; if(x>y) y=x; go(x,y); };
-    ts.onchange=function(){ var x=fs.value, y=ts.value; if(y<x) x=y; go(x,y); };
+    var mn=ok[0], mx=ok[ok.length-1]; [fs,ts].forEach(function(x){ x.min=mn; x.max=mx; }); fs.value=a; ts.value=b;
+    var wz=document.getElementById(fs.id.charAt(0)+'wd'); if(wz) wz.textContent=rgl(a,b);
+    var cl=function(v,dflt){ if(!v) return dflt; if(v<mn) return mn; if(v>mx) return mx; return v; };
+    fs.onchange=function(){ var x=cl(fs.value,a), y=cl(ts.value,b); if(x>y) y=x; go(x,y); };
+    ts.onchange=function(){ var x=cl(fs.value,a), y=cl(ts.value,b); if(y<x) x=y; go(x,y); };
     if(qz){ qz.replaceChildren(); var last=ok.filter(function(d){ return d<=LIMD(); }); last=last[last.length-1]||b;
       var wk=function(d){ var t=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)); var off=(t.getDay()+6)%7; t.setDate(t.getDate()-off); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
       var first=function(x){ return ok.filter(function(d){ return d>=x; })[0]||x; };
