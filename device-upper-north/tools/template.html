@@ -335,13 +335,13 @@ function drawPop(){ var P=D.pop; if(!P){return;} var d=S.dsel, m=d.slice(0,7), d
 function drawPopArea(d,m,dn,N,card){ var P=D.pop, A=P.areas||[]; if(!A.length) return;
   var V=A.map(function(){return {t:0,m:0}}); P.arows.forEach(function(r){ var x=P.adays[r[0]]; if(x.slice(0,7)!==m||x>d) return; V[r[1]].m+=r[2]; if(x===d) V[r[1]].t+=r[2]; });
   var RK={}, ord=A.map(function(x,i){return i}).sort(function(a,b){ var pa=V[a].t/A[a].tg_day, pb=V[b].t/A[b].tg_day; if(pb!==pa) return pb-pa; return V[b].m/A[b].tg_month-V[a].m/A[a].tg_month; });
-  ord.forEach(function(i,k){ var n=k+1; if(n<=3||n>A.length-3) RK[A[i].a]=n; });
-  var row=function(nm,o,cls){ var rr=o.m/dn*N, rk=RK[nm]; return '<tr'+(cls?' class="'+cls+'"':'')+'><td class="rk">'+(rk?'<b style="color:'+(rk<=3?'#1a9e5a':'#d4405c')+'">'+rk+'</b>':'')+'</td><td class="l">'+nm+'</td><td>'+fmt(o.staff)+'</td><td>'+o.tg_day.toFixed(1)+'</td><td><b>'+fmt(o.t)+'</b></td><td>'+pc(o.t,o.tg_day)+'</td><td>'+fmt(o.tg_month)+'</td><td>'+fmt(o.m)+'</td><td>'+pc(o.m,o.tg_month)+'</td><td>'+fmt(Math.round(rr))+'</td><td>'+pc(rr,o.tg_month)+'</td></tr>'; };
+  ord.forEach(function(i,k){ RK[A[i].a]=k+1; });
+  var row=function(nm,o,cls){ var rr=o.m/dn*N, rk=RK[nm]; return '<tr'+(cls?' class="'+cls+'"':'')+'><td class="rk">'+(rk?(rk<=3||rk>A.length-3?'<b style="color:'+(rk<=3?'#1a9e5a':'#d4405c')+'">'+rk+'</b>':'<span class="tag">'+rk+'</span>'):'')+'</td><td class="l">'+nm+'</td><td>'+fmt(o.staff)+'</td><td>'+o.tg_day.toFixed(1)+'</td><td><b>'+fmt(o.t)+'</b></td><td>'+pc(o.t,o.tg_day)+'</td><td>'+fmt(o.tg_month)+'</td><td>'+fmt(o.m)+'</td><td>'+pc(o.m,o.tg_month)+'</td><td>'+fmt(Math.round(rr))+'</td><td>'+pc(rr,o.tg_month)+'</td></tr>'; };
   var add=function(o,x,v){o.staff+=x.staff;o.tg_day+=x.tg_day;o.tg_month+=x.tg_month;o.t+=v.t;o.m+=v.m};
   var Z=function(){return {staff:0,tg_day:0,tg_month:0,t:0,m:0}}, all=Z(), body='';
   ['BMA','UPC II','UPC I'].forEach(function(rg){ var sub=Z(); A.forEach(function(x,i){ if(x.r!==rg) return; var o=Z(); add(o,x,V[i]); add(sub,x,V[i]); body+=row(x.a,o,x.a==='UPC - Upper North'?'un':''); }); add(all,sub,{t:0,m:0}); all.t+=sub.t; all.m+=sub.m; body+=row(rg,sub,'sub'); });
   $('t-pa').innerHTML='<thead><tr><th class="l">#</th><th class="l">Area</th><th>Staff</th><th>TG/Day</th><th>Today</th><th>%Achieve</th><th>TG (×3)</th><th>1–'+dn+' '+TH[+m.slice(5)-1]+'</th><th>%Ach MTD</th><th>RR '+TH[+m.slice(5)-1]+'</th><th>%RR</th></tr></thead><tbody>'+body+'</tbody><tfoot>'+row('รวมทั้งหมด (WW)',all)+'</tfoot>';
-  $('pa-p').textContent=dl(d)+' · Today = ยอดวันที่เลือก · MTD/RR นับถึงวันที่เลือก · TG = พนักงาน Indy × 3 เครื่อง/เดือน · # = อันดับตาม %Achieve วันนี้ (แสดง 3 อันดับแรกและ 3 อันดับสุดท้าย) · แถวสีส้ม = Upper North';
+  $('pa-p').textContent=dl(d)+' · Today = ยอดวันที่เลือก · MTD/RR นับถึงวันที่เลือก · TG = พนักงาน Indy × 3 เครื่อง/เดือน · # = อันดับตาม %Achieve วันนี้ (เขียว = 3 อันดับแรก · แดง = 3 อันดับสุดท้าย) · แถวสีส้ม = Upper North';
   var rrA=all.m/dn*N;
   $('pkpi').innerHTML=card('TG / Day · WW',all.tg_day.toFixed(1)+' <small style="font-size:13px;font-weight:400">เครื่อง/วัน</small>','พนักงาน Indy TG '+fmt(all.staff)+' คน')+
     card('Today · '+dl(d),fmt(all.t)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','ทั้งประเทศ (WW)')+
