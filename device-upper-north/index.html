@@ -277,7 +277,7 @@ function tablePNG(title,subtitle,tbl,fname,strip){
   trs.forEach(function(tr,ri){var kind=tr.parentNode.tagName==='THEAD'?'h':tr.parentNode.tagName==='TFOOT'?'f':'b';
     [].forEach.call(tr.children,function(c,ci){var cl=c.cloneNode(true);if(strip&&ci===0)[].forEach.call(cl.querySelectorAll('.tag'),function(t){t.remove()});
       var b=c.querySelector('b[style]'),sw=c.querySelector('.sw'),bb=!!c.querySelector('b');
-      grid.push({r:ri,c:ci,kind:kind,t:(cl.textContent||'').replace(/\s+/g,' ').replace(/[▼▲]/g,'').trim(),col:b?b.style.color:'',sw:sw?sw.style.background:'',l:ci===0||/(^|\s)l(\s|$)/.test(c.className),alt:/(^|\s)alt(\s|$)/.test(c.className),bold:bb})})});
+      grid.push({r:ri,c:ci,kind:kind,t:(cl.textContent||'').replace(/\s+/g,' ').replace(/[▼▲]/g,'').trim(),col:b?b.style.color:'',sw:sw?sw.style.background:'',l:ci===0||/(^|\s)l(\s|$)/.test(c.className),alt:/(^|\s)alt(\s|$)/.test(c.className),bold:bb||tr.classList.contains('sub')})})});
   var nc=0;grid.forEach(function(g){nc=Math.max(nc,g.c+1)});
   var me=document.createElement('canvas').getContext('2d'),wid=[];for(var i=0;i<nc;i++)wid[i]=44;
   grid.forEach(function(g){me.font=(g.kind==='b'?'':'700 ')+(g.kind==='h'?'13px ':'15px ')+F;wid[g.c]=Math.max(wid[g.c],me.measureText(g.t).width+(g.sw?40:22))});
@@ -290,7 +290,7 @@ function tablePNG(title,subtitle,tbl,fname,strip){
   grid.forEach(function(g){if(g.alt){x.fillStyle='#f0eeea';x.fillRect(xs[g.c],top+rowH*g.r,xs[g.c+1]-xs[g.c],rowH)}});
   var pick=[].map.call(trs,function(tr){return tr.classList.contains('pick')});
   pick.forEach(function(p,r){if(p){x.fillStyle='#e3ecfa';x.fillRect(pad,top+rowH*r,W-2*pad,rowH)}});
-  [].forEach.call(trs,function(tr,r){if(tr.classList.contains('un')){x.fillStyle='#fff6b8';x.fillRect(pad,top+rowH*r,W-2*pad,rowH)}});
+  [].forEach.call(trs,function(tr,r){if(tr.classList.contains('un')||tr.classList.contains('sub')){x.fillStyle=tr.classList.contains('un')?'#fff6b8':'#e3edf9';x.fillRect(pad,top+rowH*r,W-2*pad,rowH)}});
   for(var r=1;r<nr;r++){x.strokeStyle='#efece6';x.beginPath();x.moveTo(pad,top+rowH*(r+1));x.lineTo(W-pad,top+rowH*(r+1));x.stroke()}
   x.strokeStyle='#d8d4cc';x.beginPath();x.moveTo(pad,top+rowH);x.lineTo(W-pad,top+rowH);x.stroke();
   grid.forEach(function(g){var y=top+rowH*g.r+rowH/2+5,x0=xs[g.c],x1=xs[g.c+1];
