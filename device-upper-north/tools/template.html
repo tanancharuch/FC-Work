@@ -239,7 +239,8 @@ function drawShops(){ var rs=rowsFor(cur(),{allS:true}); var k=S.met==='q'?3:4;
   var ar=function(x){return S.ss===x?(S.sd>0?' ▲':' ▼'):''};
   A.forEach(function(a){T.q+=a.q;T.v+=a.v;T.o+=a.o;cols.forEach(function(b){T.b[b]=(T.b[b]||0)+(a.b[b]||0)})});
   var cv=function(v){return v?(k===3?fmt(v):mb(v)):'<span class="zero">–</span>'};
-  $('t-s').innerHTML='<thead><tr><th class="l" data-k="n">สาขา'+ar('n')+'</th><th class="l" data-k="ty">Type'+ar('ty')+'</th><th data-k="q">QTY'+ar('q')+'</th>'+(k===3?'':'<th data-k="v">Net Amount'+ar('v')+'</th>')+(HT?'<th data-k="t">'+(MT?'Target เดือน':'Target')+ar('t')+'</th><th data-k="p">%Ach'+ar('p')+'</th>':'')+(MT?'<th data-k="rr">RR ปิดเดือน'+ar('rr')+'</th><th data-k="rp">%RR'+ar('rp')+'</th>':'')+
+  var BN=S.br>=0?'<span class="sw" style="background:'+COL[D.brands[S.br]]+'"></span>'+D.brands[S.br]+' ':'';
+  $('t-s').innerHTML='<thead><tr><th class="l" data-k="n">สาขา'+ar('n')+'</th><th class="l" data-k="ty">Type'+ar('ty')+'</th><th data-k="q">'+BN+'QTY'+ar('q')+'</th>'+(k===3?'':'<th data-k="v">'+BN+'Net Amount'+ar('v')+'</th>')+(HT?'<th data-k="t">'+BN+(MT?'Target เดือน':'Target')+ar('t')+'</th><th data-k="p">'+BN+'%Ach'+ar('p')+'</th>':'')+(MT?'<th data-k="rr">'+BN+'RR ปิดเดือน'+ar('rr')+'</th><th data-k="rp">'+BN+'%RR'+ar('rp')+'</th>':'')+
     cols.map(function(b,j){return '<th'+(j%2?'':' class="alt"')+' data-k="b'+b+'"><span class="sw" style="background:'+COL[D.brands[b]]+'"></span>'+D.brands[b]+ar('b'+b)+'</th>'}).join('')+(hasO?'<th data-k="o">อื่นๆ'+ar('o')+'</th>':'')+'</tr></thead><tbody>'+
     A.map(function(a){return '<tr data-s="'+a.i+'"'+(a.i===S.shop?' class="pick"':'')+'><td>'+D.shops[a.i].n+'</td><td class="l">'+D.shops[a.i].t+'</td><td><b>'+(a.q?fmt(a.q):'<span class="zero">0</span>')+'</b></td>'+(k===3?'':'<td>'+fmt(a.v)+'</td>')+(HT?'<td>'+cv(a.t)+'</td><td>'+pc(k===3?a.q:a.v,a.t)+'</td>':'')+(MT?'<td><b>'+cv(a.rr)+'</b></td><td>'+pc(a.rr,a.t)+'</td>':'')+
       cols.map(function(b,j){return '<td'+(j%2?'':' class="alt"')+'>'+cv(a.b[b]||0)+'</td>'}).join('')+(hasO?'<td>'+cv(a.o)+'</td>':'')+'</tr>'}).join('')+
@@ -288,7 +289,7 @@ function pngSub(){return [S.day?dl(S.day):'MTD '+TH[+S.mon.slice(5)-1]+' '+(+S.m
 function pngKey(){return (S.day||S.mon+'_MTD')+'_'+(S.met==='q'?'qty':'net')+(S.br>=0?'_'+D.brands[S.br]:'')}
 $('png-s').onclick=function(){tablePNG($('s-h').textContent+' · Upper North',pngSub(),$('t-s'),'device_upper_north_shop_'+pngKey()+'.png',true)};
 $('png-m').onclick=function(){tablePNG('ยอดขายรายรุ่น · Upper North',pngSub()+(S.shop>=0?' · '+D.shops[S.shop].n:''),$('t-m'),'device_upper_north_model_'+pngKey()+'.png',false)};
-function draw(){$('s-h').textContent=TAB==='daily'?'Focus Device Daily':'Focus Device MTD';drawBrands();drawKpi();drawTrend();drawModels();drawShops()}
+function draw(){$('s-h').textContent=(TAB==='daily'?'Focus Device Daily':'Focus Device MTD')+(S.br>=0?' · '+D.brands[S.br]:'');drawBrands();drawKpi();drawTrend();drawModels();drawShops()}
 setTab(location.hash==='#daily'?'daily':'mtd');
 })();
 </script>
