@@ -55,6 +55,18 @@ rows = [[*k, int(v[0]), int(round(v[1]))] for k, v in sorted(agg.items())]
 data = {'label': label, 'days': days, 'brands': brands, 'models': mlist,
         'shops': [{'n': shops[c]['name'], 't': shops[c]['type']} for c in slist], 'rows': rows,
         'tg': {m: [[si[c], brands.index(b), q, n] for c, nm, ty, b, q, n in l if b in brands] for m, l in tgj.items()}}
+pj = root / 'data' / 'pop20.json'
+if pj.exists():
+    P = json.loads(pj.read_text(encoding='utf-8'))
+    pp = d[(d.b == 'TECNO') & (d.m == P['model'])].copy()
+    pp['c'] = pp.DESCRIPTION.str.split(',').str[5].str.strip().str.title()
+    cols = list(pp.groupby('c').q.sum().sort_values(ascending=False).index)
+    pa = defaultdict(lambda: [0, 0])
+    for r in pp.itertuples():
+        k = (days.index(r.day), si[r.SHOP_CODE], cols.index(r.c)); pa[k][0] += r.q; pa[k][1] += r.n
+    P['colors'] = cols
+    P['rows'] = [[*k, int(v[0]), int(round(v[1]))] for k, v in sorted(pa.items())]
+    data['pop'] = P
 payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 html = (root / 'tools' / 'template.html').read_text(encoding='utf-8').replace('__DATA__', payload)
 (root / 'index.html').write_text(html, encoding='utf-8')

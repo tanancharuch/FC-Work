@@ -86,7 +86,7 @@ tbody tr{cursor:pointer}
 <div class="wrap">
 <div class="bar">
   <div><h1>Device Dashboard · Upper North</h1><span class="sub" id="upd"></span></div>
-  <div class="row"><span class="seg" id="tabs"><button data-t="mtd" class="on">MTD</button><button data-t="daily">Daily</button></span></div>
+  <div class="row"><span class="seg" id="tabs"><button data-t="mtd" class="on">MTD</button><button data-t="daily">Daily</button><button data-t="pop">TECNO POP20</button></span></div>
   <div class="row">
     <span class="lbl">เดือน</span><select id="mon"></select>
     <span id="daybox"><span class="lbl">วัน</span> <select id="day"></select></span>
@@ -95,6 +95,7 @@ tbody tr{cursor:pointer}
   <div class="row chips" id="brs"></div>
 </div>
 
+<div id="v-main">
 <div class="kpis" id="kpi"></div>
 
 <div class="two">
@@ -111,6 +112,13 @@ tbody tr{cursor:pointer}
 <div class="sec">
   <div class="sec-h"><div><h2 id="s-h">Focus Device Daily</h2><p>คลิกสาขาเพื่อดูรุ่นที่ขายในสาขานั้น</p></div><button class="btn" id="png-s">⬇ ดาวน์โหลดรูปภาพ</button></div>
   <div class="tw tall"><table id="t-s"></table></div>
+</div>
+</div>
+<div id="v-pop" hidden>
+  <div class="kpis" id="pkpi"></div>
+  <div class="sec"><div class="sec-h"><div><h2 id="pt-h">TECNO POP20C · ยอดรายวัน</h2><p id="pt-p"></p></div></div><div class="stack" id="ptrend"></div></div>
+  <div class="sec"><div class="sec-h"><div><h2 id="ps-h">Focus TECNO POP20C · รายสาขา</h2><p id="ps-p"></p></div><button class="btn" id="png-p">⬇ ดาวน์โหลดรูปภาพ</button></div><div class="tw tall"><table id="t-p"></table></div></div>
+  <p class="lbl" id="p-src"></p>
 </div>
 <p class="lbl">ข้อมูล: TSM Daily Sale Report · บริษัท ไวร์เออ แอนด์ ไวร์เลส · เฉพาะบิล Payment หมวด H/S (มือถือ/แท็บเล็ต) · สาขาในพื้นที่ UPC - Upper North</p>
 </div>
@@ -251,8 +259,9 @@ function drawShops(){ var rs=rowsFor(cur(),{allS:true}); var k=S.met==='q'?3:4;
 
 var TAB='mtd';
 function setTab(t){TAB=t;[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===t)});
-  $('daybox').style.display=t==='daily'?'':'none'; S.day=t==='daily'?S.dsel:''; $('day').value=S.dsel;
-  if(location.hash!==(t==='daily'?'#daily':''))history.replaceState(null,'',location.pathname+(t==='daily'?'#daily':'')); draw()}
+  $('daybox').style.display=t!=='mtd'?'':'none'; S.day=t!=='mtd'?S.dsel:''; $('day').value=S.dsel;
+  $('v-main').hidden=t==='pop'; $('v-pop').hidden=t!=='pop'; $('met').style.display=t==='pop'?'none':''; $('brs').style.display=t==='pop'?'none':'';
+  var hs=t==='mtd'?'':'#'+t; if(location.hash!==hs)history.replaceState(null,'',location.pathname+hs); draw()}
 [].forEach.call($('tabs').children,function(b){b.onclick=function(){setTab(b.dataset.t)}});
 
 function tablePNG(title,subtitle,tbl,fname,strip){
@@ -289,8 +298,35 @@ function pngSub(){return [S.day?dl(S.day):'MTD '+TH[+S.mon.slice(5)-1]+' '+(+S.m
 function pngKey(){return (S.day||S.mon+'_MTD')+'_'+(S.met==='q'?'qty':'net')+(S.br>=0?'_'+D.brands[S.br]:'')}
 $('png-s').onclick=function(){tablePNG($('s-h').textContent+' · Upper North',pngSub(),$('t-s'),'device_upper_north_shop_'+pngKey()+'.png',true)};
 $('png-m').onclick=function(){tablePNG('ยอดขายรายรุ่น · Upper North',pngSub()+(S.shop>=0?' · '+D.shops[S.shop].n:''),$('t-m'),'device_upper_north_model_'+pngKey()+'.png',false)};
-function draw(){$('s-h').textContent=(TAB==='daily'?'Focus Device Daily':'Focus Device MTD')+(S.br>=0?' · '+D.brands[S.br]:'');drawBrands();drawKpi();drawTrend();drawModels();drawShops()}
-setTab(location.hash==='#daily'?'daily':'mtd');
+function drawPop(){ var P=D.pop; if(!P){return;} var d=S.dsel, m=d.slice(0,7), dn=+d.slice(8), N=dim(m), dsm=D.days.filter(function(x){return x.slice(0,7)===m});
+  var tq=0, mq=0, B={}, Sx=D.shops.map(function(s,i){return {i:i,t:0,m:0,c:{}}}), byDay={};
+  P.rows.forEach(function(r){ var x=D.days[r[0]]; if(x.slice(0,7)!==m||x>d) return; mq+=r[3]; byDay[x]=(byDay[x]||0)+r[3]; var a=Sx[r[1]]; a.m+=r[3]; a.c[r[2]]=(a.c[r[2]]||0)+r[3]; if(x===d){tq+=r[3]; a.t+=r[3];} });
+  var rr=mq/dn*N, TGd=P.tg_day, TGm=P.tg_month, need=Math.max(TGm-mq,0)/Math.max(N-dn,1);
+  var card=function(l,v,s){return '<div class="card"><div class="k-l">'+l+'</div><div class="k-v">'+v+'</div><div class="k-s">'+s+'</div></div>'};
+  $('pkpi').innerHTML=card('TG / Day · Upper North',String(TGd)+' <small style="font-size:13px;font-weight:400">เครื่อง/วัน</small>','พนักงาน Indy TG '+P.staff+' คน')+
+    card('Today · '+dl(d),fmt(tq)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','เฉพาะรุ่น '+P.title)+
+    card('%Achieve (วันนี้)',pc(tq,TGd),'<span class="t" style="display:block;height:6px;background:var(--line);border-radius:3px;margin-top:6px"><i style="display:block;height:6px;border-radius:3px;background:#d9770b;width:'+Math.min(100,100*tq/TGd)+'%"></i></span>')+
+    card('TG เดือน (×3)',fmt(TGm)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','เป้ารวมทั้งเดือน ('+P.staff+' × 3)')+
+    card('1–'+dn+' '+TH[+m.slice(5)-1]+' (MTD)',fmt(mq)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','%Ach '+pc(mq,TGm)+' ของเป้าเดือน')+
+    card('RR '+TH[+m.slice(5)-1],fmt(rr),'%RR '+pc(rr,TGm)+' · ต้องทำ '+need.toFixed(1)+'/วัน อีก '+(N-dn)+' วัน');
+  var mx=Math.max.apply(null,dsm.map(function(x){return byDay[x]||0}).concat([TGd,1]));
+  $('ptrend').style.position='relative';
+  $('ptrend').innerHTML='<div style="position:absolute;left:0;right:0;bottom:'+(18+180*TGd/mx)+'px;border-top:2px dashed #d9770b;pointer-events:none"><span style="position:absolute;right:0;top:-16px;font-size:10px;color:#d9770b;background:var(--panel);padding:0 3px">TG/Day '+TGd+'</span></div>'+
+    dsm.map(function(x){var v=byDay[x]||0;return '<div class="col'+(x===d?' on':'')+'" data-d="'+x+'" title="'+dl(x)+': '+v+'"><span class="v">'+v+'</span><div class="s" style="height:'+(180*v/mx)+'px"><i style="height:100%;background:'+(v>=TGd?'#1a9e5a':COL.TECNO)+'"></i></div><span class="d">'+(+x.slice(8))+'</span></div>'}).join('');
+  [].forEach.call($('ptrend').querySelectorAll('.col'),function(c){c.onclick=function(){S.dsel=S.day=c.dataset.d;$('day').value=S.dsel;draw()}});
+  $('pt-p').textContent=TH[+m.slice(5)-1]+' · '+P.title+' · Upper North · แท่งสีเขียว = ถึง TG/Day · คลิกแท่งเพื่อเลือกวัน';
+  var TR={'Matching':0,'Non Matching':1,'COCO':2};
+  Sx.sort(function(a,b){var ra=TR[D.shops[a.i].t],rb=TR[D.shops[b.i].t];ra=ra==null?9:ra;rb=rb==null?9:rb;return (ra-rb)||(b.m-a.m)||(b.t-a.t)});
+  var T={t:0,m:0,c:{}}; Sx.forEach(function(a){T.t+=a.t;T.m+=a.m;P.colors.forEach(function(c,j){T.c[j]=(T.c[j]||0)+(a.c[j]||0)})});
+  var z=function(v){return v?fmt(v):'<span class="zero">–</span>'};
+  $('t-p').innerHTML='<thead><tr><th class="l">สาขา</th><th class="l">Type</th><th>Today</th><th>1–'+dn+' '+TH[+m.slice(5)-1]+'</th><th>RR '+TH[+m.slice(5)-1]+'</th><th>Share MTD</th>'+P.colors.map(function(c,j){return '<th'+(j%2?'':' class="alt"')+'>'+c+'</th>'}).join('')+'</tr></thead><tbody>'+
+    Sx.map(function(a){return '<tr><td>'+D.shops[a.i].n+'</td><td class="l">'+D.shops[a.i].t+'</td><td><b>'+z(a.t)+'</b></td><td>'+z(a.m)+'</td><td>'+z(Math.round(a.m/dn*N))+'</td><td class="tag">'+(T.m?(100*a.m/T.m).toFixed(1)+'%':'–')+'</td>'+P.colors.map(function(c,j){return '<td'+(j%2?'':' class="alt"')+'>'+z(a.c[j]||0)+'</td>'}).join('')+'</tr>'}).join('')+
+    '</tbody><tfoot><tr><td>รวม '+Sx.length+' สาขา</td><td></td><td>'+fmt(T.t)+'</td><td>'+fmt(T.m)+'</td><td>'+fmt(Math.round(rr))+'</td><td>100%</td>'+P.colors.map(function(c,j){return '<td'+(j%2?'':' class="alt"')+'>'+fmt(T.c[j]||0)+'</td>'}).join('')+'</tr></tfoot>';
+  $('ps-p').textContent=dl(d)+' · Today = ยอดวันที่เลือก · MTD และ RR นับถึงวันที่เลือก · แยกยอด MTD ตามสี';
+  $('p-src').textContent='Target: '+P.source+' · เป้ารายสาขายังไม่มี (ต้องใช้จำนวนพนักงานรายสาขา)'; }
+$('png-p').onclick=function(){tablePNG('Focus TECNO POP20C · Upper North',dl(S.dsel)+' · Today / MTD / RR',$('t-p'),'tecno_pop20_upper_north_'+S.dsel+'.png',false)};
+function draw(){if(TAB==='pop'){drawPop();return;}$('s-h').textContent=(TAB==='daily'?'Focus Device Daily':'Focus Device MTD')+(S.br>=0?' · '+D.brands[S.br]:'');drawBrands();drawKpi();drawTrend();drawModels();drawShops()}
+setTab(location.hash==='#daily'?'daily':location.hash==='#pop'&&D.pop?'pop':'mtd');
 })();
 </script>
 </body>
