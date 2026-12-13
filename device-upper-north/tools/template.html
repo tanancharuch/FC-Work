@@ -326,10 +326,10 @@ function drawPop(){ var P=D.pop; if(!P){return;} var d=S.dsel, m=d.slice(0,7), d
   Sx.sort(function(a,b){var ra=TR[D.shops[a.i].t],rb=TR[D.shops[b.i].t];ra=ra==null?9:ra;rb=rb==null?9:rb;return (ra-rb)||(b.m-a.m)||(b.t-a.t)});
   var T={t:0,m:0,c:{}}; Sx.forEach(function(a){T.t+=a.t;T.m+=a.m;P.colors.forEach(function(c,j){T.c[j]=(T.c[j]||0)+(a.c[j]||0)})});
   var z=function(v){return v?fmt(v):'<span class="zero">–</span>'};
-  $('t-p').innerHTML='<thead><tr><th class="l">สาขา</th><th class="l">Type</th><th>Today</th><th>1–'+dn+' '+TH[+m.slice(5)-1]+'</th><th>RR '+TH[+m.slice(5)-1]+'</th><th>Share MTD</th>'+P.colors.map(function(c,j){return '<th'+(j%2?'':' class="alt"')+'>'+c+'</th>'}).join('')+'</tr></thead><tbody>'+
-    Sx.map(function(a){return '<tr><td>'+D.shops[a.i].n+'</td><td class="l">'+D.shops[a.i].t+'</td><td><b>'+z(a.t)+'</b></td><td>'+z(a.m)+'</td><td>'+z(Math.round(a.m/dn*N))+'</td><td class="tag">'+(T.m?(100*a.m/T.m).toFixed(1)+'%':'–')+'</td>'+P.colors.map(function(c,j){return '<td'+(j%2?'':' class="alt"')+'>'+z(a.c[j]||0)+'</td>'}).join('')+'</tr>'}).join('')+
-    '</tbody><tfoot><tr><td>รวม '+Sx.length+' สาขา</td><td></td><td>'+fmt(T.t)+'</td><td>'+fmt(T.m)+'</td><td>'+fmt(Math.round(rr))+'</td><td>100%</td>'+P.colors.map(function(c,j){return '<td'+(j%2?'':' class="alt"')+'>'+fmt(T.c[j]||0)+'</td>'}).join('')+'</tr></tfoot>';
-  $('ps-p').textContent=dl(d)+' · Today = ยอดวันที่เลือก · MTD และ RR นับถึงวันที่เลือก · แยกยอด MTD ตามสี';
+  $('t-p').innerHTML='<thead><tr><th class="l">สาขา</th><th class="l">Type</th><th>Today</th><th>1–'+dn+' '+TH[+m.slice(5)-1]+'</th><th>RR '+TH[+m.slice(5)-1]+'</th></tr></thead><tbody>'+
+    Sx.map(function(a){return '<tr><td>'+D.shops[a.i].n+'</td><td class="l">'+D.shops[a.i].t+'</td><td><b>'+z(a.t)+'</b></td><td>'+z(a.m)+'</td><td>'+z(Math.round(a.m/dn*N))+'</td></tr>'}).join('')+
+    '</tbody><tfoot><tr><td>รวม '+Sx.length+' สาขา</td><td></td><td>'+fmt(T.t)+'</td><td>'+fmt(T.m)+'</td><td>'+fmt(Math.round(rr))+'</td></tr></tfoot>';
+  $('ps-p').textContent=dl(d)+' · Today = ยอดวันที่เลือก · MTD และ RR นับถึงวันที่เลือก';
   $('p-src').textContent='Target: '+P.source+' · เป้ารายสาขายังไม่มี (ต้องใช้จำนวนพนักงานรายสาขา)'; }
 function drawPopArea(d,m,dn,N,card){ var P=D.pop, A=P.areas||[]; if(!A.length) return;
   var V=A.map(function(){return {t:0,m:0}}); P.arows.forEach(function(r){ var x=P.adays[r[0]]; if(x.slice(0,7)!==m||x>d) return; V[r[1]].m+=r[2]; if(x===d) V[r[1]].t+=r[2]; });
