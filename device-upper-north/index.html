@@ -75,7 +75,7 @@ tbody tr{cursor:pointer}
 .flt button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0}
 .zero{color:var(--muted)}
 #t-pa tr.sub td{background:#e3edf9;font-weight:700}
-#t-pa tr.un td{background:#fff4df}
+#t-pa tr.un td{background:#fff6b8}
 #t-pa tfoot td{font-weight:700}
 #t-pa td.rk{width:34px;text-align:center}
 #t-s .alt{box-shadow:inset 0 0 0 99px rgba(120,110,95,.09)}
@@ -276,8 +276,8 @@ function tablePNG(title,subtitle,tbl,fname,strip){
   var trs=[].slice.call(tbl.querySelectorAll('thead tr, tbody tr, tfoot tr')),grid=[];
   trs.forEach(function(tr,ri){var kind=tr.parentNode.tagName==='THEAD'?'h':tr.parentNode.tagName==='TFOOT'?'f':'b';
     [].forEach.call(tr.children,function(c,ci){var cl=c.cloneNode(true);if(strip&&ci===0)[].forEach.call(cl.querySelectorAll('.tag'),function(t){t.remove()});
-      var b=c.querySelector('b[style]'),sw=c.querySelector('.sw');
-      grid.push({r:ri,c:ci,kind:kind,t:(cl.textContent||'').replace(/\s+/g,' ').replace(/[▼▲]/g,'').trim(),col:b?b.style.color:'',sw:sw?sw.style.background:'',l:ci===0||/(^|\s)l(\s|$)/.test(c.className),alt:/(^|\s)alt(\s|$)/.test(c.className)})})});
+      var b=c.querySelector('b[style]'),sw=c.querySelector('.sw'),bb=!!c.querySelector('b');
+      grid.push({r:ri,c:ci,kind:kind,t:(cl.textContent||'').replace(/\s+/g,' ').replace(/[▼▲]/g,'').trim(),col:b?b.style.color:'',sw:sw?sw.style.background:'',l:ci===0||/(^|\s)l(\s|$)/.test(c.className),alt:/(^|\s)alt(\s|$)/.test(c.className),bold:bb})})});
   var nc=0;grid.forEach(function(g){nc=Math.max(nc,g.c+1)});
   var me=document.createElement('canvas').getContext('2d'),wid=[];for(var i=0;i<nc;i++)wid[i]=44;
   grid.forEach(function(g){me.font=(g.kind==='b'?'':'700 ')+(g.kind==='h'?'13px ':'15px ')+F;wid[g.c]=Math.max(wid[g.c],me.measureText(g.t).width+(g.sw?40:22))});
@@ -290,12 +290,13 @@ function tablePNG(title,subtitle,tbl,fname,strip){
   grid.forEach(function(g){if(g.alt){x.fillStyle='#f0eeea';x.fillRect(xs[g.c],top+rowH*g.r,xs[g.c+1]-xs[g.c],rowH)}});
   var pick=[].map.call(trs,function(tr){return tr.classList.contains('pick')});
   pick.forEach(function(p,r){if(p){x.fillStyle='#e3ecfa';x.fillRect(pad,top+rowH*r,W-2*pad,rowH)}});
+  [].forEach.call(trs,function(tr,r){if(tr.classList.contains('un')){x.fillStyle='#fff6b8';x.fillRect(pad,top+rowH*r,W-2*pad,rowH)}});
   for(var r=1;r<nr;r++){x.strokeStyle='#efece6';x.beginPath();x.moveTo(pad,top+rowH*(r+1));x.lineTo(W-pad,top+rowH*(r+1));x.stroke()}
   x.strokeStyle='#d8d4cc';x.beginPath();x.moveTo(pad,top+rowH);x.lineTo(W-pad,top+rowH);x.stroke();
   grid.forEach(function(g){var y=top+rowH*g.r+rowH/2+5,x0=xs[g.c],x1=xs[g.c+1];
     if(g.kind==='f'&&g.c===0){x.strokeStyle='#bdb7ad';x.beginPath();x.moveTo(pad,top+rowH*g.r);x.lineTo(W-pad,top+rowH*g.r);x.stroke();x.fillStyle='#f6f5f2';x.fillRect(pad,top+rowH*g.r+1,W-2*pad,rowH-1)}});
   grid.forEach(function(g){var y=top+rowH*g.r+rowH/2+5,x0=xs[g.c],x1=xs[g.c+1];
-    x.font=(g.kind==='b'&&!g.col?'':'700 ')+(g.kind==='h'?'12px ':'15px ')+F;
+    x.font=(g.kind==='b'&&!g.col&&!g.bold?'':'700 ')+(g.kind==='h'?'12px ':'15px ')+F;
     x.fillStyle=g.kind==='h'?'#6f6b64':(g.col||'#1b1a18');
     if(g.l){var tx=x0+6;if(g.sw){x.fillStyle=g.sw;x.beginPath();x.arc(tx+5,y-5,5,0,7);x.fill();tx+=16;x.fillStyle=g.kind==='h'?'#6f6b64':'#1b1a18'}x.textAlign='left';x.fillText(g.t,tx,y)}
     else{x.textAlign='right';x.fillText(g.t,x1-6,y);if(g.sw&&g.kind==='h'){x.fillStyle=g.sw;x.beginPath();x.arc(x1-17-x.measureText(g.t).width,y-4,4.5,0,7);x.fill()}}});
@@ -341,7 +342,7 @@ function drawPopArea(d,m,dn,N,card){ var P=D.pop, A=P.areas||[]; if(!A.length) r
   var Z=function(){return {staff:0,tg_day:0,tg_month:0,t:0,m:0}}, all=Z(), body='';
   ['BMA','UPC II','UPC I'].forEach(function(rg){ var sub=Z(); A.forEach(function(x,i){ if(x.r!==rg) return; var o=Z(); add(o,x,V[i]); add(sub,x,V[i]); body+=row(x.a,o,x.a==='UPC - Upper North'?'un':''); }); add(all,sub,{t:0,m:0}); all.t+=sub.t; all.m+=sub.m; body+=row(rg,sub,'sub'); });
   $('t-pa').innerHTML='<thead><tr><th class="l">#</th><th class="l">Area</th><th>Staff</th><th>TG/Day</th><th>Today</th><th>%Achieve</th><th>TG (×3)</th><th>1–'+dn+' '+TH[+m.slice(5)-1]+'</th><th>%Ach MTD</th><th>RR '+TH[+m.slice(5)-1]+'</th><th>%RR</th></tr></thead><tbody>'+body+'</tbody><tfoot>'+row('รวมทั้งหมด (WW)',all)+'</tfoot>';
-  $('pa-p').textContent=dl(d)+' · Today = ยอดวันที่เลือก · MTD/RR นับถึงวันที่เลือก · TG = พนักงาน Indy × 3 เครื่อง/เดือน · # = อันดับตาม %Achieve วันนี้ (เขียว = 3 อันดับแรก · แดง = 3 อันดับสุดท้าย) · แถวสีส้ม = Upper North';
+  $('pa-p').textContent=dl(d)+' · Today = ยอดวันที่เลือก · MTD/RR นับถึงวันที่เลือก · TG = พนักงาน Indy × 3 เครื่อง/เดือน · # = อันดับตาม %Achieve วันนี้ (เขียว = 3 อันดับแรก · แดง = 3 อันดับสุดท้าย) · แถวสีเหลือง = Upper North';
   var rrA=all.m/dn*N;
   $('pkpi').innerHTML=card('TG / Day · WW',all.tg_day.toFixed(1)+' <small style="font-size:13px;font-weight:400">เครื่อง/วัน</small>','พนักงาน Indy TG '+fmt(all.staff)+' คน')+
     card('Today · '+dl(d),fmt(all.t)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','ทั้งประเทศ (WW)')+
