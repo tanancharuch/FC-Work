@@ -97,6 +97,11 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
 #d-kpis{margin:10px 0}
 @media (prefers-color-scheme:dark){#t-day tr.sub td{background:rgba(58,120,212,.18)}}
 #t-day tfoot td{font-weight:700}
+#t-day.bal{table-layout:fixed;width:100%;max-width:1100px;margin:0 auto}
+#t-day.bal th,#t-day.bal td{padding:9px 14px}
+#t-day.bal th:not(.l),#t-day.bal td:not(.l){text-align:center}
+#t-day.bal col.ca{width:30%}
+#t-day.bal tbody tr:not(.sub):hover td{background:rgba(58,120,212,.06)}
 .dinp{min-width:0;width:auto}
 .msel1{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:var(--fg);min-width:150px}
 #t-fshop tfoot td{font-weight:700}
@@ -559,6 +564,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
     var nc=0; grid.forEach(function(g){ nc=Math.max(nc,g.c+g.cs); });
     var meas=document.createElement('canvas').getContext('2d'), wid=[]; for(var i=0;i<nc;i++) wid[i]=44;
     grid.forEach(function(g){ if(g.cs===1){ meas.font=(g.kind==='b'?'':'700 ')+(g.kind==='h'?'13px ':'15px ')+F; wid[g.c]=Math.max(wid[g.c], meas.measureText(g.t).width+22); } });
+    var BAL=tbl.classList.contains('bal'); if(BAL){ var mw=110; for(i=1;i<nc;i++) mw=Math.max(mw,wid[i]); for(i=1;i<nc;i++) wid[i]=mw; wid[0]=Math.max(wid[0]+30,230); }
     var pad=30, xs=[pad]; for(i=0;i<nc;i++) xs.push(xs[i]+wid[i]);
     var W=Math.max(700, xs[nc]+pad), rowH=32, top=96, nr=trs.length, H=top+rowH*nr+50, sc=2;
     var cv=document.createElement('canvas'); cv.width=W*sc; cv.height=H*sc; var x=cv.getContext('2d'); x.scale(sc,sc);
@@ -578,7 +584,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
       x.font=(g.kind==='b'&&!g.gT&&!g.sub?'':'700 ')+(g.kind==='h'?(g.grp?'14px ':'12px '):'15px ')+F;
       x.fillStyle = g.kind==='h' ? (g.grp?'#1b1a18':'#6f6b64') : g.good ? '#1a7f37' : g.bad ? '#c62828' : '#1b1a18';
       if(g.grp){ x.textAlign='center'; x.fillText(g.t,(x0+x1)/2,y); }
-      else if(g.l){ x.textAlign='left'; x.fillText(g.t,x0+6,y); } else { x.textAlign='right'; x.fillText(g.t,x1-6,y); }
+      else if(g.l){ x.textAlign='left'; x.fillText(g.t,x0+6,y); } else if(BAL){ x.textAlign='center'; x.fillText(g.t,(x0+x1)/2,y); } else { x.textAlign='right'; x.fillText(g.t,x1-6,y); }
     });
     x.textAlign='left'; x.fillStyle='#8a857d'; x.font='12px '+F; x.fillText('ข้อมูลจาก TSM (สาขา WW) · ยอดขายถึง '+D.updated+' · แดง = มี Target แต่ยังไม่มียอด · เขียว = ถึง Target',pad,H-20);
     var a=document.createElement('a'); a.download=fname; a.href=cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
@@ -597,7 +603,7 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
     var mk=function(m){ return MK.some(function(x){ return x[0]===m && m!=='Others'; }) ? m : 'Others'; };
     var V={}; AREAS.forEach(function(a){ V[a.area]={}; MK.forEach(function(x){ V[a.area][x[0]]=0; }); });
     R.forEach(function(r){ if(!inR(r.d,d0,day)) return; var a=SH[r.s].a; if(!V[a]) return; V[a][mk(r.m)]+=r.q; });
-    var tb=$('t-day'); tb.replaceChildren(); var th=el('thead'), h1=el('tr'), h2=el('tr');
+    var tb=$('t-day'); tb.replaceChildren(); tb.classList.remove('bal'); var th=el('thead'), h1=el('tr'), h2=el('tr');
     var c0=el('th','l','Area'); c0.rowSpan=2; h1.appendChild(c0);
     MK.forEach(function(x,i){ var g=i%2===0?'g18':''; var c=el('th',('grp '+g).trim(),x[1]); c.colSpan=2; h1.appendChild(c); h2.appendChild(el('th',g||null,'TG')); h2.appendChild(el('th',g||null,'ขาย')); });
     var cT=el('th','grp gT','Total iPhone'); cT.colSpan=3; h1.appendChild(cT); ['Target','ขาย','%ACH'].forEach(function(t){ h2.appendChild(el('th','gT',t)); });
@@ -660,7 +666,8 @@ tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border
     if(MODEL){ var all=drawDayModel(day,TGd,d0,ST.rt); all.tn=all.t-all.tg; var pc=function(v,t){ return t ? Math.round(v/t*100) : null; }; dayKpis(day,all,pc,d0); return; }
     var V={}; AREAS.forEach(function(a){ V[a.area]={g:0,n:0}; });
     R.forEach(function(r){ if(!inR(r.d,d0,day)) return; var a=SH[r.s].a; if(!V[a]) return; if(TOP[r.m]) V[a].g+=r.q; else V[a].n+=r.q; });
-    var order=(DT.regions||['BMA','UPC II','UPC I']), tb=$('t-day'); tb.replaceChildren();
+    var order=(DT.regions||['BMA','UPC II','UPC I']), tb=$('t-day'); tb.replaceChildren(); tb.classList.add('bal');
+    var cg=document.createElement('colgroup'), c1=document.createElement('col'); c1.className='ca'; cg.appendChild(c1); tb.appendChild(cg);
     var TV=function(a){ var v=TGd[a]; if(v==null) return {t:0,tg:null,tn:null}; if(typeof v==='number') return {t:v,tg:null,tn:null}; return {t:v.T,tg:v.g,tn:v.T-v.g}; };
     var SPLIT=Object.keys(TGd).some(function(a){ return typeof TGd[a]==='object'; });
     var th=el('thead'), hr=el('tr');
