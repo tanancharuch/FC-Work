@@ -8,7 +8,9 @@ import pandas as pd
 root = pathlib.Path(__file__).resolve().parent.parent
 src, shopmap, label = sys.argv[1], sys.argv[2], sys.argv[3]
 d = pd.read_csv(StringIO(open(src, 'rb').read().decode('cp874', errors='replace')), dtype=str, keep_default_na=False)
-shops = {r['shop']: r for r in csv.DictReader(open(shopmap, encoding='utf-8')) if r['area'].strip() == 'UPC - Upper North'}
+allmap = {r['shop']: r for r in csv.DictReader(open(shopmap, encoding='utf-8'))}
+shops = {c: r for c, r in allmap.items() if r['area'].strip() == 'UPC - Upper North'}
+dall = d[d.COMPANY_NAME.str.contains('ไวร์') & (d.ORDER_STATUS == 'Payment') & d.DESCRIPTION.str.startswith('H/S,TECNO,POP20C')].copy()
 d = d[d.COMPANY_NAME.str.contains('ไวร์') & (d.ORDER_STATUS == 'Payment') & d.DESCRIPTION.str.startswith('H/S,') & d.SHOP_CODE.isin(shops)]
 d = d.assign(day=pd.to_datetime(d.BILL_DATE, format='%m/%d/%Y %I:%M:%S %p').dt.strftime('%Y-%m-%d'))
 d = d[d.day >= '2026-11-16']
@@ -66,6 +68,14 @@ if pj.exists():
         k = (days.index(r.day), si[r.SHOP_CODE], cols.index(r.c)); pa[k][0] += r.q; pa[k][1] += r.n
     P['colors'] = cols
     P['rows'] = [[*k, int(v[0]), int(round(v[1]))] for k, v in sorted(pa.items())]
+    dall['day'] = pd.to_datetime(dall.BILL_DATE, format='%m/%d/%Y %I:%M:%S %p').dt.strftime('%Y-%m-%d')
+    dall['ar'] = dall.SHOP_CODE.map(lambda c: allmap.get(c, {}).get('area', ''))
+    dall['q'] = pd.to_numeric(dall.QTY, errors='coerce').fillna(0)
+    an = [x['a'] for x in P.get('areas', [])]
+    dall = dall[dall.ar.isin(an) & (dall.day >= '2026-11-16')]
+    P['adays'] = sorted(dall.day.unique())
+    g = dall.groupby(['day', 'ar']).q.sum()
+    P['arows'] = [[P['adays'].index(dy), an.index(a), int(v)] for (dy, a), v in g.items()]
     data['pop'] = P
 payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 html = (root / 'tools' / 'template.html').read_text(encoding='utf-8').replace('__DATA__', payload)

@@ -1,2 +1,120 @@
-{"model":"POP20C","title":"TECNO POP20C 4G","staff":92,"tg_day":9.6,"tg_month":276,
- "source":"เป้า Indy TG · 3 เครื่อง/คน/เดือน · Upper North 92 คน (จาก TECNO POP20C 4G Dashboard)"}
+{
+ "model": "POP20C",
+ "title": "TECNO POP20C 4G",
+ "staff": 92,
+ "tg_day": 9.6,
+ "tg_month": 276,
+ "source": "เป้า Indy TG · 3 เครื่อง/คน/เดือน · Upper North 92 คน (จาก TECNO POP20C 4G Dashboard)",
+ "areas": [
+  {
+   "a": "BMA I - North West",
+   "r": "BMA",
+   "staff": 159,
+   "tg_day": 17.2,
+   "tg_month": 477
+  },
+  {
+   "a": "BMA II - South West",
+   "r": "BMA",
+   "staff": 117,
+   "tg_day": 12.5,
+   "tg_month": 351
+  },
+  {
+   "a": "BMA III - North East",
+   "r": "BMA",
+   "staff": 121,
+   "tg_day": 13.1,
+   "tg_month": 363
+  },
+  {
+   "a": "BMA IV - South East",
+   "r": "BMA",
+   "staff": 122,
+   "tg_day": 13.2,
+   "tg_month": 366
+  },
+  {
+   "a": "BMA V - Central",
+   "r": "BMA",
+   "staff": 130,
+   "tg_day": 13.9,
+   "tg_month": 390
+  },
+  {
+   "a": "UPC - Central",
+   "r": "UPC II",
+   "staff": 60,
+   "tg_day": 6.5,
+   "tg_month": 180
+  },
+  {
+   "a": "UPC - East",
+   "r": "UPC II",
+   "staff": 85,
+   "tg_day": 9.3,
+   "tg_month": 255
+  },
+  {
+   "a": "UPC - Lower South",
+   "r": "UPC II",
+   "staff": 47,
+   "tg_day": 5.1,
+   "tg_month": 141
+  },
+  {
+   "a": "UPC - Upper South",
+   "r": "UPC II",
+   "staff": 73,
+   "tg_day": 7.9,
+   "tg_month": 219
+  },
+  {
+   "a": "UPC - West",
+   "r": "UPC II",
+   "staff": 83,
+   "tg_day": 8.9,
+   "tg_month": 249
+  },
+  {
+   "a": "UPC - Central Northeast",
+   "r": "UPC I",
+   "staff": 91,
+   "tg_day": 9.6,
+   "tg_month": 273
+  },
+  {
+   "a": "UPC - Lower North",
+   "r": "UPC I",
+   "staff": 47,
+   "tg_day": 4.9,
+   "tg_month": 141
+  },
+  {
+   "a": "UPC - Lower Northeast",
+   "r": "UPC I",
+   "staff": 146,
+   "tg_day": 15.4,
+   "tg_month": 438
+  },
+  {
+   "a": "UPC - Upper North",
+   "r": "UPC I",
+   "staff": 92,
+   "tg_day": 9.6,
+   "tg_month": 276
+  },
+  {
+   "a": "UPC - Upper Northeast",
+   "r": "UPC I",
+   "staff": 124,
+   "tg_day": 12.9,
+   "tg_month": 372
+  }
+ ],
+ "total": {
+  "staff": 1497,
+  "tg_day": 160.0,
+  "tg_month": 4491
+ }
+}

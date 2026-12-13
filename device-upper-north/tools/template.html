@@ -74,6 +74,9 @@ tbody tr{cursor:pointer}
 .flt{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:3px 10px;font-size:12px}
 .flt button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0}
 .zero{color:var(--muted)}
+#t-pa tr.sub td{background:#e3edf9;font-weight:700}
+#t-pa tr.un td{background:#fff4df}
+#t-pa tfoot td{font-weight:700}
 #t-s .alt{box-shadow:inset 0 0 0 99px rgba(120,110,95,.09)}
 
 #t-dy td,#t-dy th{padding:6px 7px}
@@ -116,6 +119,9 @@ tbody tr{cursor:pointer}
 </div>
 <div id="v-pop" hidden>
   <div class="kpis" id="pkpi"></div>
+  <div class="sec"><div class="sec-h"><div><h2>TECNO POP20C · สรุปตาม Area (ทั้งประเทศ WW)</h2><p id="pa-p"></p></div><button class="btn" id="png-pa">⬇ ดาวน์โหลดรูปภาพ</button></div><div class="tw"><table id="t-pa"></table></div></div>
+  <h2 style="margin:22px 0 8px;font-size:18px">Upper North</h2>
+  <div class="kpis" id="pkpi2"></div>
   <div class="sec"><div class="sec-h"><div><h2 id="pt-h">TECNO POP20C · ยอดรายวัน</h2><p id="pt-p"></p></div></div><div class="stack" id="ptrend"></div></div>
   <div class="sec"><div class="sec-h"><div><h2 id="ps-h">Focus TECNO POP20C · รายสาขา</h2><p id="ps-p"></p></div><button class="btn" id="png-p">⬇ ดาวน์โหลดรูปภาพ</button></div><div class="tw tall"><table id="t-p"></table></div></div>
   <p class="lbl" id="p-src"></p>
@@ -303,12 +309,13 @@ function drawPop(){ var P=D.pop; if(!P){return;} var d=S.dsel, m=d.slice(0,7), d
   P.rows.forEach(function(r){ var x=D.days[r[0]]; if(x.slice(0,7)!==m||x>d) return; mq+=r[3]; byDay[x]=(byDay[x]||0)+r[3]; var a=Sx[r[1]]; a.m+=r[3]; a.c[r[2]]=(a.c[r[2]]||0)+r[3]; if(x===d){tq+=r[3]; a.t+=r[3];} });
   var rr=mq/dn*N, TGd=P.tg_day, TGm=P.tg_month, need=Math.max(TGm-mq,0)/Math.max(N-dn,1);
   var card=function(l,v,s){return '<div class="card"><div class="k-l">'+l+'</div><div class="k-v">'+v+'</div><div class="k-s">'+s+'</div></div>'};
-  $('pkpi').innerHTML=card('TG / Day · Upper North',String(TGd)+' <small style="font-size:13px;font-weight:400">เครื่อง/วัน</small>','พนักงาน Indy TG '+P.staff+' คน')+
+  $('pkpi2').innerHTML=card('TG / Day · Upper North',String(TGd)+' <small style="font-size:13px;font-weight:400">เครื่อง/วัน</small>','พนักงาน Indy TG '+P.staff+' คน')+
     card('Today · '+dl(d),fmt(tq)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','เฉพาะรุ่น '+P.title)+
     card('%Achieve (วันนี้)',pc(tq,TGd),'<span class="t" style="display:block;height:6px;background:var(--line);border-radius:3px;margin-top:6px"><i style="display:block;height:6px;border-radius:3px;background:#d9770b;width:'+Math.min(100,100*tq/TGd)+'%"></i></span>')+
     card('TG เดือน (×3)',fmt(TGm)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','เป้ารวมทั้งเดือน ('+P.staff+' × 3)')+
     card('1–'+dn+' '+TH[+m.slice(5)-1]+' (MTD)',fmt(mq)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','%Ach '+pc(mq,TGm)+' ของเป้าเดือน')+
     card('RR '+TH[+m.slice(5)-1],fmt(rr),'%RR '+pc(rr,TGm)+' · ต้องทำ '+need.toFixed(1)+'/วัน อีก '+(N-dn)+' วัน');
+  drawPopArea(d,m,dn,N,card);
   var mx=Math.max.apply(null,dsm.map(function(x){return byDay[x]||0}).concat([TGd,1]));
   $('ptrend').style.position='relative';
   $('ptrend').innerHTML='<div style="position:absolute;left:0;right:0;bottom:'+(18+180*TGd/mx)+'px;border-top:2px dashed #d9770b;pointer-events:none"><span style="position:absolute;right:0;top:-16px;font-size:10px;color:#d9770b;background:var(--panel);padding:0 3px">TG/Day '+TGd+'</span></div>'+
@@ -324,6 +331,22 @@ function drawPop(){ var P=D.pop; if(!P){return;} var d=S.dsel, m=d.slice(0,7), d
     '</tbody><tfoot><tr><td>รวม '+Sx.length+' สาขา</td><td></td><td>'+fmt(T.t)+'</td><td>'+fmt(T.m)+'</td><td>'+fmt(Math.round(rr))+'</td><td>100%</td>'+P.colors.map(function(c,j){return '<td'+(j%2?'':' class="alt"')+'>'+fmt(T.c[j]||0)+'</td>'}).join('')+'</tr></tfoot>';
   $('ps-p').textContent=dl(d)+' · Today = ยอดวันที่เลือก · MTD และ RR นับถึงวันที่เลือก · แยกยอด MTD ตามสี';
   $('p-src').textContent='Target: '+P.source+' · เป้ารายสาขายังไม่มี (ต้องใช้จำนวนพนักงานรายสาขา)'; }
+function drawPopArea(d,m,dn,N,card){ var P=D.pop, A=P.areas||[]; if(!A.length) return;
+  var V=A.map(function(){return {t:0,m:0}}); P.arows.forEach(function(r){ var x=P.adays[r[0]]; if(x.slice(0,7)!==m||x>d) return; V[r[1]].m+=r[2]; if(x===d) V[r[1]].t+=r[2]; });
+  var row=function(nm,o,cls){ var rr=o.m/dn*N; return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+nm+'</td><td>'+fmt(o.staff)+'</td><td>'+o.tg_day.toFixed(1)+'</td><td><b>'+fmt(o.t)+'</b></td><td>'+pc(o.t,o.tg_day)+'</td><td>'+fmt(o.tg_month)+'</td><td>'+fmt(o.m)+'</td><td>'+pc(o.m,o.tg_month)+'</td><td>'+fmt(Math.round(rr))+'</td><td>'+pc(rr,o.tg_month)+'</td></tr>'; };
+  var add=function(o,x,v){o.staff+=x.staff;o.tg_day+=x.tg_day;o.tg_month+=x.tg_month;o.t+=v.t;o.m+=v.m};
+  var Z=function(){return {staff:0,tg_day:0,tg_month:0,t:0,m:0}}, all=Z(), body='';
+  ['BMA','UPC II','UPC I'].forEach(function(rg){ var sub=Z(); A.forEach(function(x,i){ if(x.r!==rg) return; var o=Z(); add(o,x,V[i]); add(sub,x,V[i]); body+=row(x.a,o,x.a==='UPC - Upper North'?'un':''); }); add(all,sub,{t:0,m:0}); all.t+=sub.t; all.m+=sub.m; body+=row(rg,sub,'sub'); });
+  $('t-pa').innerHTML='<thead><tr><th class="l">Area</th><th>Staff</th><th>TG/Day</th><th>Today</th><th>%Achieve</th><th>TG (×3)</th><th>1–'+dn+' '+TH[+m.slice(5)-1]+'</th><th>%Ach MTD</th><th>RR '+TH[+m.slice(5)-1]+'</th><th>%RR</th></tr></thead><tbody>'+body+'</tbody><tfoot>'+row('รวมทั้งหมด (WW)',all)+'</tfoot>';
+  $('pa-p').textContent=dl(d)+' · Today = ยอดวันที่เลือก · MTD/RR นับถึงวันที่เลือก · TG = พนักงาน Indy × 3 เครื่อง/เดือน · แถวสีส้ม = Upper North';
+  var rrA=all.m/dn*N;
+  $('pkpi').innerHTML=card('TG / Day · WW',all.tg_day.toFixed(1)+' <small style="font-size:13px;font-weight:400">เครื่อง/วัน</small>','พนักงาน Indy TG '+fmt(all.staff)+' คน')+
+    card('Today · '+dl(d),fmt(all.t)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','ทั้งประเทศ (WW)')+
+    card('%Achieve (วันนี้)',pc(all.t,all.tg_day),'<span style="display:block;height:6px;background:var(--line);border-radius:3px;margin-top:6px"><i style="display:block;height:6px;border-radius:3px;background:#d9770b;width:'+Math.min(100,100*all.t/all.tg_day)+'%"></i></span>')+
+    card('TG เดือน (×3)',fmt(all.tg_month)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','เป้ารวมทั้งเดือน ('+fmt(all.staff)+' × 3)')+
+    card('1–'+dn+' '+TH[+m.slice(5)-1]+' (MTD)',fmt(all.m)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','%Ach '+pc(all.m,all.tg_month)+' ของเป้าเดือน')+
+    card('RR '+TH[+m.slice(5)-1],fmt(Math.round(rrA)),'%RR '+pc(rrA,all.tg_month)); }
+$('png-pa').onclick=function(){tablePNG('TECNO POP20C · สรุปตาม Area',dl(S.dsel)+' · Today / MTD / RR · TG = Indy × 3',$('t-pa'),'tecno_pop20_area_'+S.dsel+'.png',false)};
 $('png-p').onclick=function(){tablePNG('Focus TECNO POP20C · Upper North',dl(S.dsel)+' · Today / MTD / RR',$('t-p'),'tecno_pop20_upper_north_'+S.dsel+'.png',false)};
 function draw(){if(TAB==='pop'){drawPop();return;}$('s-h').textContent=(TAB==='daily'?'Focus Device Daily':'Focus Device MTD')+(S.br>=0?' · '+D.brands[S.br]:'');drawBrands();drawKpi();drawTrend();drawModels();drawShops()}
 setTab(location.hash==='#daily'?'daily':location.hash==='#pop'&&D.pop?'pop':'mtd');
