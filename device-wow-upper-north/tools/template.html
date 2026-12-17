@@ -139,8 +139,8 @@ function pct(v){return (v*100).toFixed(2)+'%'}
 function pill(r){return r==null||!isFinite(r)?'<span class="zero">–</span>':'<b class="pill" style="color:'+achC(r)+'">'+pct(r)+'</b>'}
 function wow(c,p){if(!p)return '<span class="zero">–</span>';var v=c/p-1;return '<b style="color:'+(v>=0?'#1a7f4b':'#b42318')+'">'+(v>=0?'+':'')+pct(v)+'</b>'}
 function gap(v){return v==null?'<span class="zero">–</span>':'<b style="color:'+(v>=0?'#1a7f4b':'#b42318')+'">'+sg(v)+'</b>'}
-var HD='<th class="ce">Target</th><th class="ce">Actual</th><th class="ce">%ACH</th><th class="ce">ขาด / เกิน</th><th class="ce">%WoW</th><th class="ce">เป้าทั้งสัปดาห์</th><th class="ce">RR Actual</th><th class="ce">RR %ACH</th>';
-function cells(o,n){var t=o.t,rr=o.a/n*7;return '<td class="ce">'+(t==null?'<span class="zero">–</span>':fmt(t))+'</td><td class="ce"><b>'+fmt(o.a)+'</b></td><td class="ce">'+pill(t?o.a/t:null)+'</td><td class="ce">'+gap(t==null?null:o.a-t)+'</td><td class="ce">'+wow(o.a,o.p)+'</td><td class="ce">'+(o.w==null?'<span class="zero">–</span>':fmt(o.w))+'</td><td class="ce">'+fmt(rr)+'</td><td class="ce">'+pill(o.w?rr/o.w:null)+'</td>'}
+var HD='<th class="ce">Target Week</th><th class="ce">Actual</th><th class="ce">%ACH</th><th class="ce">ขาด / เกิน</th><th class="ce">%WoW</th><th class="ce">RR Actual</th><th class="ce">RR %ACH</th>';
+function cells(o,n){var t=o.w,rr=o.a/n*7;return '<td class="ce">'+(t==null?'<span class="zero">–</span>':fmt(t))+'</td><td class="ce"><b>'+fmt(o.a)+'</b></td><td class="ce">'+pill(t?o.a/t:null)+'</td><td class="ce">'+gap(t==null?null:o.a-t)+'</td><td class="ce">'+wow(o.a,o.p)+'</td><td class="ce">'+fmt(rr)+'</td><td class="ce">'+pill(o.w?rr/o.w:null)+'</td>'}
 var TO=['Matching','Non Matching','COCO',"Lotus's"];
 function draw(){
   var a=S.wk,c=S.cut,n=Math.round((new Date(c)-new Date(a))/864e5)+1,pa=addD(a,-7),pc=addD(c,-7),we=addD(a,6),mi=S.met==='q'?3:4;
@@ -154,7 +154,7 @@ function draw(){
   var sh=D.shops.map(function(s,i){var f=function(si,b){return si===i&&bf(b)};var ns=0;for(var d=a;d<=c;d=addD(d,1))if(!sold[i+'|'+d])ns++;
     return {i:i,n:s.n,ty:s.t,t:tgSum(a,c,f),w:tgSum(a,we,f),a:cs[i],p:ps[i],ns:ns}}).filter(function(o){return o.a||o.p||o.t});
   var add=function(L){var o={t:0,w:0,a:0,p:0,ns:0};L.forEach(function(x){['a','p','ns'].forEach(function(k){o[k]+=x[k]});o.t=(o.t==null||x.t==null)?null:o.t+x.t;o.w=(o.w==null||x.w==null)?null:o.w+x.w});return o};
-  var key=function(o){return o.t?o.a/o.t:-1+o.a/1e12};
+  var key=function(o){return o.w?o.a/o.w:-1+o.a/1e12};
   var types=TO.filter(function(t){return sh.some(function(o){return o.ty===t})}).concat(sh.map(function(o){return o.ty}).filter(function(t,k,A){return TO.indexOf(t)<0&&A.indexOf(t)===k}));
   var body='';types.forEach(function(ty){var L=sh.filter(function(o){return o.ty===ty}).sort(function(x,y){return key(y)-key(x)});var g=add(L);
     body+='<tr class="sub"><td>'+ty+(ty==='Matching'||ty==='Non Matching'?' Shop':'')+' ('+L.length+' สาขา)</td>'+cells(g,n)+'<td class="ce">'+g.ns+'</td></tr>';
@@ -165,13 +165,13 @@ function draw(){
   var met=S.met==='q'?'QTY':'Net Amount';
   var cap='ตัดข้อมูลถึง '+dl(c)+' · Week '+isoW(a)+' · '+rng(a,c)+' ('+n+' วัน) เทียบ Week '+isoW(pa)+' · '+rng(pa,pc)+' · '+met+(S.met==='n'?' (บาท)':'')+bn;
   $('cap').textContent=cap+(c===last?' · วันล่าสุดถึง '+D.label.split(' ').slice(-2).join(' '):'');
-  $('s-h').textContent='Performance รายสาขา'+bn;$('s-p').textContent='WTD Week '+isoW(a)+' · '+rng(a,c)+' · Target = เป้าเดือนของสาขา ÷ วันในเดือน × จำนวนวัน';
+  $('s-h').textContent='Performance รายสาขา'+bn;$('s-p').textContent='WTD Week '+isoW(a)+' · '+rng(a,c)+' · Target Week = เป้าเดือนของสาขา ÷ วันในเดือน × 7 วัน (ทั้งสัปดาห์) · %ACH = Actual ÷ Target Week';
   // KPI
   var k=function(l,v,s){return '<div class="card"><div class="k-l">'+l+'</div><div class="k-v">'+v+'</div><div class="k-s">'+s+'</div></div>'};
   var KT=S.shop<0?T:add(sh.filter(function(o){return o.i===S.shop}));var rr=KT.a/n*7;
-  $('kpi').innerHTML=k('Target WTD',KT.t==null?'–':fmt(KT.t),rng(a,c)+' · '+met)+k('Actual WTD',fmt(KT.a),(S.shop<0?'Upper North':D.shops[S.shop].n)+bn)+
-    k('%ACH',KT.t?pct(KT.a/KT.t):'–',KT.t==null?'ไม่มีเป้าเดือนนี้':'ขาด/เกิน '+sg(KT.a-KT.t))+k('%WoW',KT.p?(KT.a>=KT.p?'+':'')+pct(KT.a/KT.p-1):'–','สัปดาห์ก่อน '+rng(pa,pc)+' = '+fmt(KT.p))+
-    k('RR Actual',fmt(rr),'เป้าทั้งสัปดาห์ '+(KT.w==null?'–':fmt(KT.w)))+k('RR %ACH',KT.w?pct(rr/KT.w):'–','No Sale รวม '+KT.ns+' วัน-สาขา');
+  $('kpi').innerHTML=k('Target Week',KT.w==null?'–':fmt(KT.w),'ทั้งสัปดาห์ '+rng(a,we)+' · '+met)+k('Actual WTD',fmt(KT.a),(S.shop<0?'Upper North':D.shops[S.shop].n)+bn)+
+    k('%ACH',KT.w?pct(KT.a/KT.w):'–',KT.w==null?'ไม่มีเป้าเดือนนี้':'ขาด/เกิน '+sg(KT.a-KT.w))+k('%WoW',KT.p?(KT.a>=KT.p?'+':'')+pct(KT.a/KT.p-1):'–','สัปดาห์ก่อน '+rng(pa,pc)+' = '+fmt(KT.p))+
+    k('RR Actual',fmt(rr),'Actual ÷ '+n+' วัน × 7')+k('RR %ACH',KT.w?pct(rr/KT.w):'–','No Sale รวม '+KT.ns+' วัน-สาขา');
   // brands
   var sf=function(si){return S.shop<0||si===S.shop};
   var BR=D.brands.map(function(b,i){var f=function(si,bb){return bb===i&&sf(si)};return {i:i,n:b,t:tgSum(a,c,f),w:tgSum(a,we,f),a:cb[i],p:pb[i]}});
@@ -216,7 +216,7 @@ function tablePNG(title,subtitle,tbl,fname,strip){
     x.fillStyle=g.kind==='h'?'#6f6b64':(g.col||'#1b1a18');
     if(g.l){var tx=x0+6;if(g.sw){x.fillStyle=g.sw;x.beginPath();x.arc(tx+5,y-5,5,0,7);x.fill();tx+=16;x.fillStyle=g.kind==='h'?'#6f6b64':'#1b1a18'}x.textAlign='left';x.fillText(g.t,tx,y)}
     else{x.textAlign='right';x.fillText(g.t,x1-6,y);if(g.sw&&g.kind==='h'){x.fillStyle=g.sw;x.beginPath();x.arc(x1-17-x.measureText(g.t).width,y-4,4.5,0,7);x.fill()}}});
-  x.textAlign='left';x.fillStyle='#8a857d';x.font='12px '+F;x.fillText('ข้อมูล TSM (WW) · หมวด H/S · สาขา UPC - Upper North · Target = เป้าเดือน Dec ÷ วันในเดือน · อัปเดต '+D.label,pad,H-20);
+  x.textAlign='left';x.fillStyle='#8a857d';x.font='12px '+F;x.fillText('ข้อมูล TSM (WW) · หมวด H/S · สาขา UPC - Upper North · Target Week = เป้าเดือน Dec ÷ วันในเดือน × 7 · อัปเดต '+D.label,pad,H-20);
   var a=document.createElement('a');a.download=fname;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
 
 $('png-s').onclick=function(){tablePNG($('s-h').textContent+' · Upper North',window._cap,$('t-s'),'device_wow_upper_north_shop_'+S.cut+'.png',false)};
