@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Device WoW · Upper North</title>
+<link rel="icon" href="data:,">
+<style>
+
+
+:root{--fg:#1b1a18;--muted:#6f6b64;--bg:#f6f5f2;--panel:#fff;--line:#e6e3dc;--soft:#efede8;--blue:#3a78d4;--blue-soft:#e3ecfa;--wk:#d9770b;--chip:#1b1a18}
+@media (prefers-color-scheme:dark){:root{--fg:#ecebe8;--muted:#a19d95;--bg:#1b1a18;--panel:#24231f;--line:#3a3833;--soft:#2e2c28;--blue:#6aa0f0;--blue-soft:#24324a;--wk:#f59e0b;--chip:#ecebe8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans Thai","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,system-ui,sans-serif;font-size:14px;line-height:1.45}
+.wrap{max-width:1220px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:24px;font-weight:700;margin:0;display:inline}
+.sub{color:var(--muted);font-size:13px;margin-left:10px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.lbl{color:var(--muted);font-size:12px}
+input[type=date],select,input[type=search]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
+select{min-width:170px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{font:inherit;border:0;background:none;color:var(--fg);padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--blue-soft);color:var(--blue);font-weight:600}
+.chip{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip.on{background:var(--chip);color:var(--bg);border-color:var(--chip)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.kpis .k-v{font-size:21px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.k-l{color:var(--muted);font-size:12px}
+.k-v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.k-s{color:var(--muted);font-size:12px;margin-top:2px}
+.models{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:10px;margin-top:12px}
+.mcard{cursor:pointer}
+.mcard.on{border:2px solid var(--blue);padding:11px 13px}
+.m-h{font-weight:700;font-size:15px}.m-h span{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.m-n{display:flex;flex-wrap:wrap;gap:6px 20px;margin:6px 0 8px}.m-n b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.m-n small{color:var(--muted);font-size:11px}
+.track{height:6px;background:var(--soft);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--blue)}
+.cap{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}.cap b{color:var(--fg)}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.sec-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sec-h h2{font-size:16px;margin:0}.sec-h p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.btn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+.tw{overflow:auto}.tw.tall{max-height:520px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;cursor:pointer;position:sticky;top:0;background:var(--panel);user-select:none}
+th:first-child,td:first-child,.l{text-align:left}
+td small{color:var(--muted);margin-left:4px}
+tfoot td{font-weight:700;position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+@media (max-width:820px){.two{grid-template-columns:1fr}.sub{display:block;margin:4px 0 0}}
+.hb{display:grid;grid-template-columns:minmax(90px,auto) 1fr 48px;gap:8px;align-items:center;margin:5px 0;font-variant-numeric:tabular-nums}
+.hb .t{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}.hb .t i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.hb span:last-child{text-align:right}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;border:1px solid var(--line)}
+
+.stack{display:flex;align-items:flex-end;gap:4px;height:230px;padding-top:16px;overflow-x:auto}
+.col{flex:1;min-width:22px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer}
+.col .v{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.col .s{width:100%;display:flex;flex-direction:column-reverse;border-radius:3px 3px 0 0;overflow:hidden}
+.col .s i{display:block;width:100%}
+.col .d{font-size:10px;color:var(--muted);margin-top:3px}
+.col.on .d{color:var(--fg);font-weight:700}.col.on .s{outline:2px solid var(--fg);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip .n{color:var(--muted);font-size:11px;margin-left:4px}.chip.on .n{color:inherit;opacity:.7}
+tr.pick td{background:var(--blue-soft)}
+tbody tr{cursor:pointer}
+.tag{font-size:11px;color:var(--muted)}
+.flt{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:3px 10px;font-size:12px}
+.flt button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0}
+.zero{color:var(--muted)}
+
+table.w tbody tr.sub td{background:#e3edf9;font-weight:700}
+table.w tbody tr.grp td{background:var(--soft);font-weight:700}
+table.w td.ce,table.w th.ce{text-align:center}
+.pill{display:inline-block;min-width:62px;text-align:center;padding:1px 8px;border-radius:6px;font-weight:600}
+.pos{color:#1a7f4b}.neg{color:#b42318}
+.ns{color:#b42318;font-weight:700}
+.note{color:var(--muted);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="bar">
+ <div><h1>Device WoW · Upper North</h1><span class="sub" id="lbl"></span></div>
+ <div class="row">
+  <span class="lbl">ช่วง</span><select id="wk"></select>
+  <span class="lbl">ข้อมูลถึงวันที่</span><input type="date" id="cut">
+  <div class="seg" id="met"><button data-v="n" class="on">Net Amount</button><button data-v="q">QTY</button></div>
+  <span class="lbl">แบรนด์</span><select id="br"></select>
+  <span class="lbl">สาขา</span><select id="shop"></select>
+ </div>
+ <div class="note" id="cap" style="margin-top:6px"></div>
+</div>
+<div class="kpis" id="kpi"></div>
+<div class="sec"><div class="sec-h"><div><h2 id="s-h">Performance รายสาขา</h2><p id="s-p"></p></div><button class="btn" id="png-s">⬇ ดาวน์โหลดเป็นรูปภาพ</button></div>
+ <div class="tw"><table class="w" id="t-s"></table></div>
+ <div class="note">%ACH: เขียว ≥ 100% · ส้ม 80–99% · แดง &lt; 80% · %WoW เทียบยอดจำนวนวันเท่ากันของสัปดาห์ก่อน · RR Actual = Actual ÷ จำนวนวัน × 7 · No Sale = จำนวนวันที่สาขาขายไม่ได้เลย</div></div>
+<div class="sec"><div class="sec-h"><div><h2 id="b-h">Performance ราย Brand</h2><p id="b-p"></p></div><button class="btn" id="png-b">⬇ ดาวน์โหลดเป็นรูปภาพ</button></div>
+ <div class="tw"><table class="w" id="t-b"></table></div></div>
+<div class="sec"><div class="sec-h"><div><h2 id="m-h">รุ่นขายดี · WoW</h2><p id="m-p"></p></div><button class="btn" id="png-m">⬇ ดาวน์โหลดเป็นรูปภาพ</button></div>
+ <div class="tw tall"><table class="w" id="t-m"></table></div></div>
+</div>
+<script>
+var D=__DATA__;
+function $(i){return document.getElementById(i)}
+var TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function dim(m){return new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate()}
+function addD(s,k){var d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+k);return d.toISOString().slice(0,10)}
+function dow(s){return (new Date(s+'T00:00:00Z').getUTCDay()+6)%7}
+function isoW(s){var d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+3-dow(s));var y=new Date(Date.UTC(d.getUTCFullYear(),0,4));return 1+Math.round(((d-y)/864e5-3+(y.getUTCDay()+6)%7)/7)}
+function dm(s){return (+s.slice(8))+' '+TH[+s.slice(5,7)-1]}
+function dl(s){return dm(s)+' '+String(+s.slice(0,4)+543).slice(2)}
+function rng(a,b){return a.slice(5,7)===b.slice(5,7)?(+a.slice(8))+(a===b?'':'–'+(+b.slice(8)))+' '+TH[+a.slice(5,7)-1]:dm(a)+' – '+dm(b)}
+function fmt(v){return Math.round(v).toLocaleString('en-US')}
+function sg(v){return (v>0?'+':v<0?'−':'')+fmt(Math.abs(v))}
+var last=D.days[D.days.length-1];
+var mons=[];D.days.forEach(function(d){var m=addD(d,-dow(d));if(mons.indexOf(m)<0)mons.push(m)});
+var S={wk:mons[mons.length-1],cut:last,met:'n',br:-1,shop:-1};
+$('lbl').textContent='ข้อมูล TSM ถึง '+D.label;
+$('wk').innerHTML=mons.slice().reverse().map(function(m){return '<option value="'+m+'">Week '+isoW(m)+' · '+rng(m,addD(m,6))+'</option>'}).join('');
+$('br').innerHTML='<option value="-1">ทุกแบรนด์</option>'+D.brands.map(function(b,i){return '<option value="'+i+'">'+b+'</option>'}).join('');
+$('shop').innerHTML='<option value="-1">ทุกสาขา (Upper North)</option>'+D.shops.map(function(s,i){return [s.n,i]}).sort(function(a,b){return a[0]<b[0]?-1:1}).map(function(x){return '<option value="'+x[1]+'">'+x[0]+'</option>'}).join('');
+function setWk(){var e=addD(S.wk,6);S.cut=e<last?e:last;$('cut').min=S.wk;$('cut').max=S.cut;$('cut').value=S.cut}
+$('wk').onchange=function(){S.wk=this.value;setWk();draw()};
+$('cut').onchange=function(){var v=this.value;if(v<S.wk)v=S.wk;if(v>this.max)v=this.max;S.cut=v;this.value=v;draw()};
+$('br').onchange=function(){S.br=+this.value;draw()};
+$('shop').onchange=function(){S.shop=+this.value;draw()};
+[].forEach.call($('met').children,function(b){b.onclick=function(){S.met=b.dataset.v;[].forEach.call($('met').children,function(x){x.classList.toggle('on',x===b)});draw()}});
+function tgSum(a,b,f){var t=0;for(var d=a;d<=b;d=addD(d,1)){var m=d.slice(0,7),L=D.tg[m];if(!L)return null;var N=dim(m),k=S.met==='q'?2:3;L.forEach(function(x){if(f(x[0],x[1]))t+=x[k]/N})}return t}
+function achC(r){return r==null?'':r>=1?'#1a7f4b;background:#e3f4ea':r>=.8?'#a15c00;background:#fdf0dc':'#b42318;background:#fde8e6'}
+function pct(v){return (v*100).toFixed(2)+'%'}
+function pill(r){return r==null||!isFinite(r)?'<span class="zero">–</span>':'<b class="pill" style="color:'+achC(r)+'">'+pct(r)+'</b>'}
+function wow(c,p){if(!p)return '<span class="zero">–</span>';var v=c/p-1;return '<b style="color:'+(v>=0?'#1a7f4b':'#b42318')+'">'+(v>=0?'+':'')+pct(v)+'</b>'}
+function gap(v){return v==null?'<span class="zero">–</span>':'<b style="color:'+(v>=0?'#1a7f4b':'#b42318')+'">'+sg(v)+'</b>'}
+var HD='<th class="ce">Target</th><th class="ce">Actual</th><th class="ce">%ACH</th><th class="ce">ขาด / เกิน</th><th class="ce">%WoW</th><th class="ce">เป้าทั้งสัปดาห์</th><th class="ce">RR Actual</th><th class="ce">RR %ACH</th>';
+function cells(o,n){var t=o.t,rr=o.a/n*7;return '<td class="ce">'+(t==null?'<span class="zero">–</span>':fmt(t))+'</td><td class="ce"><b>'+fmt(o.a)+'</b></td><td class="ce">'+pill(t?o.a/t:null)+'</td><td class="ce">'+gap(t==null?null:o.a-t)+'</td><td class="ce">'+wow(o.a,o.p)+'</td><td class="ce">'+(o.w==null?'<span class="zero">–</span>':fmt(o.w))+'</td><td class="ce">'+fmt(rr)+'</td><td class="ce">'+pill(o.w?rr/o.w:null)+'</td>'}
+var TO=['Matching','Non Matching','COCO',"Lotus's"];
+function draw(){
+  var a=S.wk,c=S.cut,n=Math.round((new Date(c)-new Date(a))/864e5)+1,pa=addD(a,-7),pc=addD(c,-7),we=addD(a,6),mi=S.met==='q'?3:4;
+  var NS=D.shops.length,cs=new Array(NS).fill(0),ps=cs.slice(),sold={},cb=new Array(D.brands.length).fill(0),pb=cb.slice(),cm={},pm={};
+  D.rows.forEach(function(r){var d=D.days[r[0]],bi=D.models[r[2]][0],v=r[mi],inC=d>=a&&d<=c,inP=d>=pa&&d<=pc;if(!inC&&!inP)return;
+    var okB=S.br<0||bi===S.br,okS=S.shop<0||r[1]===S.shop;
+    if(okB){if(inC){cs[r[1]]+=v;if(r[3]>0)sold[r[1]+'|'+d]=1}else ps[r[1]]+=v}
+    if(okS){if(inC)cb[bi]+=v;else pb[bi]+=v}
+    if(okS&&okB){if(inC)cm[r[2]]=(cm[r[2]]||0)+v;else pm[r[2]]=(pm[r[2]]||0)+v}});
+  var bf=function(b){return S.br<0||b===S.br};
+  var sh=D.shops.map(function(s,i){var f=function(si,b){return si===i&&bf(b)};var ns=0;for(var d=a;d<=c;d=addD(d,1))if(!sold[i+'|'+d])ns++;
+    return {i:i,n:s.n,ty:s.t,t:tgSum(a,c,f),w:tgSum(a,we,f),a:cs[i],p:ps[i],ns:ns}}).filter(function(o){return o.a||o.p||o.t});
+  var add=function(L){var o={t:0,w:0,a:0,p:0,ns:0};L.forEach(function(x){['a','p','ns'].forEach(function(k){o[k]+=x[k]});o.t=(o.t==null||x.t==null)?null:o.t+x.t;o.w=(o.w==null||x.w==null)?null:o.w+x.w});return o};
+  var key=function(o){return o.t?o.a/o.t:-1+o.a/1e12};
+  var types=TO.filter(function(t){return sh.some(function(o){return o.ty===t})}).concat(sh.map(function(o){return o.ty}).filter(function(t,k,A){return TO.indexOf(t)<0&&A.indexOf(t)===k}));
+  var body='';types.forEach(function(ty){var L=sh.filter(function(o){return o.ty===ty}).sort(function(x,y){return key(y)-key(x)});var g=add(L);
+    body+='<tr class="sub"><td>'+ty+(ty==='Matching'||ty==='Non Matching'?' Shop':'')+' ('+L.length+' สาขา)</td>'+cells(g,n)+'<td class="ce">'+g.ns+'</td></tr>';
+    L.forEach(function(o){body+='<tr'+(o.i===S.shop?' class="pick"':'')+'><td>'+o.n+'</td>'+cells(o,n)+'<td class="ce">'+(o.ns?'<b class="ns" style="color:#b42318">'+o.ns+'</b>':'0')+'</td></tr>'})});
+  var T=add(sh);
+  var bn=S.br<0?'':' · '+D.brands[S.br];
+  $('t-s').innerHTML='<thead><tr><th class="l">สาขา (เรียง %ACH มาก → น้อย)</th>'+HD+'<th class="ce">No Sale (วัน)</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td>รวม '+sh.length+' สาขา</td>'+cells(T,n)+'<td class="ce">'+T.ns+'</td></tr></tfoot>';
+  var met=S.met==='q'?'QTY':'Net Amount';
+  var cap='ตัดข้อมูลถึง '+dl(c)+' · Week '+isoW(a)+' · '+rng(a,c)+' ('+n+' วัน) เทียบ Week '+isoW(pa)+' · '+rng(pa,pc)+' · '+met+(S.met==='n'?' (บาท)':'')+bn;
+  $('cap').textContent=cap+(c===last?' · วันล่าสุดถึง '+D.label.split(' ').slice(-2).join(' '):'');
+  $('s-h').textContent='Performance รายสาขา'+bn;$('s-p').textContent='WTD Week '+isoW(a)+' · '+rng(a,c)+' · Target = เป้าเดือนของสาขา ÷ วันในเดือน × จำนวนวัน';
+  // KPI
+  var k=function(l,v,s){return '<div class="card"><div class="k-l">'+l+'</div><div class="k-v">'+v+'</div><div class="k-s">'+s+'</div></div>'};
+  var KT=S.shop<0?T:add(sh.filter(function(o){return o.i===S.shop}));var rr=KT.a/n*7;
+  $('kpi').innerHTML=k('Target WTD',KT.t==null?'–':fmt(KT.t),rng(a,c)+' · '+met)+k('Actual WTD',fmt(KT.a),(S.shop<0?'Upper North':D.shops[S.shop].n)+bn)+
+    k('%ACH',KT.t?pct(KT.a/KT.t):'–',KT.t==null?'ไม่มีเป้าเดือนนี้':'ขาด/เกิน '+sg(KT.a-KT.t))+k('%WoW',KT.p?(KT.a>=KT.p?'+':'')+pct(KT.a/KT.p-1):'–','สัปดาห์ก่อน '+rng(pa,pc)+' = '+fmt(KT.p))+
+    k('RR Actual',fmt(rr),'เป้าทั้งสัปดาห์ '+(KT.w==null?'–':fmt(KT.w)))+k('RR %ACH',KT.w?pct(rr/KT.w):'–','No Sale รวม '+KT.ns+' วัน-สาขา');
+  // brands
+  var sf=function(si){return S.shop<0||si===S.shop};
+  var BR=D.brands.map(function(b,i){var f=function(si,bb){return bb===i&&sf(si)};return {i:i,n:b,t:tgSum(a,c,f),w:tgSum(a,we,f),a:cb[i],p:pb[i]}});
+  var BT=add(BR.map(function(o){o.ns=0;return o}));
+  $('t-b').innerHTML='<thead><tr><th class="l">Brand (เรียง %ACH มาก → น้อย)</th>'+HD+'</tr></thead><tbody>'+BR.slice().sort(function(x,y){return key(y)-key(x)}).map(function(o){return '<tr'+(o.i===S.br?' class="pick"':'')+'><td>'+o.n+'</td>'+cells(o,n)+'</tr>'}).join('')+'</tbody><tfoot><tr><td>รวม</td>'+cells(BT,n)+'</tr></tfoot>';
+  var sn=S.shop<0?'ทุกสาขา (Upper North)':D.shops[S.shop].n;
+  $('b-p').textContent=sn+' · '+rng(a,c)+' · '+met;
+  // models
+  var ids=Object.keys(cm).concat(Object.keys(pm)).filter(function(x,k,A){return A.indexOf(x)===k});
+  var M=ids.map(function(x){return {m:D.models[x],a:cm[x]||0,p:pm[x]||0}}).sort(function(x,y){return y.a-x.a||y.p-x.p}).slice(0,30);
+  $('t-m').innerHTML='<thead><tr><th class="l">รุ่น</th><th class="l">Brand</th><th class="ce">'+rng(a,c)+'</th><th class="ce">'+rng(pa,pc)+'</th><th class="ce">ต่าง</th><th class="ce">%WoW</th></tr></thead><tbody>'+
+    M.map(function(o){return '<tr><td>'+o.m[1]+'</td><td class="l">'+D.brands[o.m[0]]+'</td><td class="ce"><b>'+fmt(o.a)+'</b></td><td class="ce">'+fmt(o.p)+'</td><td class="ce">'+gap(o.a-o.p)+'</td><td class="ce">'+wow(o.a,o.p)+'</td></tr>'}).join('')+'</tbody>';
+  $('m-h').textContent='รุ่นขายดี 30 อันดับ · WoW'+bn;$('m-p').textContent=sn+' · '+met+' · เรียงตามยอดสัปดาห์นี้';
+  window._cap=cap;
+}
+function tablePNG(title,subtitle,tbl,fname,strip){
+  var F='"IBM Plex Sans Thai","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
+  var trs=[].slice.call(tbl.querySelectorAll('thead tr, tbody tr, tfoot tr')),grid=[];
+  trs.forEach(function(tr,ri){var kind=tr.parentNode.tagName==='THEAD'?'h':tr.parentNode.tagName==='TFOOT'?'f':'b';
+    [].forEach.call(tr.children,function(c,ci){var cl=c.cloneNode(true);if(strip&&ci===0)[].forEach.call(cl.querySelectorAll('.tag'),function(t){t.remove()});
+      var b=c.querySelector('b[style]'),sw=c.querySelector('.sw'),bb=!!c.querySelector('b');
+      grid.push({r:ri,c:ci,kind:kind,t:(cl.textContent||'').replace(/\s+/g,' ').replace(/[▼▲]/g,'').trim(),col:b?b.style.color:'',sw:sw?sw.style.background:'',l:ci===0||/(^|\s)l(\s|$)/.test(c.className),alt:/(^|\s)alt(\s|$)/.test(c.className),bold:bb||tr.classList.contains('sub')})})});
+  var nc=0;grid.forEach(function(g){nc=Math.max(nc,g.c+1)});
+  var me=document.createElement('canvas').getContext('2d'),wid=[];for(var i=0;i<nc;i++)wid[i]=44;
+  grid.forEach(function(g){me.font=(g.kind==='b'?'':'700 ')+(g.kind==='h'?'13px ':'15px ')+F;wid[g.c]=Math.max(wid[g.c],me.measureText(g.t).width+(g.sw?40:22))});
+  var pad=30,xs=[pad];for(i=0;i<nc;i++)xs.push(xs[i]+wid[i]);
+  var W=Math.max(720,xs[nc]+pad),rowH=32,top=96,nr=trs.length,H=top+rowH*nr+50,sc=2;
+  var cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;var x=cv.getContext('2d');x.scale(sc,sc);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle='#1b1a18';x.font='700 22px '+F;x.fillText(title,pad,42);
+  x.fillStyle='#6f6b64';x.font='14px '+F;x.fillText(subtitle,pad,68);
+  grid.forEach(function(g){if(g.alt){x.fillStyle='#f0eeea';x.fillRect(xs[g.c],top+rowH*g.r,xs[g.c+1]-xs[g.c],rowH)}});
+  var pick=[].map.call(trs,function(tr){return tr.classList.contains('pick')});
+  pick.forEach(function(p,r){if(p){x.fillStyle='#e3ecfa';x.fillRect(pad,top+rowH*r,W-2*pad,rowH)}});
+  [].forEach.call(trs,function(tr,r){if(tr.classList.contains('un')||tr.classList.contains('sub')){x.fillStyle=tr.classList.contains('un')?'#fffbe0':'#e3edf9';x.fillRect(pad,top+rowH*r,W-2*pad,rowH)}});
+  for(var r=1;r<nr;r++){x.strokeStyle='#efece6';x.beginPath();x.moveTo(pad,top+rowH*(r+1));x.lineTo(W-pad,top+rowH*(r+1));x.stroke()}
+  x.strokeStyle='#d8d4cc';x.beginPath();x.moveTo(pad,top+rowH);x.lineTo(W-pad,top+rowH);x.stroke();
+  grid.forEach(function(g){var y=top+rowH*g.r+rowH/2+5,x0=xs[g.c],x1=xs[g.c+1];
+    if(g.kind==='f'&&g.c===0){x.strokeStyle='#bdb7ad';x.beginPath();x.moveTo(pad,top+rowH*g.r);x.lineTo(W-pad,top+rowH*g.r);x.stroke();x.fillStyle='#f6f5f2';x.fillRect(pad,top+rowH*g.r+1,W-2*pad,rowH-1)}});
+  grid.forEach(function(g){var y=top+rowH*g.r+rowH/2+5,x0=xs[g.c],x1=xs[g.c+1];
+    x.font=(g.kind==='b'&&!g.col&&!g.bold?'':'700 ')+(g.kind==='h'?'12px ':'15px ')+F;
+    x.fillStyle=g.kind==='h'?'#6f6b64':(g.col||'#1b1a18');
+    if(g.l){var tx=x0+6;if(g.sw){x.fillStyle=g.sw;x.beginPath();x.arc(tx+5,y-5,5,0,7);x.fill();tx+=16;x.fillStyle=g.kind==='h'?'#6f6b64':'#1b1a18'}x.textAlign='left';x.fillText(g.t,tx,y)}
+    else{x.textAlign='right';x.fillText(g.t,x1-6,y);if(g.sw&&g.kind==='h'){x.fillStyle=g.sw;x.beginPath();x.arc(x1-17-x.measureText(g.t).width,y-4,4.5,0,7);x.fill()}}});
+  x.textAlign='left';x.fillStyle='#8a857d';x.font='12px '+F;x.fillText('ข้อมูล TSM (WW) · หมวด H/S · สาขา UPC - Upper North · Target = เป้าเดือน Dec ÷ วันในเดือน · อัปเดต '+D.label,pad,H-20);
+  var a=document.createElement('a');a.download=fname;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
+
+$('png-s').onclick=function(){tablePNG($('s-h').textContent+' · Upper North',window._cap,$('t-s'),'device_wow_upper_north_shop_'+S.cut+'.png',false)};
+$('png-b').onclick=function(){tablePNG('Performance ราย Brand · '+$('b-p').textContent.split(' · ')[0],window._cap,$('t-b'),'device_wow_upper_north_brand_'+S.cut+'.png',false)};
+$('png-m').onclick=function(){tablePNG($('m-h').textContent+' · Upper North',window._cap,$('t-m'),'device_wow_upper_north_model_'+S.cut+'.png',false)};
+setWk();draw();
+</script>
+</body>
+</html>

@@ -77,6 +77,7 @@ if pj.exists():
     g = dall.groupby(['day', 'ar']).q.sum()
     P['arows'] = [[P['adays'].index(dy), an.index(a), int(v)] for (dy, a), v in g.items()]
     data['pop'] = P
+(root / 'data' / 'device.json').write_text(json.dumps({k: v for k, v in data.items() if k != 'pop'}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 html = (root / 'tools' / 'template.html').read_text(encoding='utf-8').replace('__DATA__', payload)
 (root / 'index.html').write_text(html, encoding='utf-8')
