@@ -41,6 +41,7 @@ select{min-width:170px}
 .track{height:6px;background:var(--soft);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--blue)}
 .cap{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}.cap b{color:var(--fg)}
 .sec{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.stamp{margin-left:auto;text-align:right;font-weight:700;font-size:15px;line-height:1.25;white-space:nowrap}.stamp small{display:block;font-weight:600;font-size:12.5px;color:var(--muted)}
 .sec-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .sec-h h2{font-size:16px;margin:0}.sec-h p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .btn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
@@ -114,17 +115,17 @@ tbody tr{cursor:pointer}
 </div>
 
 <div class="sec">
-  <div class="sec-h"><div><h2 id="s-h">Focus Device Daily</h2><p>คลิกสาขาเพื่อดูรุ่นที่ขายในสาขานั้น</p></div><button class="btn" id="png-s">⬇ ดาวน์โหลดรูปภาพ</button></div>
+  <div class="sec-h"><div><h2 id="s-h">Focus Device Daily</h2><p>คลิกสาขาเพื่อดูรุ่นที่ขายในสาขานั้น</p></div><div class="stamp" id="st-s"></div><button class="btn" id="png-s">⬇ ดาวน์โหลดรูปภาพ</button></div>
   <div class="tw tall"><table id="t-s"></table></div>
 </div>
 </div>
 <div id="v-pop" hidden>
   <div class="kpis" id="pkpi"></div>
-  <div class="sec"><div class="sec-h"><div><h2>TECNO POP20C · สรุปตาม Area</h2><p id="pa-p"></p></div><button class="btn" id="png-pa">⬇ ดาวน์โหลดรูปภาพ</button></div><div class="tw"><table id="t-pa"></table></div></div>
+  <div class="sec"><div class="sec-h"><div><h2>TECNO POP20C · สรุปตาม Area</h2><p id="pa-p"></p></div><div class="stamp" id="st-pa"></div><button class="btn" id="png-pa">⬇ ดาวน์โหลดรูปภาพ</button></div><div class="tw"><table id="t-pa"></table></div></div>
   <h2 style="margin:22px 0 8px;font-size:18px">Upper North</h2>
   <div class="kpis" id="pkpi2"></div>
   <div class="sec"><div class="sec-h"><div><h2 id="pt-h">TECNO POP20C · ยอดรายวัน</h2><p id="pt-p"></p></div></div><div class="stack" id="ptrend"></div></div>
-  <div class="sec"><div class="sec-h"><div><h2 id="ps-h">Focus TECNO POP20C · รายสาขา</h2><p id="ps-p"></p></div><button class="btn" id="png-p">⬇ ดาวน์โหลดรูปภาพ</button></div><div class="tw tall"><table id="t-p"></table></div></div>
+  <div class="sec"><div class="sec-h"><div><h2 id="ps-h">Focus TECNO POP20C · รายสาขา</h2><p id="ps-p"></p></div><div class="stamp" id="st-p"></div><button class="btn" id="png-p">⬇ ดาวน์โหลดรูปภาพ</button></div><div class="tw tall"><table id="t-p"></table></div></div>
   <p class="lbl" id="p-src"></p>
 </div>
 <p class="lbl">ข้อมูล: TSM Daily Sale Report · บริษัท ไวร์เออ แอนด์ ไวร์เลส · เฉพาะบิล Payment หมวด H/S (มือถือ/แท็บเล็ต) · สาขาในพื้นที่ UPC - Upper North</p>
@@ -271,6 +272,10 @@ function setTab(t){TAB=t;[].forEach.call($('tabs').children,function(b){b.classL
   var hs=t==='mtd'?'':'#'+t; if(location.hash!==hs)history.replaceState(null,'',location.pathname+hs); draw()}
 [].forEach.call($('tabs').children,function(b){b.onclick=function(){setTab(b.dataset.t)}});
 
+function stampOf(day,last,lbl){if(!day)return null;var d=day.slice(8,10)+'/'+day.slice(5,7)+'/'+day.slice(0,4),t='ปิดยอดทั้งวัน';if(day>=last){var m=/(\d{1,2}):(\d{2})/.exec(lbl||'');t=m?'Time '+('0'+m[1]).slice(-2)+'.00':''}return [d,t]}
+function stampHTML(st){return st?st[0]+'<small>'+st[1]+'</small>':''}
+function STAMP_LAST(){return D.days[D.days.length-1]}function STAMP_LBL(){return D.label}
+function curDay(){if(S.day)return S.day;var ds=D.days.filter(function(d){return d.slice(0,7)===S.mon});return ds[ds.length-1]}
 function tablePNG(title,subtitle,tbl,fname,strip){
   var F='"IBM Plex Sans Thai","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
   var trs=[].slice.call(tbl.querySelectorAll('thead tr, tbody tr, tfoot tr')),grid=[];
@@ -286,7 +291,7 @@ function tablePNG(title,subtitle,tbl,fname,strip){
   var cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;var x=cv.getContext('2d');x.scale(sc,sc);
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#1b1a18';x.font='700 22px '+F;x.fillText(title,pad,42);
-  x.fillStyle='#6f6b64';x.font='14px '+F;x.fillText(subtitle,pad,68);
+  x.fillStyle='#6f6b64';x.font='14px '+F;x.fillText(subtitle,pad,68);var st=window._sd?stampOf(window._sd,STAMP_LAST(),STAMP_LBL()):null;window._sd=null;if(st){x.textAlign='right';x.fillStyle='#1b1a18';x.font='700 18px '+F;x.fillText(st[0],W-pad,40);x.fillStyle='#6f6b64';x.font='600 14px '+F;x.fillText(st[1],W-pad,64);x.textAlign='left'}
   grid.forEach(function(g){if(g.alt){x.fillStyle='#f0eeea';x.fillRect(xs[g.c],top+rowH*g.r,xs[g.c+1]-xs[g.c],rowH)}});
   var pick=[].map.call(trs,function(tr){return tr.classList.contains('pick')});
   pick.forEach(function(p,r){if(p){x.fillStyle='#e3ecfa';x.fillRect(pad,top+rowH*r,W-2*pad,rowH)}});
@@ -304,8 +309,8 @@ function tablePNG(title,subtitle,tbl,fname,strip){
   var a=document.createElement('a');a.download=fname;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
 function pngSub(){return [S.day?dl(S.day):'MTD '+TH[+S.mon.slice(5)-1]+' '+(+S.mon.slice(0,4)+543), S.met==='q'?'QTY':'Net Amount', S.br>=0?D.brands[S.br]:'ทุกแบรนด์'].join(' · ')}
 function pngKey(){return (S.day||S.mon+'_MTD')+'_'+(S.met==='q'?'qty':'net')+(S.br>=0?'_'+D.brands[S.br]:'')}
-$('png-s').onclick=function(){tablePNG($('s-h').textContent+' · Upper North',pngSub(),$('t-s'),'device_upper_north_shop_'+pngKey()+'.png',true)};
-$('png-m').onclick=function(){tablePNG('ยอดขายรายรุ่น · Upper North',pngSub()+(S.shop>=0?' · '+D.shops[S.shop].n:''),$('t-m'),'device_upper_north_model_'+pngKey()+'.png',false)};
+$('png-s').onclick=function(){window._sd=curDay();tablePNG($('s-h').textContent+' · Upper North',pngSub(),$('t-s'),'device_upper_north_shop_'+pngKey()+'.png',true)};
+$('png-m').onclick=function(){window._sd=curDay();tablePNG('ยอดขายรายรุ่น · Upper North',pngSub()+(S.shop>=0?' · '+D.shops[S.shop].n:''),$('t-m'),'device_upper_north_model_'+pngKey()+'.png',false)};
 function drawPop(){ var P=D.pop; if(!P){return;} var d=S.dsel, m=d.slice(0,7), dn=+d.slice(8), N=dim(m), dsm=D.days.filter(function(x){return x.slice(0,7)===m});
   var tq=0, mq=0, B={}, Sx=D.shops.map(function(s,i){return {i:i,t:0,m:0,c:{}}}), byDay={};
   P.rows.forEach(function(r){ var x=D.days[r[0]]; if(x.slice(0,7)!==m||x>d) return; mq+=r[3]; byDay[x]=(byDay[x]||0)+r[3]; var a=Sx[r[1]]; a.m+=r[3]; a.c[r[2]]=(a.c[r[2]]||0)+r[3]; if(x===d){tq+=r[3]; a.t+=r[3];} });
@@ -350,9 +355,9 @@ function drawPopArea(d,m,dn,N,card){ var P=D.pop, A=P.areas||[]; if(!A.length) r
     card('TG เดือน (×3)',fmt(all.tg_month)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','เป้ารวมทั้งเดือน ('+fmt(all.staff)+' × 3)')+
     card('1–'+dn+' '+TH[+m.slice(5)-1]+' (MTD)',fmt(all.m)+' <small style="font-size:13px;font-weight:400">เครื่อง</small>','%Ach '+pc(all.m,all.tg_month)+' ของเป้าเดือน')+
     card('RR '+TH[+m.slice(5)-1],fmt(Math.round(rrA)),'%RR '+pc(rrA,all.tg_month)); }
-$('png-pa').onclick=function(){tablePNG('TECNO POP20C · สรุปตาม Area',dl(S.dsel)+' · Today / MTD / RR · TG = Indy × 3',$('t-pa'),'tecno_pop20_area_'+S.dsel+'.png',false)};
-$('png-p').onclick=function(){tablePNG('Focus TECNO POP20C · Upper North',dl(S.dsel)+' · Today / MTD / RR',$('t-p'),'tecno_pop20_upper_north_'+S.dsel+'.png',false)};
-function draw(){if(TAB==='pop'){drawPop();return;}$('s-h').textContent=(TAB==='daily'?'Focus Device Daily':'Focus Device MTD')+(S.br>=0?' · '+D.brands[S.br]:'');drawBrands();drawKpi();drawTrend();drawModels();drawShops()}
+$('png-pa').onclick=function(){window._sd=S.dsel;tablePNG('TECNO POP20C · สรุปตาม Area',dl(S.dsel)+' · Today / MTD / RR · TG = Indy × 3',$('t-pa'),'tecno_pop20_area_'+S.dsel+'.png',false)};
+$('png-p').onclick=function(){window._sd=S.dsel;tablePNG('Focus TECNO POP20C · Upper North',dl(S.dsel)+' · Today / MTD / RR',$('t-p'),'tecno_pop20_upper_north_'+S.dsel+'.png',false)};
+function draw(){if(TAB==='pop'){drawPop();var sp=stampHTML(stampOf(S.dsel,STAMP_LAST(),D.label));$('st-p').innerHTML=sp;$('st-pa').innerHTML=sp;return;}$('st-s').innerHTML=stampHTML(stampOf(curDay(),STAMP_LAST(),D.label));$('s-h').textContent=(TAB==='daily'?'Focus Device Daily':'Focus Device MTD')+(S.br>=0?' · '+D.brands[S.br]:'');drawBrands();drawKpi();drawTrend();drawModels();drawShops()}
 setTab(location.hash==='#daily'?'daily':location.hash==='#pop'&&D.pop?'pop':'mtd');
 })();
 </script>

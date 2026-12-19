@@ -40,6 +40,8 @@ select{min-width:170px}
 .track{height:6px;background:var(--soft);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--blue)}
 .cap{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}.cap b{color:var(--fg)}
 .sec{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.card .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.stamp{margin-left:auto;text-align:right;font-weight:700;font-size:15px;line-height:1.25;white-space:nowrap}.stamp small{display:block;font-weight:600;font-size:12.5px;color:var(--muted)}
 .sec-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .sec-h h2{font-size:16px;margin:0}.sec-h p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .btn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
@@ -181,14 +183,14 @@ table.bal tbody tr:not(.sub):hover td{background:rgba(58,120,212,.06)}
   <div id="tab-day" hidden>
     <div class="bar"><div class="row"><span class="lbl">วันที่</span><input type="date" id="dfrom" class="msel1 dinp"><span class="lbl" style="margin:0 6px">ถึง</span><input type="date" id="dto" class="msel1 dinp"><span class="lbl" id="dwd" style="margin-left:8px"></span><span class="seg" id="dq" style="margin-left:10px"></span></div></div>
     <div class="kpis" id="d-kpis"></div>
-    <div class="card"><div class="hd"><div><h2 id="d-h">Target รายวัน · ยอดขายวันนี้</h2><p class="muted" id="d-p"></p></div><button class="btn" id="png-day">Download PNG</button></div>
+    <div class="card"><div class="hd"><div><h2 id="d-h">Target รายวัน · ยอดขายวันนี้</h2><p class="muted" id="d-p"></p></div><div class="stamp" id="st-day"></div><button class="btn" id="png-day">Download PNG</button></div>
       <div class="tw"><table class="nt" id="t-day"></table></div></div>
     <p class="foot" id="d-foot"></p>
   </div>
   <div id="tab-shop" hidden>
     <div class="bar"><div class="row"><span class="lbl">วันที่</span><input type="date" id="sfrom" class="msel1 dinp"><span class="lbl" style="margin:0 6px">ถึง</span><input type="date" id="sto" class="msel1 dinp"><span class="lbl" id="swd" style="margin-left:8px"></span><span class="seg" id="sq" style="margin-left:10px"></span></div></div>
     <div class="kpis" id="s-kpis"></div>
-    <div class="card"><div class="hd"><div><h2 id="s-h">Focus Shop</h2><p class="muted" id="s-p"></p></div><button class="btn" id="png-fshop">Download PNG</button></div>
+    <div class="card"><div class="hd"><div><h2 id="s-h">Focus Shop</h2><p class="muted" id="s-p"></p></div><div class="stamp" id="st-fshop"></div><button class="btn" id="png-fshop">Download PNG</button></div>
       <div class="tw"><table class="nt" id="t-fshop"></table></div></div>
     <p class="foot" id="s-foot"></p>
   </div>
@@ -555,6 +557,9 @@ table.bal tbody tr:not(.sub):hover td{background:rgba(58,120,212,.06)}
     var a=document.createElement('a'); a.download='north_'+(bd.name==='เหนือบน'?'upper':'lower')+'_'+(GS.length>1?'all':(GS[0][0]==='18'?'iphone18series':'iphoneN-'))+'_'+S.nd+'.png'; a.href=cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
   }
   // generic: draw an on-screen table to a PNG (keeps green/red colours)
+  function stampOf(day,last,lbl){if(!day)return null;var d=day.slice(8,10)+'/'+day.slice(5,7)+'/'+day.slice(0,4),t='ปิดยอดทั้งวัน';if(day>=last){var m=/(\d{1,2}):(\d{2})/.exec(lbl||'');t=m?'Time '+('0'+m[1]).slice(-2)+'.00':''}return [d,t]}
+  function stampHTML(st){return st?st[0]+'<small>'+st[1]+'</small>':''}
+  function STAMP_LAST(){return D.last}function STAMP_LBL(){return D.updated}
   function tablePNG(title, subtitle, tbl, fname){
     var F='"IBM Plex Sans Thai","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
     var trs=[].slice.call(tbl.querySelectorAll('thead tr, tbody tr, tfoot tr')), occ=[], grid=[];
@@ -577,7 +582,7 @@ table.bal tbody tr:not(.sub):hover td{background:rgba(58,120,212,.06)}
     var cv=document.createElement('canvas'); cv.width=W*sc; cv.height=H*sc; var x=cv.getContext('2d'); x.scale(sc,sc);
     x.fillStyle='#fff'; x.fillRect(0,0,W,H);
     x.fillStyle='#1b1a18'; x.font='700 22px '+F; x.fillText(title,pad,42);
-    x.fillStyle='#6f6b64'; x.font='14px '+F; x.fillText(subtitle,pad,68);
+    x.fillStyle='#6f6b64'; x.font='14px '+F; x.fillText(subtitle,pad,68);var st=window._sd?stampOf(window._sd,STAMP_LAST(),STAMP_LBL()):null;window._sd=null;if(st){x.textAlign='right';x.fillStyle='#1b1a18';x.font='700 18px '+F;x.fillText(st[0],W-pad,40);x.fillStyle='#6f6b64';x.font='600 14px '+F;x.fillText(st[1],W-pad,64);x.textAlign='left'}
     var nh=trs.filter(function(tr){ return tr.parentNode.tagName==='THEAD'; }).length;
     // column group backgrounds, from the last header row's classes
     grid.filter(function(g){ return g.kind!=='h' || !g.grp; }).forEach(function(g){ if(g.g18||g.gT){ x.fillStyle=g.g18?'#eef3fb':'#fbf3e8'; x.fillRect(xs[g.c],top+rowH*g.r,xs[g.c+g.cs]-xs[g.c],rowH*g.rs); } });
@@ -668,6 +673,7 @@ table.bal tbody tr:not(.sub):hover td{background:rgba(58,120,212,.06)}
     var RT=null; if(allM && DT.regionTargets && ds.every(function(d){ return DT.regionTargets[d]; })){ RT={}; ds.forEach(function(d){ var o=DT.regionTargets[d]; Object.keys(o).forEach(function(rg){ var x=RT[rg]||(RT[rg]={T:0,m:{}}); x.T+=o[rg].T||0; Object.keys(o[rg].m||{}).forEach(function(mm){ x.m[mm]=(x.m[mm]||0)+o[rg].m[mm]; }); }); }); }
     return {tg:out, rt:RT, n:ds.length}; }
   function drawDay(){
+    $('st-day').innerHTML=stampHTML(stampOf(S.dd,D.last,D.updated));
     var day=S.dd, d0=S.dd0||S.dd, ST=sumTG(dDays,d0,day), TGd=ST.tg;
     var MODEL=Object.keys(TGd).some(function(a){ return TGd[a] && TGd[a].m; });
     rangeSel($('dfrom'),$('dto'),$('dq'),dDays,d0,day,function(a,b){ S.dd0=a; S.dd=b; drawDay(); });
@@ -705,7 +711,7 @@ table.bal tbody tr:not(.sub):hover td{background:rgba(58,120,212,.06)}
     tb.appendChild(body); var tf=el('tfoot'); if(!SPLIT){ all.tg=all.tn=null; } tf.appendChild(row('รวมทั้งหมด',all,all.g,all.n)); tb.appendChild(tf);
     dayKpis(day,all,pc,d0);
   }
-  $('png-day').onclick=function(){ tablePNG('iPhone Daily Sales · '+rgl(S.dd0||S.dd,S.dd), (S.dd===TODAY?'ยอดขายถึง '+D.updated:((S.dd0||S.dd)===S.dd?'ยอดขายทั้งวัน':'ยอดขายรวมทั้งช่วง'))+' · Target = ทุกรุ่น iPhone', $('t-day'), 'iphone_daily_'+((S.dd0||S.dd)===S.dd?S.dd:(S.dd0+'_'+S.dd))+'.png'); };
+  $('png-day').onclick=function(){ window._sd=S.dd; tablePNG('iPhone Daily Sales · '+rgl(S.dd0||S.dd,S.dd), (S.dd===TODAY?'ยอดขายถึง '+D.updated:((S.dd0||S.dd)===S.dd?'ยอดขายทั้งวัน':'ยอดขายรวมทั้งช่วง'))+' · Target = ทุกรุ่น iPhone', $('t-day'), 'iphone_daily_'+((S.dd0||S.dd)===S.dd?S.dd:(S.dd0+'_'+S.dd))+'.png'); };
   var FS = D.shopT || null, sDays = FS ? Object.keys(FS.days).sort() : [];
   if(FS){ var sl=(TODAY>D.last?TODAY:D.last), sp=sDays.filter(function(d){ return d<=sl; }); S.sd = sp.length ? sp[sp.length-1] : sDays[0]; }
   else { var sb0=document.querySelector('#tabs [data-t="shop"]'); if(sb0) sb0.remove(); }
@@ -727,11 +733,11 @@ table.bal tbody tr:not(.sub):hover td{background:rgba(58,120,212,.06)}
     var hit=rows.filter(function(r){ return r.t && r.tt>=r.t; }).length, zero=rows.filter(function(r){ return !r.tt; }).length;
     var kz=$('s-kpis'); kz.replaceChildren();
     [[(one?'Target Day ':'Target ')+rgl(d0,day),T.t?fmt(T.t):'—',T.t?'เครื่อง · '+rows.length+' สาขา':'ไม่มี Target ช่วงนี้'],['ขายรวม · %ACH',fmt(T.g+T.n)+' · '+(tot.a==null?'—':tot.a+'%'),'18 Series '+fmt(T.g)+' · N- '+fmt(T.n)],['สาขาถึง Target',hit+' / '+rows.length,'สาขา'],['สาขายังไม่มียอด',String(zero),'สาขา']].forEach(function(k){ var c=el('div','card'); c.appendChild(el('div','k-l',k[0])); c.appendChild(el('div','k-v',k[1])); c.appendChild(el('div','k-s',k[2])); kz.appendChild(c); });
-    $('s-h').textContent=(FS.title||'Focus Shop')+' · '+rgl(d0,day);
+    $('s-h').textContent=(FS.title||'Focus Shop')+' · '+rgl(d0,day); $('st-fshop').innerHTML=stampHTML(stampOf(day,D.last,D.updated));
     $('s-p').textContent=(day===TODAY?(day>D.last?'ยังไม่มีบิล iPhone ของวันนี้ (ข้อมูลถึง '+D.updated+')':'ยอดขายถึง '+D.updated):(one?'ยอดขายทั้งวัน':'ยอดขายรวมทั้งช่วง'))+(one?'':' · Target = ผลรวม Target Day ในช่วง')+' · Target = ทุกรุ่น iPhone (Qty) · เรียงตาม Type (Matching → Non Matching → COCO) แล้วตาม %ACH';
     var SL=[]; sDays.forEach(function(d){ if(!inR(d,d0,day)) return; var l=(FS.labels&&FS.labels[d])||FS.label||'—'; if(SL.indexOf(l)<0) SL.push(l); }); $('s-foot').textContent='ที่มา Target: '+SL.join(' | ');
   }
-  $('png-fshop').onclick=function(){ tablePNG((FS.title||'Focus Shop')+' · '+rgl(S.sd0||S.sd,S.sd), (S.sd===TODAY?'ยอดขายถึง '+D.updated:((S.sd0||S.sd)===S.sd?'ยอดขายทั้งวัน':'ยอดขายรวมทั้งช่วง'))+' · Target = ทุกรุ่น iPhone', $('t-fshop'), 'focus_shop_'+((S.sd0||S.sd)===S.sd?S.sd:(S.sd0+'_'+S.sd))+'.png'); };
+  $('png-fshop').onclick=function(){ window._sd=S.sd; tablePNG((FS.title||'Focus Shop')+' · '+rgl(S.sd0||S.sd,S.sd), (S.sd===TODAY?'ยอดขายถึง '+D.updated:((S.sd0||S.sd)===S.sd?'ยอดขายทั้งวัน':'ยอดขายรวมทั้งช่วง'))+' · Target = ทุกรุ่น iPhone', $('t-fshop'), 'focus_shop_'+((S.sd0||S.sd)===S.sd?S.sd:(S.sd0+'_'+S.sd))+'.png'); };
   var WW1 = D.wow || null, WW2 = (D.wow && D.wow.next) ? Object.assign({}, D.wow, D.wow.next) : null, WW = WW1;
   if(!WW){ var wb0=document.querySelector('#tabs [data-t="wow"]'); if(wb0) wb0.remove(); }
   if(!WW2){ var wb2=document.querySelector('#tabs [data-t="wow2"]'); if(wb2) wb2.remove(); }

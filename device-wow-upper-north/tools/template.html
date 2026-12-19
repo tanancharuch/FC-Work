@@ -76,6 +76,7 @@ tbody tr{cursor:pointer}
 .flt button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0}
 .zero{color:var(--muted)}
 
+.stamp{margin-left:auto;text-align:right;font-weight:700;font-size:15px;line-height:1.25;white-space:nowrap}.stamp small{display:block;font-weight:600;font-size:12.5px;color:var(--muted)}
 table.w tbody tr.sub td{background:#e3edf9;font-weight:700}
 table.w tbody tr.grp td{background:var(--soft);font-weight:700}
 table.w td.ce,table.w th.ce{text-align:center}
@@ -99,12 +100,12 @@ table.w td.ce,table.w th.ce{text-align:center}
  <div class="note" id="cap" style="margin-top:6px"></div>
 </div>
 <div class="kpis" id="kpi"></div>
-<div class="sec"><div class="sec-h"><div><h2 id="s-h">Performance รายสาขา</h2><p id="s-p"></p></div><button class="btn" id="png-s">⬇ ดาวน์โหลดเป็นรูปภาพ</button></div>
+<div class="sec"><div class="sec-h"><div><h2 id="s-h">Performance รายสาขา</h2><p id="s-p"></p></div><div class="stamp st"></div><button class="btn" id="png-s">⬇ ดาวน์โหลดเป็นรูปภาพ</button></div>
  <div class="tw"><table class="w" id="t-s"></table></div>
  <div class="note">%ACH: เขียว ≥ 100% · ส้ม 80–99% · แดง &lt; 80% · %WoW เทียบยอดจำนวนวันเท่ากันของสัปดาห์ก่อน · RR Actual = Actual ÷ จำนวนวัน × 7 · No Sale = จำนวนวันที่สาขาขายไม่ได้เลย</div></div>
-<div class="sec"><div class="sec-h"><div><h2 id="b-h">Performance ราย Brand</h2><p id="b-p"></p></div><button class="btn" id="png-b">⬇ ดาวน์โหลดเป็นรูปภาพ</button></div>
+<div class="sec"><div class="sec-h"><div><h2 id="b-h">Performance ราย Brand</h2><p id="b-p"></p></div><div class="stamp st"></div><button class="btn" id="png-b">⬇ ดาวน์โหลดเป็นรูปภาพ</button></div>
  <div class="tw"><table class="w" id="t-b"></table></div></div>
-<div class="sec"><div class="sec-h"><div><h2 id="m-h">รุ่นขายดี · WoW</h2><p id="m-p"></p></div><button class="btn" id="png-m">⬇ ดาวน์โหลดเป็นรูปภาพ</button></div>
+<div class="sec"><div class="sec-h"><div><h2 id="m-h">รุ่นขายดี · WoW</h2><p id="m-p"></p></div><div class="stamp st"></div><button class="btn" id="png-m">⬇ ดาวน์โหลดเป็นรูปภาพ</button></div>
  <div class="tw tall"><table class="w" id="t-m"></table></div></div>
 </div>
 <script>
@@ -186,7 +187,11 @@ function draw(){
     M.map(function(o){return '<tr><td>'+o.m[1]+'</td><td class="l">'+D.brands[o.m[0]]+'</td><td class="ce"><b>'+fmt(o.a)+'</b></td><td class="ce">'+fmt(o.p)+'</td><td class="ce">'+gap(o.a-o.p)+'</td><td class="ce">'+wow(o.a,o.p)+'</td></tr>'}).join('')+'</tbody>';
   $('m-h').textContent='รุ่นขายดี 30 อันดับ · WoW'+bn;$('m-p').textContent=sn+' · '+met+' · เรียงตามยอดสัปดาห์นี้';
   window._cap=cap;
+  var sh=stampHTML(stampOf(c,STAMP_LAST(),D.label));[].forEach.call(document.querySelectorAll('.st'),function(e){e.innerHTML=sh});
 }
+function stampOf(day,last,lbl){if(!day)return null;var d=day.slice(8,10)+'/'+day.slice(5,7)+'/'+day.slice(0,4),t='ปิดยอดทั้งวัน';if(day>=last){var m=/(\d{1,2}):(\d{2})/.exec(lbl||'');t=m?'Time '+('0'+m[1]).slice(-2)+'.00':''}return [d,t]}
+function stampHTML(st){return st?st[0]+'<small>'+st[1]+'</small>':''}
+function STAMP_LAST(){return D.days[D.days.length-1]}function STAMP_LBL(){return D.label}
 function tablePNG(title,subtitle,tbl,fname,strip){
   var F='"IBM Plex Sans Thai","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif';
   var trs=[].slice.call(tbl.querySelectorAll('thead tr, tbody tr, tfoot tr')),grid=[];
@@ -202,7 +207,7 @@ function tablePNG(title,subtitle,tbl,fname,strip){
   var cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;var x=cv.getContext('2d');x.scale(sc,sc);
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#1b1a18';x.font='700 22px '+F;x.fillText(title,pad,42);
-  x.fillStyle='#6f6b64';x.font='14px '+F;x.fillText(subtitle,pad,68);
+  x.fillStyle='#6f6b64';x.font='14px '+F;x.fillText(subtitle,pad,68);var st=window._sd?stampOf(window._sd,STAMP_LAST(),STAMP_LBL()):null;window._sd=null;if(st){x.textAlign='right';x.fillStyle='#1b1a18';x.font='700 18px '+F;x.fillText(st[0],W-pad,40);x.fillStyle='#6f6b64';x.font='600 14px '+F;x.fillText(st[1],W-pad,64);x.textAlign='left'}
   grid.forEach(function(g){if(g.alt){x.fillStyle='#f0eeea';x.fillRect(xs[g.c],top+rowH*g.r,xs[g.c+1]-xs[g.c],rowH)}});
   var pick=[].map.call(trs,function(tr){return tr.classList.contains('pick')});
   pick.forEach(function(p,r){if(p){x.fillStyle='#e3ecfa';x.fillRect(pad,top+rowH*r,W-2*pad,rowH)}});
@@ -219,9 +224,9 @@ function tablePNG(title,subtitle,tbl,fname,strip){
   x.textAlign='left';x.fillStyle='#8a857d';x.font='12px '+F;x.fillText('ข้อมูล TSM (WW) · หมวด H/S · สาขา UPC - Upper North · Target Week = เป้าเดือน Dec ÷ วันในเดือน × 7 · อัปเดต '+D.label,pad,H-20);
   var a=document.createElement('a');a.download=fname;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();}
 
-$('png-s').onclick=function(){tablePNG($('s-h').textContent+' · Upper North',window._cap,$('t-s'),'device_wow_upper_north_shop_'+S.cut+'.png',false)};
-$('png-b').onclick=function(){tablePNG('Performance ราย Brand · '+$('b-p').textContent.split(' · ')[0],window._cap,$('t-b'),'device_wow_upper_north_brand_'+S.cut+'.png',false)};
-$('png-m').onclick=function(){tablePNG($('m-h').textContent+' · Upper North',window._cap,$('t-m'),'device_wow_upper_north_model_'+S.cut+'.png',false)};
+$('png-s').onclick=function(){window._sd=S.cut;tablePNG($('s-h').textContent+' · Upper North',window._cap,$('t-s'),'device_wow_upper_north_shop_'+S.cut+'.png',false)};
+$('png-b').onclick=function(){window._sd=S.cut;tablePNG('Performance ราย Brand · '+$('b-p').textContent.split(' · ')[0],window._cap,$('t-b'),'device_wow_upper_north_brand_'+S.cut+'.png',false)};
+$('png-m').onclick=function(){window._sd=S.cut;tablePNG($('m-h').textContent+' · Upper North',window._cap,$('t-m'),'device_wow_upper_north_model_'+S.cut+'.png',false)};
 setWk();draw();
 </script>
 </body>
