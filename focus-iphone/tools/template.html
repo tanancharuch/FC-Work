@@ -714,7 +714,7 @@ table.bal tbody tr:not(.sub):hover td{background:rgba(58,120,212,.06)}
     var V={}; FS.shops.forEach(function(x){ V[x.c]={g:0,n:0}; });
     R.forEach(function(r){ if(!inR(r.d,d0,day) || !V[r.s]) return; if(TOP[r.m]) V[r.s].g+=r.q; else V[r.s].n+=r.q; });
     var pc=function(v,t){ return t ? Math.round(v/t*100) : null; };
-    var rows=FS.shops.map(function(x){ var v=V[x.c], t=TT[x.c]||0; return {n:x.n.replace(/^True Shop /,''), t:t, g:v.g, nn:v.n, tt:v.g+v.n, a:pc(v.g+v.n,t)}; });
+    var rows=FS.shops.map(function(x){ var v=V[x.c], t=TT[x.c]||0; return {n:x.n, t:t, g:v.g, nn:v.n, tt:v.g+v.n, a:pc(v.g+v.n,t)}; });
     rows.sort(function(a,b){ return ((b.a==null?-1:b.a)-(a.a==null?-1:a.a)) || (b.tt-a.tt); });
     var tb=$('t-fshop'); tb.replaceChildren(); tb.classList.add('bal'); var cg=document.createElement('colgroup'); ['cn','cs'].forEach(function(c){ var o=document.createElement('col'); o.className=c; cg.appendChild(o); }); tb.appendChild(cg); var th=el('thead'), hr=el('tr');
     [['#',''],['สาขา','l'],[one?'Target Day':'Target',''],['iPhone 18 Series','g18'],['iPhone N-',''],['ขายรวม','gT'],['%ACH','gT'],['GAP','']].forEach(function(h){ hr.appendChild(el('th',h[1]||null,h[0])); }); th.appendChild(hr); tb.appendChild(th);
@@ -779,7 +779,7 @@ table.bal tbody tr:not(.sub):hover td{background:rgba(58,120,212,.06)}
       body.appendChild(wowRow(rg,sub,'sub')); addX(all,sub); });
     tb.appendChild(body); var tf=el('tfoot'); tf.appendChild(wowRow('รวม 15 Area',all)); tb.appendChild(tf);
     var Sx=wowAgg(function(r){ return SH[r.s].a===WW.area ? r.s : null; });
-    var shops=Object.keys(SH).filter(function(c){ return SH[c].a===WW.area; }).map(function(c){ return {c:c,n:SH[c].n.replace(/^True Shop /,''),x:Sx[c]||wz()}; });
+    var shops=Object.keys(SH).filter(function(c){ return SH[c].a===WW.area; }).map(function(c){ return {c:c,n:SH[c].n,x:Sx[c]||wz()}; });
     shops.sort(function(p,q){ return q.x.bt-p.x.bt || q.x.at-p.x.at; });
     var ts=$('t-ws'); ts.replaceChildren(); wowHead(ts,'สาขา'); var sb=el('tbody'), st=wz();
     shops.forEach(function(s){ addX(st,s.x); sb.appendChild(wowRow(s.n,s.x)); }); ts.appendChild(sb); var sf=el('tfoot'); sf.appendChild(wowRow('รวม '+shops.length+' สาขา',st)); ts.appendChild(sf);
