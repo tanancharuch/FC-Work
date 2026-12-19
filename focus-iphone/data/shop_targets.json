@@ -4,71 +4,88 @@
  "shops": [
   {
    "c": "80101067",
-   "n": "True Shop Central Airport Plaza Chiangmai"
+   "n": "True Shop Central Airport Plaza Chiangmai",
+   "t": "Matching"
   },
   {
    "c": "80100621",
-   "n": "True Shop Central Chiangrai"
+   "n": "True Shop Central Chiangrai",
+   "t": "Matching"
   },
   {
    "c": "80101117",
-   "n": "True Shop Central Lampang"
+   "n": "True Shop Central Lampang",
+   "t": "Matching"
   },
   {
    "c": "80100486",
-   "n": "True Shop Central Festival Chiangmai"
+   "n": "True Shop Central Festival Chiangmai",
+   "t": "Matching"
   },
   {
    "c": "80101263",
-   "n": "True Shop Maya Chiangmai"
+   "n": "True Shop Maya Chiangmai",
+   "t": "Non Matching"
   },
   {
    "c": "80101281",
-   "n": "True Shop Big C Chiangmai"
+   "n": "True Shop Big C Chiangmai",
+   "t": "Non Matching"
   },
   {
    "c": "80100750",
-   "n": "True Shop Lotus's Fang Chiangmai"
+   "n": "True Shop Lotus's Fang Chiangmai",
+   "t": "Non Matching"
   },
   {
    "c": "80101655",
-   "n": "True Shop Lotus's Fang Chiangmai (D)"
+   "n": "True Shop Lotus's Fang Chiangmai (D)",
+   "t": "COCO"
   },
   {
    "c": "80100858",
-   "n": "True Shop Mini Mae Sai ChiangRai"
+   "n": "True Shop Mini Mae Sai ChiangRai",
+   "t": "Non Matching"
   },
   {
    "c": "80100754",
-   "n": "True Shop Lotus's Ruamchok Chiangmai"
+   "n": "True Shop Lotus's Ruamchok Chiangmai",
+   "t": "Non Matching"
   },
   {
    "c": "80101670",
-   "n": "True Shop Lotus's Ruam Choke (D)"
+   "n": "True Shop Lotus's Ruam Choke (D)",
+   "t": "COCO"
   },
   {
    "c": "80100804",
-   "n": "True Shop Lotus's Jomthong Chiangmai"
+   "n": "True Shop Lotus's Jomthong Chiangmai",
+   "t": "Non Matching"
   },
   {
    "c": "80101013",
-   "n": "True Shop Mini Mueang Maehongson"
+   "n": "True Shop Mini Mueang Maehongson",
+   "t": "Non Matching"
   },
   {
    "c": "80101661",
-   "n": "True Shop Lotus's Chom Thong (D)"
+   "n": "True Shop Lotus's Chom Thong (D)",
+   "t": "COCO"
   },
   {
    "c": "80100849",
-   "n": "True Shop Mini Mueang Phayao"
+   "n": "True Shop Mini Mueang Phayao",
+   "t": "Non Matching"
   },
   {
    "c": "80100792",
-   "n": "True Shop Lotus's Phayao"
+   "n": "True Shop Lotus's Phayao",
+   "t": "Non Matching"
   },
   {
    "c": "80100798",
-   "n": "True Shop Lotus's Chiangkham Phayao"
+   "n": "True Shop Lotus's Chiangkham Phayao",
+   "t": "Non Matching"
   }
  ],
  "days": {
