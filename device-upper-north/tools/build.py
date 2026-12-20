@@ -55,6 +55,26 @@ for r in d.itertuples():
     k = (days.index(r.day), si[r.SHOP_CODE], mi[(r.b, r.m)])
     agg[k][0] += r.q; agg[k][1] += r.n
 rows = [[*k, int(v[0]), int(round(v[1]))] for k, v in sorted(agg.items())]
+oldp = root / 'data' / 'device.json'
+if oldp.exists():  # carry over days that are no longer in merged.csv (e.g. 16-19 Nov)
+    O = json.loads(oldp.read_text(encoding='utf-8'))
+    miss = [x for x in O['days'] if x not in days]
+    if miss:
+        byn = {shops[c]['name']: si[c] for c in slist}
+        newdays = sorted(set(days) | set(miss))
+        rows = [[newdays.index(days[r[0]]), *r[1:]] for r in rows]
+        days = newdays
+        for r in O['rows']:
+            dd = O['days'][r[0]]
+            if dd not in miss: continue
+            bn, mn = O['brands'][O['models'][r[2]][0]], O['models'][r[2]][1]
+            sn = O['shops'][r[1]]['n']
+            if bn not in brands or sn not in byn: continue
+            if (bn, mn) not in mi:
+                mi[(bn, mn)] = len(mlist); mlist.append([brands.index(bn), mn])
+            rows.append([days.index(dd), byn[sn], mi[(bn, mn)], r[3], r[4]])
+        rows.sort()
+        print('carried over days', miss)
 data = {'label': label, 'days': days, 'brands': brands, 'models': mlist,
         'shops': [{'n': shops[c]['name'], 't': shops[c]['type']} for c in slist], 'rows': rows,
         'tg': {m: [[si[c], brands.index(b), q, n] for c, nm, ty, b, q, n in l if b in brands] for m, l in tgj.items()}}
