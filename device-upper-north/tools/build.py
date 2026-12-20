@@ -9,6 +9,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 src, shopmap, label = sys.argv[1], sys.argv[2], sys.argv[3]
 d = pd.read_csv(StringIO(open(src, 'rb').read().decode('cp874', errors='replace')), dtype=str, keep_default_na=False)
 allmap = {r['shop']: r for r in csv.DictReader(open(shopmap, encoding='utf-8'))}
+d0 = d
 shops = {c: r for c, r in allmap.items() if r['area'].strip() == 'UPC - Upper North'}
 dall = d[d.COMPANY_NAME.str.contains('ไวร์') & (d.ORDER_STATUS == 'Payment') & d.DESCRIPTION.str.startswith('H/S,TECNO,POP20C')].copy()
 d = d[d.COMPANY_NAME.str.contains('ไวร์') & (d.ORDER_STATUS == 'Payment') & d.DESCRIPTION.str.startswith('H/S,') & d.SHOP_CODE.isin(shops)]
@@ -77,7 +78,27 @@ if pj.exists():
     g = dall.groupby(['day', 'ar']).q.sum()
     P['arows'] = [[P['adays'].index(dy), an.index(a), int(v)] for (dy, a), v in g.items()]
     data['pop'] = P
-(root / 'data' / 'device.json').write_text(json.dumps({k: v for k, v in data.items() if k != 'pop'}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+AREAS = ['BMA I - North West', 'BMA II - South West', 'BMA III - North East', 'BMA IV - South East', 'BMA V - Central',
+         'UPC - Central', 'UPC - East', 'UPC - Lower South', 'UPC - Upper South', 'UPC - West',
+         'UPC - Central Northeast', 'UPC - Lower North', 'UPC - Lower Northeast', 'UPC - Upper North', 'UPC - Upper Northeast']
+REG = ['BMA'] * 5 + ['UPC II'] * 5 + ['UPC I'] * 5
+w = d0[d0.COMPANY_NAME.str.contains('ไวร์') & (d0.ORDER_STATUS == 'Payment') & d0.DESCRIPTION.str.startswith('H/S,')].copy()
+w['day'] = pd.to_datetime(w.BILL_DATE, format='%m/%d/%Y %I:%M:%S %p').dt.strftime('%Y-%m-%d')
+w = w[w.day >= '2026-11-16']
+w['ar'] = w.SHOP_CODE.map(lambda c: allmap.get(c, {}).get('area', '').strip())
+w = w[w.ar.isin(AREAS)]
+f1 = w.DESCRIPTION.str.split(',').str[1].fillna('').str.strip()
+w['b'] = f1.where(~f1.str.startswith('IPH '), 'IPH').str.split(' ').str[0].str.upper().map(lambda x: BR.get(x, x.title()))
+w = w[w.b.isin(brands)]
+w['q'] = pd.to_numeric(w.QTY, errors='coerce').fillna(0); w['n'] = pd.to_numeric(w.NET_AMOUNT, errors='coerce').fillna(0)
+adays = sorted(w.day.unique())
+ga = w.groupby(['day', 'ar', 'b'])[['q', 'n']].sum()
+atj = root / 'data' / 'area_targets.json'
+atg = json.loads(atj.read_text(encoding='utf-8')) if atj.exists() else {}
+data['area'] = {'areas': AREAS, 'reg': REG, 'days': adays,
+                'rows': [[adays.index(dy), AREAS.index(a), brands.index(b), int(v.q), int(round(v.n))] for (dy, a, b), v in ga.iterrows()],
+                'tg': {m: [[AREAS.index(a), brands.index(b), q, n] for a, b, q, n in l if a in AREAS and b in brands] for m, l in atg.items()}}
+(root / 'data' / 'device.json').write_text(json.dumps({k: v for k, v in data.items() if k not in ('pop', 'area')}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 html = (root / 'tools' / 'template.html').read_text(encoding='utf-8').replace('__DATA__', payload)
 (root / 'index.html').write_text(html, encoding='utf-8')
