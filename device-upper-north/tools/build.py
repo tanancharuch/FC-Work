@@ -12,18 +12,20 @@ allmap = {r['shop']: r for r in csv.DictReader(open(shopmap, encoding='utf-8'))}
 d0 = d
 shops = {c: r for c, r in allmap.items() if r['area'].strip() == 'UPC - Upper North'}
 dall = d[d.COMPANY_NAME.str.contains('ไวร์') & (d.ORDER_STATUS == 'Payment') & d.DESCRIPTION.str.startswith('H/S,TECNO,POP20C')].copy()
-d = d[d.COMPANY_NAME.str.contains('ไวร์') & (d.ORDER_STATUS == 'Payment') & d.DESCRIPTION.str.startswith('H/S,') & d.SHOP_CODE.isin(shops)]
+d = d[d.COMPANY_NAME.str.contains('ไวร์') & (d.ORDER_STATUS == 'Payment') & (d.DESCRIPTION.str.startswith('H/S,') | d.DESCRIPTION.str.startswith('IPAD,')) & d.SHOP_CODE.isin(shops)]
 d = d.assign(day=pd.to_datetime(d.BILL_DATE, format='%m/%d/%Y %I:%M:%S %p').dt.strftime('%Y-%m-%d'))
 d = d[d.day >= '2026-11-16']
-BR = {'SS': 'Samsung', 'IPH': 'Apple', 'ADC': 'Alldocube', 'VIVO': 'vivo', 'OPPO': 'OPPO', 'XIAOMI': 'Xiaomi',
-      'TECNO': 'TECNO', 'HONOR': 'HONOR', 'REALME': 'realme', 'INFINIX': 'Infinix', 'HUAWEI': 'HUAWEI', 'ALLDOCUBE': 'Alldocube'}
+BR = {'SS': 'Samsung', 'IPH': 'iPhone', 'ADC': 'Alldocube', 'VIVO': 'vivo', 'OPPO': 'OPPO', 'XIAOMI': 'Xiaomi',
+      'TECNO': 'TECNO', 'HONOR': 'HONOR', 'IPAD': 'iPad', 'REALME': 'realme', 'INFINIX': 'Infinix', 'HUAWEI': 'HUAWEI', 'ALLDOCUBE': 'Alldocube'}
 
 def parse(desc):
     f = [x.strip() for x in desc.split(',')]
     a = f[1]
+    if f[0] == 'IPAD':
+        return 'iPad', 'iPad ' + f[1].title() + (' ' + f[2] + '"' if len(f) > 2 and f[2].isdigit() else '')
     if a.startswith('IPH '):
         m = a[4:].replace('PROMAX', ' Pro Max').replace('PRO', ' Pro').replace('PLUS', ' Plus').replace('AIR', 'Air').replace('DUO', 'Duo').replace('  ', ' ').strip()
-        return 'Apple', 'iPhone ' + m
+        return 'iPhone', 'iPhone ' + m
     if ' ' in a:
         b, m = a.split(' ', 1)
     else:
@@ -34,7 +36,7 @@ def parse(desc):
 d[['b', 'm']] = d.DESCRIPTION.apply(lambda s: pd.Series(parse(s)))
 d['q'] = pd.to_numeric(d.QTY, errors='coerce').fillna(0)
 d['n'] = pd.to_numeric(d.NET_AMOUNT, errors='coerce').fillna(0)
-BRANDS = ['Apple', 'Samsung', 'OPPO', 'vivo', 'TECNO', 'HONOR', 'Xiaomi', 'Infinix']
+BRANDS = ['iPhone', 'iPad', 'Samsung', 'OPPO', 'vivo', 'TECNO', 'HONOR', 'Xiaomi', 'Infinix']
 d = d[d.b.isin(BRANDS)]
 days = sorted(d.day.unique())
 tgj = json.loads((root / 'data' / 'targets.json').read_text(encoding='utf-8')) if (root / 'data' / 'targets.json').exists() else {}
@@ -68,6 +70,7 @@ if oldp.exists():  # carry over days that are no longer in merged.csv (e.g. 16-1
             dd = O['days'][r[0]]
             if dd not in miss: continue
             bn, mn = O['brands'][O['models'][r[2]][0]], O['models'][r[2]][1]
+            bn = 'iPhone' if bn == 'Apple' else bn
             sn = O['shops'][r[1]]['n']
             if bn not in brands or sn not in byn: continue
             if (bn, mn) not in mi:
@@ -102,13 +105,13 @@ AREAS = ['BMA I - North West', 'BMA II - South West', 'BMA III - North East', 'B
          'UPC - Central', 'UPC - East', 'UPC - Lower South', 'UPC - Upper South', 'UPC - West',
          'UPC - Central Northeast', 'UPC - Lower North', 'UPC - Lower Northeast', 'UPC - Upper North', 'UPC - Upper Northeast']
 REG = ['BMA'] * 5 + ['UPC II'] * 5 + ['UPC I'] * 5
-w = d0[d0.COMPANY_NAME.str.contains('ไวร์') & (d0.ORDER_STATUS == 'Payment') & d0.DESCRIPTION.str.startswith('H/S,')].copy()
+w = d0[d0.COMPANY_NAME.str.contains('ไวร์') & (d0.ORDER_STATUS == 'Payment') & (d0.DESCRIPTION.str.startswith('H/S,') | d0.DESCRIPTION.str.startswith('IPAD,'))].copy()
 w['day'] = pd.to_datetime(w.BILL_DATE, format='%m/%d/%Y %I:%M:%S %p').dt.strftime('%Y-%m-%d')
 w = w[w.day >= '2026-11-16']
 w['ar'] = w.SHOP_CODE.map(lambda c: allmap.get(c, {}).get('area', '').strip())
 w = w[w.ar.isin(AREAS)]
 f1 = w.DESCRIPTION.str.split(',').str[1].fillna('').str.strip()
-w['b'] = f1.where(~f1.str.startswith('IPH '), 'IPH').str.split(' ').str[0].str.upper().map(lambda x: BR.get(x, x.title()))
+w['b'] = f1.where(w.DESCRIPTION.str.startswith('H/S,'), 'IPAD').where(~f1.str.startswith('IPH '), 'IPH').str.split(' ').str[0].str.upper().map(lambda x: BR.get(x, x.title()))
 w = w[w.b.isin(brands)]
 w['q'] = pd.to_numeric(w.QTY, errors='coerce').fillna(0); w['n'] = pd.to_numeric(w.NET_AMOUNT, errors='coerce').fillna(0)
 adays = sorted(w.day.unique())
