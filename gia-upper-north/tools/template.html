@@ -178,7 +178,7 @@ const DATA = /*DATA*/;
 
     const lead = document.getElementById('lead'); lead.replaceChildren();
     const lb = (t, c) => el('b', c, t);
-    lead.append('วันที่ ' + d + ' ขายได้ ', lb(n0(T.net_d)), ' บาท (' + T.qty_d + ' ชิ้น) คิดเป็น ', lb(pct(T.achdN), cls(T.achdN)), ' ของเป้ารายวัน ส่วน %Ach Net (RR) ทั้งเดือน ณ วันนั้นอยู่ที่ ', lb(pct(T.achN), cls(T.achN)), ' ต้องทำเฉลี่ยวันละ ', lb(n0(T.needN)), ' บาท ในอีก ' + left + ' วันที่เหลือจึงจะถึงเป้า');
+    lead.append('วันที่ ' + d + ' ขายได้ ', lb(n0(T.net_d)), ' บาท (' + T.qty_d + ' ชิ้น) คิดเป็น ', lb(pct(T.achdN), cls(T.achdN)), ' ของเป้ารายวัน ส่วน %Ach Net (RR) ทั้งเดือน ณ วันนั้นอยู่ที่ ', lb(pct(T.achN), cls(T.achN)), ...(left > 0 ? [' ต้องทำเฉลี่ยวันละ ', lb(n0(T.needN)), ' บาท ในอีก ' + left + ' วันที่เหลือจึงจะถึงเป้า'] : T.mtdN >= T.tg_net ? [' ยอดทั้งเดือน ', lb(n0(T.mtdN)), ' บาท ถึงเป้าแล้ว'] : [' ยอดทั้งเดือน ', lb(n0(T.mtdN)), ' บาท ยังขาดอีก ', lb(n0(T.tg_net - T.mtdN)), ' บาทจากเป้า ', n0(T.tg_net), ' บาท']));
 
     const set = (id, v, c) => { const e = document.getElementById(id); e.textContent = v; e.classList.remove('ok', 'warn', 'bad'); if (c) e.classList.add(c); };
     set('k-net', n0(T.net_d)); set('k-net-sub', 'เป้ารายวัน ' + n0(T.tgdN) + ' · ได้ ' + pct(T.achdN));
